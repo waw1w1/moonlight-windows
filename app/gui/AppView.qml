@@ -211,7 +211,8 @@ CenteredGridView {
                     quitAppDialog.appName = appModel.getRunningAppName()
                     quitAppDialog.segueToStream = true
                     quitAppDialog.nextAppName = model.name
-                    quitAppDialog.nextAppIndex = index
+                    quitAppDialog.confirmedId = runningId
+                    quitAppDialog.nextSession = appModel.createSessionForApp(index)
                     quitAppDialog.open()
                 }
 
@@ -350,25 +351,19 @@ CenteredGridView {
         property string appName : ""
         property bool segueToStream : false
         property string nextAppName: ""
-        property int nextAppIndex: 0
+        property int confirmedId
+        property var nextSession
         text:qsTr("Are you sure you want to quit %1? Any unsaved progress will be lost.").arg(appName)
         standardButtons: Dialog.Yes | Dialog.No
 
         function quitApp() {
-            var component = Qt.createComponent("QuitSegue.qml")
-            var params = {"appName": appName, "quitRunningAppFn": function() { appModel.quitRunningApp() }}
             if (segueToStream) {
-                // Store the session and app name if we're going to stream after
-                // successfully quitting the old app.
-                params.nextAppName = nextAppName
-                params.nextSession = appModel.createSessionForApp(nextAppIndex)
+                nextSession.confirmReplacement(confirmedId)
+                stackView.push(Qt.resolvedUrl("StreamSegue.qml"), {session: nextSession, appName: nextAppName})
+                nextSession = null
+            } else {
+                stackView.push(Qt.resolvedUrl("QuitSegue.qml"), {appName: appName, quitRunningAppFn: function() { appModel.quitRunningApp() }})
             }
-            else {
-                params.nextAppName = null
-                params.nextSession = null
-            }
-
-            stackView.push(component.createObject(stackView, params))
         }
 
         onAccepted: quitApp()

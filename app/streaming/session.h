@@ -1,6 +1,7 @@
 #pragma once
 
 #include <atomic>
+#include <future>
 #include <QElapsedTimer>
 #include <QSemaphore>
 #include <QQuickWindow>
@@ -109,7 +110,7 @@ public:
     Q_INVOKABLE void saveReconnectedFps();
     Q_PROPERTY(bool reconnectRequested READ reconnectRequested CONSTANT)
     bool reconnectRequested() const { return m_ReconnectFps > 0; }
-    void confirmReplacement(int id) { m_ConfirmedApp = id; }
+    Q_INVOKABLE void confirmReplacement(int id) { m_ConfirmedApp = id; }
 
     Q_INVOKABLE void interrupt();
     Q_PROPERTY(QStringList launchWarnings MEMBER m_LaunchWarnings NOTIFY launchWarningsChanged);
@@ -265,13 +266,33 @@ private:
     bool m_SuperEnabled = false;
     QString m_SuperMode;
     QSize m_DesktopSize;
+    bool m_AudioExitUnavailable = false;
     bool m_MuteOnExit = false;
     std::atomic_bool m_Cancelled{false};
     bool m_IslandOpen = false;
     bool m_PreviousCapture = false;
+    bool m_KeepHostApp = false;
     bool m_ConfirmQuit = false;
     int m_IslandRow = 0;
     int m_DraftFps = 0;
+    int m_DraftBitrate = 0;
+    int m_RequestedBitrate = 0;
+    QSize m_DraftDesktopSize;
+    QSize m_ClientSize;
+    bool m_SupportsSuper = false;
+    QString m_IslandMessage;
+    std::future<QString> m_DisplayUpdate;
+    void updateLiveDesktop();
+    void pollIsland();
+    bool islandRowVisible(int row) const;
+    void snapshotIslandInputs();
+    bool consumeHeldInput(const SDL_Event& event);
+    QSet<int> m_HeldKeys;
+    Uint32 m_HeldMouse = 0;
+    QSet<QPair<int,int>> m_HeldPadButtons;
+    QSet<QPair<int,int>> m_HeldAxes;
+    QSet<QPair<int,int>> m_NavAxes;
+
     QElapsedTimer m_QuitTimer;
     bool handleIslandEvent(const SDL_Event& event);
     void drawIsland();

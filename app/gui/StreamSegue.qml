@@ -13,6 +13,18 @@ Item {
                                            qsTr("Starting %1...").arg(appName)
     property bool isResume : false
     property bool quitAfter : false
+    property bool started: false
+    property bool cancelled: false
+    property int finishResult: 0
+
+    function cancelStart() {
+        cancelled = true
+        if (started && session) session.interrupt()
+        else if (startSessionTimer.running) {
+            startSessionTimer.stop()
+            sessionReadyForDeletion()
+        }
+    }
 
     function stageStarting(stage)
     {
@@ -52,17 +64,18 @@ Item {
 
     function quitStarting()
     {
-        // Avoid the push transition animation
-        var component = Qt.createComponent("QuitSegue.qml")
-        stackView.replace(stackView.currentItem, component.createObject(stackView, {"appName": appName}), StackView.Immediate)
-
-        // Show the Qt window again to show quit segue
+        stageText = qsTr("Quitting %1...").arg(appName)
+        stageLabel.visible = true
+        stageSpinner.visible = true
         window.visible = true
     }
 
     function sessionFinished(portTestResult)
     {
-        if (session && session.reconnectRequested) return
+        finishResult = portTestResult
+    }
+
+    function leavePage(portTestResult) {
         if (portTestResult !== 0 && portTestResult !== -1 && streamSegueErrorDialog.text) {
             streamSegueErrorDialog.text += "\n\n" + qsTr("This PC's Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.")
         }
@@ -98,7 +111,8 @@ Item {
     {
         // Garbage collect the Session object since it's pretty heavyweight
         // and keeps other libraries (like SDL_TTF) around until it is deleted.
-        if (session && session.reconnectRequested) {
+        if (session && session.reconnectRequested && !cancelled) {
+            started = false
             var next = session.reconnectSession()
             streamLoader.active = false
             session = next
@@ -110,6 +124,7 @@ Item {
             return
         }
         session = null
+        leavePage(finishResult)
         gc()
     }
 
@@ -150,6 +165,8 @@ Item {
             gc()
 
             // Run the streaming session to completion
+            if (cancelled) { sessionReadyForDeletion(); return }
+            started = true
             session.start()
         }
     }

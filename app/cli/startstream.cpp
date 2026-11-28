@@ -16,6 +16,7 @@ enum State {
     StateInit,
     StateSeekComputer,
     StateSeekApp,
+    StateConfirmReplacement,
     StateStartSession,
     StateFailure,
 };
@@ -105,6 +106,9 @@ public:
                         session = new Session(m_Computer, app, m_Preferences);
                         emit q->sessionCreated(app.name, session);
                     } else {
+                        m_State = StateConfirmReplacement;
+                        m_ConfirmedId = m_Computer->currentGameId;
+                        m_TargetApp = app;
                         emit q->appQuitRequired(getCurrentAppName());
                     }
                 }
@@ -113,8 +117,11 @@ public:
         // Occurs when there was another app running on computer and user accepted quit
         // confirmation dialog
         case Event::AppQuitRequested:
-            if (m_State == StateSeekApp) {
-                m_ComputerManager->quitRunningApp(m_Computer);
+            if (m_State == StateConfirmReplacement) {
+                m_State = StateStartSession;
+                session = new Session(m_Computer, m_TargetApp, m_Preferences);
+                session->confirmReplacement(m_ConfirmedId);
+                emit q->sessionCreated(m_TargetApp.name, session);
             }
             break;
         // Occurs when the previous app quit has been completed, handles quitting errors if any
@@ -177,6 +184,8 @@ public:
     ComputerManager *m_ComputerManager;
     ComputerSeeker *m_ComputerSeeker;
     NvComputer *m_Computer;
+    int m_ConfirmedId = 0;
+    NvApp m_TargetApp;
     State m_State;
     QTimer *m_TimeoutTimer;
 };

@@ -350,6 +350,58 @@
         <source>Enter the new name for this PC:</source>
         <translation>输入这台计算机的新名称:</translation>
     </message>
+    <message>
+        <source>Checking status…</source>
+        <translation>正在检查状态…</translation>
+    </message>
+    <message>
+        <source>Online · Paired</source>
+        <translation>在线 · 已配对</translation>
+    </message>
+    <message>
+        <source>Online · Pairing required</source>
+        <translation>在线 · 待配对</translation>
+    </message>
+    <message>
+        <source>Connect to desktop</source>
+        <translation>连接桌面</translation>
+    </message>
+    <message>
+        <source>Pair host</source>
+        <translation>配对主机</translation>
+    </message>
+    <message>
+        <source>Manage host</source>
+        <translation>管理主机</translation>
+    </message>
+    <message>
+        <source>Desktop settings</source>
+        <translation>桌面设置</translation>
+    </message>
+    <message>
+        <source>No desktop entry is available. Check the host application list.</source>
+        <translation>未找到桌面入口，请检查主机上的应用列表。</translation>
+    </message>
+    <message>
+        <source>Quit %1 and connect to the desktop? Unsaved work may be lost.</source>
+        <translation>退出“%1”并连接桌面？未保存的进度可能丢失。</translation>
+    </message>
+    <message>
+        <source>Desktop</source>
+        <translation>桌面</translation>
+    </message>
+    <message>
+        <source>Super Screen for this host</source>
+        <translation>为这台主机启用超级屏</translation>
+    </message>
+    <message>
+        <source>Refresh rate / target FPS</source>
+        <translation>刷新率 / 目标帧率</translation>
+    </message>
+    <message>
+        <source>Mute host audio on exit (all hosts)</source>
+        <translation>结束串流后将主机静音（所有主机）</translation>
+    </message>
 </context>
 <context>
     <name>PendingPairingTask</name>
@@ -662,6 +714,102 @@
         <location filename="../streaming/session.cpp" line="2204"/>
         <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
         <translation>无法初始化视频解码器。请检查你的流式传输设置，然后重试。</translation>
+    </message>
+    <message>
+        <source>The previous stream is still stopping</source>
+        <translation>上一次串流仍在停止中</translation>
+    </message>
+    <message>
+        <source>Host identity or pairing changed.</source>
+        <translation>主机身份或配对状态已改变。</translation>
+    </message>
+    <message>
+        <source>The host does not support the requested desktop or audio setting.</source>
+        <translation>主机不支持此次请求的桌面或音频设置。</translation>
+    </message>
+    <message>
+        <source>The running application changed after confirmation.</source>
+        <translation>确认后，主机正在运行的应用已改变。</translation>
+    </message>
+    <message>
+        <source>The original application is no longer running.</source>
+        <translation>原应用已停止运行。</translation>
+    </message>
+    <message>
+        <source>Another application is running. Return to the host page to confirm replacement.</source>
+        <translation>另一个应用正在运行，请返回主机页确认是否替换。</translation>
+    </message>
+    <message>
+        <source>Stream controls</source>
+        <translation>串流控制岛</translation>
+    </message>
+    <message>
+        <source>Target FPS    ‹    %1    ›</source>
+        <translation>目标帧率    ‹    %1    ›</translation>
+    </message>
+    <message>
+        <source>Current stream · %1 FPS</source>
+        <translation>当前串流 · %1 FPS</translation>
+    </message>
+    <message>
+        <source>Apply and reconnect</source>
+        <translation>应用并重连</translation>
+    </message>
+    <message>
+        <source>Performance statistics</source>
+        <translation>性能读数</translation>
+    </message>
+    <message>
+        <source>Return to stream</source>
+        <translation>返回串流</translation>
+    </message>
+    <message>
+        <source>Press again to quit · Unsaved work may be lost</source>
+        <translation>再按一次退出，未保存的进度会丢失</translation>
+    </message>
+    <message>
+        <source>Quit host application</source>
+        <translation>退出主机应用</translation>
+    </message>
+    <message>
+        <source>Super Screen is enabled but this host does not support it.</source>
+        <translation>已启用超级屏，但这台主机未声明支持。</translation>
+    </message>
+    <message>
+        <source>Invalid Super Screen dimensions or mode.</source>
+        <translation>超级屏尺寸或模式无效。</translation>
+    </message>
+    <message>
+        <source>Applying desktop settings…</source>
+        <translation>正在应用桌面设置…</translation>
+    </message>
+    <message>
+        <source>Host or session changed</source>
+        <translation>主机或会话已改变</translation>
+    </message>
+    <message>
+        <source>Desktop updated · Video stream unchanged</source>
+        <translation>桌面已更新，视频参数将在重连时生效</translation>
+    </message>
+    <message>
+        <source>Bitrate    ‹    %1 Mbps    ›</source>
+        <translation>码率    ‹    %1 Mbps    ›</translation>
+    </message>
+    <message>
+        <source>Desktop    ‹    %1 × %2    ›</source>
+        <translation>桌面尺寸    ‹    %1 × %2    ›</translation>
+    </message>
+    <message>
+        <source>Apply desktop now · %1 Hz</source>
+        <translation>立即应用桌面设置 · %1 Hz</translation>
+    </message>
+    <message>
+        <source>Disconnect and keep application running</source>
+        <translation>仅断开串流，保留主机应用</translation>
+    </message>
+    <message>
+        <source>Exit mute unavailable on this host</source>
+        <translation>当前主机不支持退出静音</translation>
     </message>
 </context>
 <context>
@@ -1192,6 +1340,30 @@
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>自动检测被阻止的连接 (推荐)</translation>
     </message>
+    <message>
+        <source>Stream</source>
+        <translation>串流</translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation>主机</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <translation>界面</translation>
+    </message>
+    <message>
+        <source>Input</source>
+        <translation>输入</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>高级</translation>
+    </message>
+    <message>
+        <source>Mute host audio on exit (all hosts)</source>
+        <translation>结束串流后将主机静音（所有主机）</translation>
+    </message>
 </context>
 <context>
     <name>StreamSegue</name>
@@ -1240,6 +1412,14 @@
         <location filename="../gui/StreamSegue.qml" line="169"/>
         <source>Ctrl+Alt+Shift+Q</source>
         <translation>Ctrl+Alt+Shift+Q</translation>
+    </message>
+    <message>
+        <source>Reconnecting to %1…</source>
+        <translation>正在重新连接到%1…</translation>
+    </message>
+    <message>
+        <source>Quitting %1...</source>
+        <translation>正在退出%1…</translation>
     </message>
 </context>
 <context>

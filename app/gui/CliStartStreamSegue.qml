@@ -79,13 +79,7 @@ Item {
         standardButtons: Dialog.Yes | Dialog.No
         property string appName : ""
 
-        function quitApp() {
-            var component = Qt.createComponent("QuitSegue.qml")
-            var params = {"appName": appName, "quitRunningAppFn": function() { launcher.quitRunningApp() }}
-            stackView.push(component.createObject(stackView, params))
-        }
-
-        onAccepted: quitApp()
+        onAccepted: launcher.quitRunningApp()
         onRejected: Qt.quit()
     }
 }

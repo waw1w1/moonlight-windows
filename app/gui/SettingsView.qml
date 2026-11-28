@@ -16,8 +16,9 @@ Flickable {
 
     boundsBehavior: Flickable.OvershootBounds
 
-    contentWidth: settingsColumn1.width > settingsColumn2.width ? settingsColumn1.width : settingsColumn2.width
-    contentHeight: settingsColumn1.height > settingsColumn2.height ? settingsColumn1.height : settingsColumn2.height
+    property int category: 0
+    contentWidth: width
+    contentHeight: 76 + (category < 3 ? settingsColumn1.height : settingsColumn2.height)
 
     ScrollBar.vertical: ScrollBar {
         anchors {
@@ -93,17 +94,48 @@ Flickable {
         StreamingPreferences.save()
     }
 
+    RowLayout {
+        id: categories
+        height: 64
+        width: Math.min(parent.width - 24, 880)
+        anchors.horizontalCenter: parent.horizontalCenter
+        spacing: 4
+        Repeater {
+            model: [qsTr("Stream"), qsTr("Host"), qsTr("Interface"), qsTr("Input"), qsTr("Advanced")]
+            delegate: Button {
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                text: modelData
+                checked: settingsPage.category === index
+                background: Rectangle {
+                    radius: 18
+                    color: parent.checked ? "#adcfecf3" : "#baffffff"
+                    border.color: parent.activeFocus ? "#28748a" : "white"
+                }
+                onClicked: { settingsPage.category = index; settingsPage.contentY = 0 }
+            }
+        }
+    }
+
     Column {
         padding: 10
         id: settingsColumn1
-        width: settingsPage.width / 2
+        y: 68
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(settingsPage.width, 900)
         spacing: 15
 
         GroupBox {
+            visible: settingsPage.category === 0
+            background: Rectangle {
+                radius: 24
+                color: "#baffffff"
+                border.color: "white"
+            }
             id: basicSettingsGroupBox
             width: (parent.width - (parent.leftPadding + parent.rightPadding))
             padding: 12
-            title: "<font color=\"skyblue\">" + qsTr("Basic Settings") + "</font>"
+            title: "<font color=\"#28576c\">" + qsTr("Basic Settings") + "</font>"
             font.pointSize: 12
 
             Column {
@@ -860,10 +892,16 @@ Flickable {
 
         GroupBox {
 
+            visible: settingsPage.category === 0
+            background: Rectangle {
+                radius: 24
+                color: "#baffffff"
+                border.color: "white"
+            }
             id: audioSettingsGroupBox
             width: (parent.width - (parent.leftPadding + parent.rightPadding))
             padding: 12
-            title: "<font color=\"skyblue\">" + qsTr("Audio Settings") + "</font>"
+            title: "<font color=\"#28576c\">" + qsTr("Audio Settings") + "</font>"
             font.pointSize: 12
 
             Column {
@@ -953,10 +991,16 @@ Flickable {
         }
 
         GroupBox {
+            visible: settingsPage.category === 1
+            background: Rectangle {
+                radius: 24
+                color: "#baffffff"
+                border.color: "white"
+            }
             id: hostSettingsGroupBox
             width: (parent.width - (parent.leftPadding + parent.rightPadding))
             padding: 12
-            title: "<font color=\"skyblue\">" + qsTr("Host Settings") + "</font>"
+            title: "<font color=\"#28576c\">" + qsTr("Host Settings") + "</font>"
             font.pointSize: 12
 
             Column {
@@ -972,6 +1016,12 @@ Flickable {
                     onCheckedChanged: {
                         StreamingPreferences.gameOptimizations = checked
                     }
+                }
+
+                CheckBox {
+                    text: qsTr("Mute host audio on exit (all hosts)")
+                    checked: StreamingPreferences.muteHostAudioOnExit
+                    onCheckedChanged: StreamingPreferences.muteHostAudioOnExit = checked
                 }
 
                 CheckBox {
@@ -993,10 +1043,16 @@ Flickable {
         }
 
         GroupBox {
+            visible: settingsPage.category === 2
+            background: Rectangle {
+                radius: 24
+                color: "#baffffff"
+                border.color: "white"
+            }
             id: uiSettingsGroupBox
             width: (parent.width - (parent.leftPadding + parent.rightPadding))
             padding: 12
-            title: "<font color=\"skyblue\">" + qsTr("UI Settings") + "</font>"
+            title: "<font color=\"#28576c\">" + qsTr("UI Settings") + "</font>"
             font.pointSize: 12
 
             Column {
@@ -1296,16 +1352,23 @@ Flickable {
     Column {
         padding: 10
         rightPadding: 20
-        anchors.left: settingsColumn1.right
         id: settingsColumn2
-        width: settingsPage.width / 2
+        y: 68
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(settingsPage.width, 900)
         spacing: 15
 
         GroupBox {
+            visible: settingsPage.category === 3
+            background: Rectangle {
+                radius: 24
+                color: "#baffffff"
+                border.color: "white"
+            }
             id: inputSettingsGroupBox
             width: (parent.width - (parent.leftPadding + parent.rightPadding))
             padding: 12
-            title: "<font color=\"skyblue\">" + qsTr("Input Settings") + "</font>"
+            title: "<font color=\"#28576c\">" + qsTr("Input Settings") + "</font>"
             font.pointSize: 12
 
             Column {
@@ -1450,10 +1513,16 @@ Flickable {
         }
 
         GroupBox {
+            visible: settingsPage.category === 3
+            background: Rectangle {
+                radius: 24
+                color: "#baffffff"
+                border.color: "white"
+            }
             id: gamepadSettingsGroupBox
             width: (parent.width - (parent.leftPadding + parent.rightPadding))
             padding: 12
-            title: "<font color=\"skyblue\">" + qsTr("Gamepad Settings") + "</font>"
+            title: "<font color=\"#28576c\">" + qsTr("Gamepad Settings") + "</font>"
             font.pointSize: 12
 
             Column {
@@ -1525,10 +1594,16 @@ Flickable {
         }
 
         GroupBox {
+            visible: settingsPage.category === 4
+            background: Rectangle {
+                radius: 24
+                color: "#baffffff"
+                border.color: "white"
+            }
             id: advancedSettingsGroupBox
             width: (parent.width - (parent.leftPadding + parent.rightPadding))
             padding: 12
-            title: "<font color=\"skyblue\">" + qsTr("Advanced Settings") + "</font>"
+            title: "<font color=\"#28576c\">" + qsTr("Advanced Settings") + "</font>"
             font.pointSize: 12
 
             Column {

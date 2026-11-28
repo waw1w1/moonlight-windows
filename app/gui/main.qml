@@ -99,6 +99,10 @@ ApplicationWindow {
     ToolTip.toolTip.contentWidth: Math.min(tooltipTextLayoutHelper.width, 400)
 
     function goBack() {
+        if (stackView.currentItem instanceof StreamSegue) {
+            stackView.currentItem.cancelStart()
+            return
+        }
         if (clearOnBack) {
             // Pop all items except the first one
             stackView.pop(null)
@@ -246,6 +250,7 @@ ApplicationWindow {
 
     header: ToolBar {
         id: toolBar
+        background: Rectangle { color: "#d9f3f9fc"; border.color: "white" }
         height: 60
         anchors.topMargin: 5
         anchors.bottomMargin: 5

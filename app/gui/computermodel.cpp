@@ -170,19 +170,17 @@ Session* ComputerModel::desktopSession(QString uuid, int desktopId, int confirme
 QVariantMap ComputerModel::desktopSettings(QString uuid)
 {
     QSettings settings;
-    bool mute = settings.value("muteHostAudioOnExit", false).toBool();
     settings.beginGroup("superScreen/" + uuid);
     QSize size = settings.value("size", QSize(1920, 1080)).toSize();
     return {{"enabled", settings.value("enabled", false)}, {"mode", settings.value("mode", "host")},
-            {"width", size.width()}, {"height", size.height()}, {"hz", settings.value("hz", 60)}, {"mute", mute}};
+            {"width", size.width()}, {"height", size.height()}, {"hz", settings.value("hz", 60)}};
 }
 
-void ComputerModel::saveDesktopSettings(QString uuid, bool enabled, QString mode, int width, int height, int hz, bool mute)
+void ComputerModel::saveDesktopSettings(QString uuid, bool enabled, QString mode, int width, int height, int hz)
 {
     if (uuid.isEmpty() || (mode != "host" && mode != "client" && mode != "custom") ||
             width < 1 || width > 16384 || height < 1 || height > 16384 || hz < 1 || hz > 1000) return;
     QSettings settings;
-    settings.setValue("muteHostAudioOnExit", mute);
     settings.beginGroup("superScreen/" + uuid);
     settings.setValue("enabled", enabled);
     settings.setValue("mode", mode);

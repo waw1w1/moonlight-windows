@@ -151,6 +151,15 @@ CenteredGridView {
             }
         }
 
+        ToolButton {
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 12
+            text: "⋯"
+            Accessible.name: qsTr("Manage host")
+            onClicked: if (pcContextMenu) pcContextMenu.open()
+        }
+
         // Display a tooltip with the full name if it's truncated
         ToolTip.text: model.name
         ToolTip.delay: 1000
@@ -317,11 +326,10 @@ CenteredGridView {
             deskWidth.value = s.width
             deskHeight.value = s.height
             hz.value = s.hz
-            mute.checked = s.mute
             open()
         }
         onAccepted: computerModel.saveDesktopSettings(host, superEnabled.checked, mode.currentText,
-                                                       deskWidth.value, deskHeight.value, hz.value, mute.checked)
+                                                       deskWidth.value, deskHeight.value, hz.value)
         ColumnLayout {
             CheckBox { id: superEnabled; text: qsTr("Super Screen for this host") }
             ComboBox { id: mode; model: ["host", "client", "custom"]; enabled: superEnabled.checked }
@@ -336,7 +344,6 @@ CenteredGridView {
                 Label { text: qsTr("Refresh rate / target FPS") }
                 SpinBox { id: hz; from: 1; to: 1000; editable: true }
             }
-            CheckBox { id: mute; text: qsTr("Mute host audio on exit (all hosts)") }
         }
     }
 

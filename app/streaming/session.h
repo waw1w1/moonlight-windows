@@ -1,5 +1,7 @@
 #pragma once
 
+#include <atomic>
+#include <QElapsedTimer>
 #include <QSemaphore>
 #include <QQuickWindow>
 
@@ -103,6 +105,12 @@ public:
 
     Q_INVOKABLE bool initialize(QQuickWindow* qtWindow);
     Q_INVOKABLE void start();
+    Q_INVOKABLE Session* reconnectSession();
+    Q_INVOKABLE void saveReconnectedFps();
+    Q_PROPERTY(bool reconnectRequested READ reconnectRequested CONSTANT)
+    bool reconnectRequested() const { return m_ReconnectFps > 0; }
+    void confirmReplacement(int id) { m_ConfirmedApp = id; }
+
     Q_INVOKABLE void interrupt();
     Q_PROPERTY(QStringList launchWarnings MEMBER m_LaunchWarnings NOTIFY launchWarningsChanged);
 
@@ -251,6 +259,23 @@ private:
     AUDIO_RENDERER_CALLBACKS m_AudioCallbacks;
     NvComputer* m_Computer;
     NvApp m_App;
+    int m_ConfirmedApp = 0;
+    int m_ReconnectFps = 0;
+    int m_RequestedFps = 0;
+    bool m_SuperEnabled = false;
+    QString m_SuperMode;
+    QSize m_DesktopSize;
+    bool m_MuteOnExit = false;
+    std::atomic_bool m_Cancelled{false};
+    bool m_IslandOpen = false;
+    bool m_PreviousCapture = false;
+    bool m_ConfirmQuit = false;
+    int m_IslandRow = 0;
+    int m_DraftFps = 0;
+    QElapsedTimer m_QuitTimer;
+    bool handleIslandEvent(const SDL_Event& event);
+    void drawIsland();
+
     SDL_Window* m_Window;
     IVideoDecoder* m_VideoDecoder;
     SDL_mutex* m_DecoderLock;

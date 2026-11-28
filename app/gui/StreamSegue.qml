@@ -32,6 +32,7 @@ Item {
 
     function connectionStarted()
     {
+        session.saveReconnectedFps()
         // Hide the UI contents so the user doesn't
         // see them briefly when we pop off the StackView
         stageSpinner.visible = false
@@ -61,6 +62,7 @@ Item {
 
     function sessionFinished(portTestResult)
     {
+        if (session && session.reconnectRequested) return
         if (portTestResult !== 0 && portTestResult !== -1 && streamSegueErrorDialog.text) {
             streamSegueErrorDialog.text += "\n\n" + qsTr("This PC's Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.")
         }
@@ -96,6 +98,17 @@ Item {
     {
         // Garbage collect the Session object since it's pretty heavyweight
         // and keeps other libraries (like SDL_TTF) around until it is deleted.
+        if (session && session.reconnectRequested) {
+            var next = session.reconnectSession()
+            streamLoader.active = false
+            session = next
+            wireSession()
+            window.visible = true
+            stageLabel.visible = true
+            stageText = qsTr("Reconnecting to %1…").arg(appName)
+            streamLoader.active = true
+            return
+        }
         session = null
         gc()
     }
@@ -112,7 +125,12 @@ Item {
         // Hide the toolbar before we start loading
         toolBar.visible = false
 
-        // Hook up our signals
+        wireSession()
+        SystemProperties.waitForAsyncLoad()
+        streamLoader.active = true
+    }
+
+    function wireSession() {
         session.stageStarting.connect(stageStarting)
         session.stageFailed.connect(stageFailed)
         session.connectionStarted.connect(connectionStarted)
@@ -121,12 +139,6 @@ Item {
         session.sessionFinished.connect(sessionFinished)
         session.readyForDeletion.connect(sessionReadyForDeletion)
 
-        // Ensure the SystemProperties async thread is finished,
-        // since it may currently be using the SDL video subsystem
-        SystemProperties.waitForAsyncLoad()
-
-        // Kick off the stream
-        streamLoader.active = true
     }
 
     Timer {

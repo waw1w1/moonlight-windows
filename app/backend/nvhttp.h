@@ -170,7 +170,7 @@ public:
              bool localAudio,
              int gamepadMask,
              bool persistGameControllersOnDisconnect,
-             QString& rtspSessionUrl);
+             QString& rtspSessionUrl, const QString& extensions, int timeoutMs);
 
     QVector<NvApp>
     getAppList();

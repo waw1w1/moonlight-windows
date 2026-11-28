@@ -678,7 +678,18 @@ bool Session::initialize(QQuickWindow* qtWindow)
     LiInitializeVideoCallbacks(&m_VideoCallbacks);
     m_VideoCallbacks.setup = drSetup;
 
-    m_StreamConfig.fps = m_Preferences->fps;
+    QSettings settings;
+    settings.beginGroup("superScreen/" + m_Computer->uuid);
+    m_SuperEnabled = settings.value("enabled", false).toBool();
+    m_SuperMode = settings.value("mode", "host").toString();
+    m_DesktopSize = settings.value("size", QSize(1920, 1080)).toSize();
+    if (m_SuperMode == "client" && qtWindow->screen()) {
+        m_DesktopSize = qtWindow->screen()->size() * qtWindow->screen()->devicePixelRatio();
+    }
+    m_StreamConfig.fps = m_RequestedFps ? m_RequestedFps :
+            (m_SuperEnabled ? qBound(1, settings.value("hz", 60).toInt(), 1000) : m_Preferences->fps);
+    settings.endGroup();
+    m_MuteOnExit = settings.value("muteHostAudioOnExit", false).toBool();
     m_StreamConfig.bitrate = m_Preferences->bitrateKbps;
 
 #ifndef STEAM_LINK
@@ -1272,7 +1283,7 @@ private:
         // Only quit the running app if our session terminated gracefully
         bool shouldQuit =
                 !m_Session->m_UnexpectedTermination &&
-                m_Session->m_Preferences->quitAppAfter;
+                !m_Session->reconnectRequested() && (m_Session->m_ConfirmQuit || m_Session->m_Preferences->quitAppAfter);
 
         // Notify the UI
         if (shouldQuit) {
@@ -1296,7 +1307,9 @@ private:
 
             // Logging is already done inside NvHTTP
             try {
-                http.quitApp();
+                const auto info = http.getServerInfo(NvHTTP::NVLL_ERROR);
+                if (NvHTTP::getXmlString(info, "uniqueid") == m_Session->m_Computer->uuid &&
+                        NvHTTP::getCurrentGame(info) == m_Session->m_App.id) http.quitApp();
             } catch (const GfeHttpResponseException&) {
             } catch (const QtNetworkReplyException&) {
             }
@@ -1596,11 +1609,6 @@ public:
 // Called in a non-main thread
 bool Session::startConnectionAsync()
 {
-    // The UI should have ensured the old game was already quit
-    // if we decide to stream a different game.
-    Q_ASSERT(m_Computer->currentGameId == 0 ||
-             m_Computer->currentGameId == m_App.id);
-
     bool enableGameOptimizations;
     if (m_Computer->isNvidiaServerSoftware) {
         // GFE will set all settings to 720p60 if it doesn't recognize
@@ -1628,14 +1636,68 @@ bool Session::startConnectionAsync()
 
     try {
         NvHTTP http(m_Computer);
-        http.startApp(m_Computer->currentGameId != 0 ? "resume" : "launch",
-                      m_Computer->isNvidiaServerSoftware,
-                      m_App.id, &m_StreamConfig,
-                      enableGameOptimizations,
-                      m_Preferences->playAudioOnHost,
-                      m_InputHandler->getAttachedGamepadMask(),
-                      !m_Preferences->multiController,
-                      rtspSessionUrl);
+        QElapsedTimer retry;
+        bool replaced = false;
+        while (!m_Cancelled.load()) {
+            auto remaining = [&]() { return retry.isValid() ? int(12000 - retry.elapsed()) : 0; };
+            auto requireTime = [&]() {
+                if (retry.isValid() && remaining() <= 0)
+                    throw GfeHttpResponseException(409, tr("The previous stream is still stopping"));
+            };
+            requireTime();
+            const QString info = http.openConnectionToString(http.m_BaseUrlHttps, "serverinfo", {},
+                    retry.isValid() ? qMax(1, remaining()) : 5000, NvHTTP::NVLL_ERROR);
+            NvHTTP::verifyResponseStatus(info);
+            if (NvHTTP::getXmlString(info, "uniqueid") != m_Computer->uuid ||
+                    NvHTTP::getXmlString(info, "PairStatus") != "1") {
+                emit displayLaunchError(tr("Host identity or pairing changed."));
+                return false;
+            }
+            bool nvidia = NvHTTP::getXmlString(info, "state").contains("MJOLNIR");
+            bool super = !nvidia && NvHTTP::getXmlString(info, "SunshineSuperScreenVersion") == "1";
+            bool audio = !nvidia && NvHTTP::getXmlString(info, "SunshineAudioExitVersion") == "1";
+            if ((m_SuperEnabled && !super) || (m_MuteOnExit && !audio)) {
+                emit displayLaunchError(tr("The host does not support the requested desktop or audio setting."));
+                return false;
+            }
+            const int running = NvHTTP::getCurrentGame(info);
+            if (m_RequestedFps && running != m_App.id) {
+                emit displayLaunchError(tr("The original application is no longer running."));
+                return false;
+            }
+            if (m_Cancelled.load()) return false;
+            if (running && running != m_App.id) {
+                if (m_ConfirmedApp != running || replaced) {
+                    emit displayLaunchError(tr("Another application is running. Return to the host page to confirm replacement."));
+                    return false;
+                }
+                http.quitApp();
+                replaced = true;
+                continue;
+            }
+            QString extensions;
+            if (super) {
+                extensions += m_SuperEnabled ? QString("&sunshineSuperScreen=1&superScreenMode=%1&superScreenWidth=%2&superScreenHeight=%3&superScreenHz=%4")
+                        .arg(m_SuperMode).arg(m_DesktopSize.width()).arg(m_DesktopSize.height()).arg(m_StreamConfig.fps)
+                        : QString("&sunshineSuperScreen=0");
+            }
+            if (audio) extensions += m_MuteOnExit ? "&muteHostAudioOnExit=1" : "&muteHostAudioOnExit=0";
+            requireTime();
+            try {
+                http.startApp(running ? "resume" : "launch", nvidia, m_App.id, &m_StreamConfig,
+                              enableGameOptimizations, m_Preferences->playAudioOnHost,
+                              m_InputHandler->getAttachedGamepadMask(), !m_Preferences->multiController,
+                              rtspSessionUrl, extensions, retry.isValid() ? qMax(1, remaining()) : 0);
+                break;
+            } catch (const GfeHttpResponseException& e) {
+                if (!m_RequestedFps || nvidia || e.getStatusCode() != 409 ||
+                        QByteArray(e.what()) != "The previous stream is still stopping") throw;
+                if (!retry.isValid()) retry.start();
+                if (remaining() <= 250) throw;
+                QThread::msleep(250);
+            }
+        }
+        if (m_Cancelled.load()) return false;
     } catch (const GfeHttpResponseException& e) {
         emit displayLaunchError(tr("Host returned error: %1").arg(e.toQString()));
         return false;
@@ -1702,24 +1764,6 @@ bool Session::startConnectionAsync()
         }
     }
 
-    // If the user has chosen YUV444 without adjusting the bitrate but the host doesn't
-    // support YUV444 streaming, use the default non-444 bitrate for the stream instead.
-    // This should provide equivalent image quality for YUV420 as the stream would have
-    // had if the host supported YUV444 (though obviously with 4:2:0 subsampling).
-    // If the user has adjusted the bitrate from default, we'll assume they really wanted
-    // that value and not second guess them.
-    if (m_Preferences->enableYUV444 &&
-        !(m_StreamConfig.supportedVideoFormats & VIDEO_FORMAT_MASK_YUV444) &&
-        m_StreamConfig.bitrate == StreamingPreferences::getDefaultBitrate(m_StreamConfig.width,
-                                                                          m_StreamConfig.height,
-                                                                          m_StreamConfig.fps,
-                                                                          true)) {
-        m_StreamConfig.bitrate = StreamingPreferences::getDefaultBitrate(m_StreamConfig.width,
-                                                                         m_StreamConfig.height,
-                                                                         m_StreamConfig.fps,
-                                                                         false);
-    }
-
     int err = LiStartConnection(&hostInfo, &m_StreamConfig, &k_ConnCallbacks,
                                 &m_VideoCallbacks, &m_AudioCallbacks,
                                 NULL, 0, NULL, 0);
@@ -1782,8 +1826,27 @@ void Session::start()
     thread->start();
 }
 
+void Session::saveReconnectedFps()
+{
+    if (!m_RequestedFps) return;
+    if (m_SuperEnabled) QSettings().setValue("superScreen/" + m_Computer->uuid + "/hz", m_RequestedFps);
+    else {
+        m_Preferences->fps = m_RequestedFps;
+        m_Preferences->save();
+    }
+}
+
+Session* Session::reconnectSession()
+{
+    if (!reconnectRequested()) return nullptr;
+    Session* next = new Session(m_Computer, m_App, m_Preferences);
+    next->m_RequestedFps = m_ReconnectFps;
+    return next;
+}
+
 void Session::interrupt()
 {
+    m_Cancelled.store(true);
     // Stop any connection in progress
     LiInterruptConnection();
 
@@ -2011,6 +2074,9 @@ void Session::exec()
             presence.runCallbacks();
             continue;
         }
+#endif
+#ifdef Q_OS_WIN
+        if (handleIslandEvent(event)) continue;
 #endif
         switch (event.type) {
         case SDL_QUIT:
@@ -2249,6 +2315,9 @@ void Session::exec()
                 }
             }
 
+#ifdef Q_OS_WIN
+            drawIsland();
+#endif
             // Request an IDR frame to complete the reset
             LiRequestIdrFrame();
 
@@ -2394,3 +2463,142 @@ DispatchDeferredCleanup:
     // reference.
     QThreadPool::globalInstance()->start(new DeferredSessionCleanupTask(this));
 }
+
+#ifdef Q_OS_WIN
+namespace {
+constexpr int IslandLeft = 24;
+constexpr int IslandTop = 24;
+constexpr int IslandWidth = 392;
+constexpr int IslandHeader = 52;
+constexpr int IslandRowHeight = 48;
+constexpr int IslandRows = 5;
+}
+
+void Session::drawIsland()
+{
+    const int width = m_IslandOpen ? IslandWidth : 56;
+    const int height = m_IslandOpen ? IslandHeader + IslandRowHeight * IslandRows + 12 : 56;
+    auto* surface = SDL_CreateRGBSurfaceWithFormat(0, IslandLeft + width + 1, IslandTop + height + 1,
+                                                   32, SDL_PIXELFORMAT_ARGB8888);
+    if (!surface) return;
+    QImage image(static_cast<uchar*>(surface->pixels), surface->w, surface->h, surface->pitch, QImage::Format_ARGB32);
+    image.fill(Qt::transparent);
+    QPainter painter(&image);
+    painter.setRenderHint(QPainter::Antialiasing);
+    const QRect panel(IslandLeft, IslandTop, width, height);
+    QLinearGradient glass(panel.topLeft(), panel.bottomRight());
+    glass.setColorAt(0, QColor(58, 88, 113, 216));
+    glass.setColorAt(1, QColor(21, 42, 65, 205));
+    painter.setPen(QColor(225, 247, 255, 210));
+    painter.setBrush(glass);
+    painter.drawRoundedRect(panel, 28, 28);
+    painter.setPen(Qt::white);
+    QFont font;
+    font.setPixelSize(18);
+    painter.setFont(font);
+    if (!m_IslandOpen) {
+        painter.drawText(panel, Qt::AlignCenter, QStringLiteral("•••"));
+    } else {
+        painter.drawText(QRect(IslandLeft, IslandTop, width, IslandHeader), Qt::AlignCenter, tr("Stream controls"));
+        const QStringList labels = {
+            tr("Target FPS    ‹    %1    ›").arg(m_DraftFps),
+            m_DraftFps == m_StreamConfig.fps ? tr("Current stream · %1 FPS").arg(m_StreamConfig.fps) : tr("Apply and reconnect"),
+            tr("Performance statistics"),
+            tr("Return to stream"),
+            m_QuitTimer.isValid() ? tr("Press again to quit · Unsaved work may be lost") : tr("Quit host application")
+        };
+        for (int i = 0; i < labels.size(); ++i) {
+            QRect row(IslandLeft + 12, IslandTop + IslandHeader + i * IslandRowHeight, width - 24, IslandRowHeight - 3);
+            painter.setBrush(i == m_IslandRow ? QColor(132, 210, 230, 110) : QColor(255, 255, 255, 18));
+            painter.setPen(i == m_IslandRow ? QColor(Qt::white) : QColor(Qt::transparent));
+            painter.drawRoundedRect(row, 16, 16);
+            painter.setPen(Qt::white);
+            painter.drawText(row, Qt::AlignCenter, labels[i]);
+        }
+    }
+    painter.end();
+    m_OverlayManager.setIslandSurface(surface);
+}
+
+bool Session::handleIslandEvent(const SDL_Event& e)
+{
+    bool key = e.type == SDL_KEYDOWN && !e.key.repeat;
+    bool button = e.type == SDL_CONTROLLERBUTTONDOWN;
+    bool click = e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT;
+    SDL_Keycode action = key ? e.key.keysym.sym : SDLK_UNKNOWN;
+    bool toggle = key && action == SDLK_m && (e.key.keysym.mod & KMOD_CTRL) &&
+            (e.key.keysym.mod & KMOD_ALT) && (e.key.keysym.mod & KMOD_SHIFT);
+    if (button) {
+        auto* pad = SDL_GameControllerFromInstanceID(e.cbutton.which);
+        const auto pressed = [&](SDL_GameControllerButton b) { return pad && SDL_GameControllerGetButton(pad, b); };
+        toggle = pressed(SDL_CONTROLLER_BUTTON_LEFTSHOULDER) && pressed(SDL_CONTROLLER_BUTTON_RIGHTSHOULDER) &&
+                pressed(SDL_CONTROLLER_BUTTON_BACK);
+        switch (e.cbutton.button) {
+        case SDL_CONTROLLER_BUTTON_DPAD_UP: action = SDLK_UP; break;
+        case SDL_CONTROLLER_BUTTON_DPAD_DOWN: action = SDLK_DOWN; break;
+        case SDL_CONTROLLER_BUTTON_DPAD_LEFT: action = SDLK_LEFT; break;
+        case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: action = SDLK_RIGHT; break;
+        case SDL_CONTROLLER_BUTTON_A: action = SDLK_RETURN; break;
+        case SDL_CONTROLLER_BUTTON_B: action = SDLK_ESCAPE; break;
+        }
+    }
+    if (m_QuitTimer.isValid() && m_QuitTimer.elapsed() >= 4000) {
+        m_QuitTimer.invalidate();
+        drawIsland();
+    }
+    if (!m_IslandOpen) {
+        bool orb = click && QRect(IslandLeft, IslandTop, 56, 56).contains(e.button.x, e.button.y) &&
+                SDL_GetRelativeMouseMode() == SDL_FALSE;
+        if (!toggle && !orb) return false;
+        m_PreviousCapture = m_InputHandler->isCaptureActive();
+        m_InputHandler->releaseIslandInputs();
+        m_InputHandler->setCaptureActive(false);
+        m_IslandOpen = true;
+        m_IslandRow = 0;
+        m_DraftFps = m_StreamConfig.fps;
+        drawIsland();
+        return true;
+    }
+    if (click) {
+        int y = e.button.y - IslandTop - IslandHeader;
+        if (!QRect(IslandLeft, IslandTop, IslandWidth, IslandHeader + IslandRows * IslandRowHeight + 12)
+                .contains(e.button.x, e.button.y)) action = SDLK_ESCAPE;
+        else if (y >= 0 && y < IslandRows * IslandRowHeight) {
+            m_IslandRow = y / IslandRowHeight;
+            action = m_IslandRow ? SDLK_RETURN : e.button.x < IslandLeft + IslandWidth / 2 ? SDLK_LEFT : SDLK_RIGHT;
+        }
+    }
+    if (toggle || action == SDLK_ESCAPE || (action == SDLK_RETURN && m_IslandRow == 3)) {
+        m_IslandOpen = false;
+        m_InputHandler->setCaptureActive(m_PreviousCapture);
+    } else if (action == SDLK_UP || action == SDLK_DOWN) {
+        m_IslandRow = (m_IslandRow + (action == SDLK_UP ? IslandRows - 1 : 1)) % IslandRows;
+    } else if (!m_IslandRow && (action == SDLK_LEFT || action == SDLK_RIGHT)) {
+        const int rates[] = {24, 30, 45, 60, 75, 90, 120, 144, 165, 240, 360, 480, 1000};
+        if (action == SDLK_RIGHT) {
+            for (int rate : rates) if (rate > m_DraftFps) { m_DraftFps = rate; break; }
+        } else {
+            for (int i = SDL_arraysize(rates) - 1; i >= 0; --i)
+                if (rates[i] < m_DraftFps) { m_DraftFps = rates[i]; break; }
+        }
+    } else if (action == SDLK_RETURN) {
+        if (m_IslandRow == 1 && m_DraftFps != m_StreamConfig.fps) {
+            m_ReconnectFps = m_DraftFps;
+            interrupt();
+        } else if (m_IslandRow == 2) {
+            m_OverlayManager.setOverlayState(Overlay::OverlayDebug, !m_OverlayManager.isOverlayEnabled(Overlay::OverlayDebug));
+        } else if (m_IslandRow == 4) {
+            if (m_QuitTimer.isValid()) {
+                m_ConfirmQuit = true;
+                interrupt();
+            } else m_QuitTimer.start();
+        }
+    }
+    if (!m_IslandOpen || m_IslandRow != 4) m_QuitTimer.invalidate();
+    if (action != SDLK_UNKNOWN || click || toggle) drawIsland();
+    return (e.type >= SDL_KEYDOWN && e.type <= SDL_MOUSEWHEEL) ||
+           e.type == SDL_CONTROLLERAXISMOTION || e.type == SDL_CONTROLLERBUTTONUP || button ||
+           (e.type >= SDL_FINGERDOWN && e.type <= SDL_FINGERMOTION) ||
+           (e.type >= SDL_CONTROLLERTOUCHPADDOWN && e.type <= SDL_CONTROLLERSENSORUPDATE);
+}
+#endif

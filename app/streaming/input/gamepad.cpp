@@ -52,6 +52,25 @@ SdlInputHandler::findStateForGamepad(SDL_JoystickID id)
     return nullptr;
 }
 
+void SdlInputHandler::releaseIslandInputs()
+{
+    raiseAllKeys();
+    for (int button : {BUTTON_LEFT, BUTTON_MIDDLE, BUTTON_RIGHT, BUTTON_X1, BUTTON_X2})
+        LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, button);
+    for (auto& pad : m_GamepadState) {
+        if (!pad.controller) continue;
+        if (pad.mouseEmulationTimer) {
+            SDL_RemoveTimer(pad.mouseEmulationTimer);
+            pad.mouseEmulationTimer = 0;
+            Session::get()->notifyMouseEmulationMode(false);
+        }
+        pad.buttons = pad.lt = pad.rt = 0;
+        pad.lsX = pad.lsY = pad.rsX = pad.rsY = 0;
+    }
+    for (auto& pad : m_GamepadState)
+        if (pad.controller) sendGamepadState(&pad);
+}
+
 void SdlInputHandler::sendGamepadState(GamepadState* state)
 {
     SDL_assert(m_GamepadMask == 0x1 || m_MultiController);

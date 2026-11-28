@@ -91,6 +91,38 @@ jobs:
             bash scripts/generate-dmg.sh Release
           }
 
+      - name: Install and start Windows Release on the disposable runner
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $installer = Get-Item "build/installer-Release/MoonlightSetup-$env:CI_VERSION.exe"
+          $result = Start-Process $installer.FullName -ArgumentList '/install /quiet /norestart' -Wait -PassThru
+          if ($result.ExitCode -notin 0,3010) { throw "Install failed ($($result.ExitCode))" }
+          $binary = Join-Path $env:ProgramFiles 'Moonlight Game Streaming/Moonlight.exe'
+          $built = Get-FileHash 'build/deploy-x64-release/Moonlight.exe'
+          if ((Get-FileHash $binary).Hash -ne $built.Hash) { throw 'Installed executable differs from Release' }
+          $app = Start-Process $binary -PassThru
+          try {
+            $deadline = (Get-Date).AddSeconds(45)
+            do {
+              Start-Sleep -Seconds 1
+              $app.Refresh()
+              if ($app.HasExited) { throw "Moonlight exited during startup ($($app.ExitCode))" }
+            } until (($app.MainWindowHandle -ne 0 -and $app.Responding) -or (Get-Date) -gt $deadline)
+            if (!$app.MainWindowHandle -or !$app.Responding) { throw 'No responsive application window' }
+            "Commit $env:GITHUB_SHA; window $($app.MainWindowTitle); setup SHA256 $((Get-FileHash $installer).Hash)"
+          } finally {
+            if (!$app.HasExited) { $app.Kill() }
+          }
+
+      - name: Upload Windows installer
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v6
+        with:
+          name: MoonlightSetup-${{ github.sha }}
+          path: build/installer-Release/MoonlightSetup-*.exe
+          if-no-files-found: error
+
       - name: Upload Binaries (Windows x64)
         uses: actions/upload-artifact@v6
         if: runner.os == 'Windows'

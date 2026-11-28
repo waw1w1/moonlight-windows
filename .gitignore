@@ -7,3 +7,5 @@ build/
 libs/
 config.tests/*/.qmake.stash
 config.tests/*/Makefile
+/MEMORY.md
+/.build/

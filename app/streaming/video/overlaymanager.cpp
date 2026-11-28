@@ -111,6 +111,18 @@ SDL_Color OverlayManager::getOverlayColor(OverlayType type)
     return m_Overlays[type].color;
 }
 
+#ifdef Q_OS_WIN
+void OverlayManager::setIslandSurface(SDL_Surface* surface)
+{
+    QReadLocker lock(&m_OverlayRendererLock);
+    auto& island = m_Overlays[OverlayControlIsland];
+    island.enabled = true;
+    auto* old = static_cast<SDL_Surface*>(SDL_AtomicSetPtr(reinterpret_cast<void**>(&island.surface), surface));
+    SDL_FreeSurface(old);
+    if (m_Renderer) m_Renderer->notifyOverlayUpdated(OverlayControlIsland);
+}
+#endif
+
 void OverlayManager::setOverlayRenderer(IOverlayRenderer* renderer)
 {
     QWriteLocker lock(&m_OverlayRendererLock);

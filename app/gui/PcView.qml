@@ -17,7 +17,7 @@ CenteredGridView {
     activeFocusOnTab: true
     topMargin: 20
     bottomMargin: 5
-    cellWidth: 310; cellHeight: 330;
+    cellWidth: Math.min(width, 470); cellHeight: 208
     objectName: qsTr("Computers")
 
     Component.onCompleted: {
@@ -107,57 +107,48 @@ CenteredGridView {
     model: computerModel
 
     delegate: NavigableItemDelegate {
-        width: 300; height: 320;
+        width: pcGrid.cellWidth - 16
+        height: 192
         grid: pcGrid
-
         property alias pcContextMenu : pcContextMenuLoader.item
 
-        Image {
-            id: pcIcon
-            anchors.horizontalCenter: parent.horizontalCenter
-            source: "qrc:/res/desktop_windows-48px.svg"
-            sourceSize {
-                width: 200
-                height: 200
+        background: Rectangle {
+            radius: 31
+            color: "#ceffffff"
+            border.width: parent.highlighted || parent.hovered ? 3 : 1
+            border.color: parent.highlighted || parent.hovered ? "#64b4cb" : "white"
+        }
+
+        Column {
+            anchors.fill: parent
+            anchors.margins: 24
+            spacing: 8
+            Label {
+                id: pcNameText
+                width: parent.width
+                text: model.name
+                color: "#192d43"
+                font.pixelSize: 26
+                font.bold: true
+                elide: Text.ElideRight
             }
-        }
-
-        Image {
-            // TODO: Tooltip
-            id: stateIcon
-            anchors.horizontalCenter: pcIcon.horizontalCenter
-            anchors.verticalCenter: pcIcon.verticalCenter
-            anchors.verticalCenterOffset: !model.online ? -18 : -16
-            visible: !model.statusUnknown && (!model.online || !model.paired)
-            source: !model.online ? "qrc:/res/warning_FILL1_wght300_GRAD200_opsz24.svg" : "qrc:/res/baseline-lock-24px.svg"
-            sourceSize {
-                width: !model.online ? 75 : 70
-                height: !model.online ? 75 : 70
+            Label {
+                color: "#44596e"
+                text: model.statusUnknown ? qsTr("Checking status…") :
+                    !model.online ? qsTr("Offline") : model.paired ? qsTr("Online · Paired") : qsTr("Online · Pairing required")
             }
-        }
-
-        BusyIndicator {
-            id: statusUnknownSpinner
-            anchors.horizontalCenter: pcIcon.horizontalCenter
-            anchors.verticalCenter: pcIcon.verticalCenter
-            anchors.verticalCenterOffset: -15
-            width: 75
-            height: 75
-            visible: model.statusUnknown
-            running: visible
-        }
-
-        Label {
-            id: pcNameText
-            text: model.name
-
-            width: parent.width
-            anchors.top: pcIcon.bottom
-            anchors.bottom: parent.bottom
-            font.pointSize: 30
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            elide: Text.ElideRight
+            Rectangle {
+                width: parent.width
+                height: 54
+                radius: 18
+                color: "#5584d2e6"
+                Label {
+                    anchors.centerIn: parent
+                    font.bold: true
+                    text: model.online ? (model.paired ? qsTr("Connect to desktop") : qsTr("Pair host")) : qsTr("Manage host")
+                    color: "#192d43"
+                }
+            }
         }
 
         // Display a tooltip with the full name if it's truncated
@@ -176,6 +167,10 @@ CenteredGridView {
                     text: qsTr("PC Status: %1").arg(model.online ? qsTr("Online") : qsTr("Offline"))
                     font.bold: true
                     enabled: false
+                }
+                NavigableMenuItem {
+                    text: qsTr("Desktop settings")
+                    onTriggered: desktopOptions.configure(model.hostUuid)
                 }
                 NavigableMenuItem {
                     text: qsTr("View All Apps")
@@ -233,10 +228,19 @@ CenteredGridView {
                     errorDialog.open()
                 }
                 else if (model.paired) {
-                    // go to game view
-                    var component = Qt.createComponent("AppView.qml")
-                    var appView = component.createObject(stackView, {"computerIndex": index, "objectName": model.name})
-                    stackView.push(appView)
+                    if (!model.desktopId) {
+                        errorDialog.text = qsTr("No desktop entry is available. Check the host application list.")
+                        errorDialog.helpText = ""
+                        errorDialog.open()
+                    } else if (model.runningId && model.runningId !== model.desktopId) {
+                        replaceDialog.host = model.hostUuid
+                        replaceDialog.desktop = model.desktopId
+                        replaceDialog.running = model.runningId
+                        replaceDialog.text = qsTr("Quit %1 and connect to the desktop? Unsaved work may be lost.").arg(model.runningName)
+                        replaceDialog.open()
+                    } else {
+                        launchDesktop(model.hostUuid, model.desktopId, 0)
+                    }
                 }
                 else {
                     var pin = computerModel.generatePinString()
@@ -283,6 +287,56 @@ CenteredGridView {
             deletePcDialog.pcIndex = index
             deletePcDialog.pcName = model.name
             deletePcDialog.open()
+        }
+    }
+
+    function launchDesktop(uuid, id, confirmed) {
+        var session = computerModel.desktopSession(uuid, id, confirmed)
+        if (session) stackView.push(Qt.resolvedUrl("StreamSegue.qml"), {session: session, appName: qsTr("Desktop")})
+    }
+
+    NavigableMessageDialog {
+        id: replaceDialog
+        property string host
+        property int desktop
+        property int running
+        standardButtons: Dialog.Yes | Dialog.No
+        onAccepted: launchDesktop(host, desktop, running)
+    }
+
+    NavigableDialog {
+        id: desktopOptions
+        property string host
+        title: qsTr("Desktop settings")
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        function configure(uuid) {
+            host = uuid
+            var s = computerModel.desktopSettings(uuid)
+            superEnabled.checked = s.enabled
+            mode.currentIndex = mode.model.indexOf(s.mode)
+            deskWidth.value = s.width
+            deskHeight.value = s.height
+            hz.value = s.hz
+            mute.checked = s.mute
+            open()
+        }
+        onAccepted: computerModel.saveDesktopSettings(host, superEnabled.checked, mode.currentText,
+                                                       deskWidth.value, deskHeight.value, hz.value, mute.checked)
+        ColumnLayout {
+            CheckBox { id: superEnabled; text: qsTr("Super Screen for this host") }
+            ComboBox { id: mode; model: ["host", "client", "custom"]; enabled: superEnabled.checked }
+            RowLayout {
+                visible: superEnabled.checked && mode.currentIndex === 2
+                SpinBox { id: deskWidth; from: 1; to: 16384; editable: true }
+                Label { text: "×" }
+                SpinBox { id: deskHeight; from: 1; to: 16384; editable: true }
+            }
+            RowLayout {
+                enabled: superEnabled.checked
+                Label { text: qsTr("Refresh rate / target FPS") }
+                SpinBox { id: hz; from: 1; to: 1000; editable: true }
+            }
+            CheckBox { id: mute; text: qsTr("Mute host audio on exit (all hosts)") }
         }
     }
 

@@ -205,7 +205,7 @@ NvHTTP::startApp(QString verb,
                  bool localAudio,
                  int gamepadMask,
                  bool persistGameControllersOnDisconnect,
-                 QString& rtspSessionUrl)
+                 QString& rtspSessionUrl, const QString& extensions, int timeoutMs)
 {
     int riKeyId;
 
@@ -234,8 +234,8 @@ NvHTTP::startApp(QString verb,
                                    "&remoteControllersBitmap="+QString::number(gamepadMask)+
                                    "&gcmap="+QString::number(gamepadMask)+
                                    "&gcpersist="+QString::number(persistGameControllersOnDisconnect ? 1 : 0)+
-                                   LiGetLaunchUrlQueryParameters(),
-                                   LAUNCH_TIMEOUT_MS);
+                                   LiGetLaunchUrlQueryParameters()+extensions,
+                                   timeoutMs > 0 ? timeoutMs : LAUNCH_TIMEOUT_MS);
 
     qInfo() << "Launch response:" << response;
 

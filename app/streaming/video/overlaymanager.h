@@ -11,6 +11,9 @@ namespace Overlay {
 enum OverlayType {
     OverlayDebug,
     OverlayStatusUpdate,
+#ifdef Q_OS_WIN
+    OverlayControlIsland,
+#endif
     OverlayMax
 };
 
@@ -38,6 +41,9 @@ public:
     int getOverlayFontSize(OverlayType type);
     SDL_Surface* getUpdatedOverlaySurface(OverlayType type);
 
+#ifdef Q_OS_WIN
+    void setIslandSurface(SDL_Surface* surface);
+#endif
     void setOverlayRenderer(IOverlayRenderer* renderer);
 
 private:

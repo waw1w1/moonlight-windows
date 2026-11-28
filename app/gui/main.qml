@@ -18,19 +18,22 @@ ApplicationWindow {
     // a retranslate() because AppView breaks for some reason.
     property bool clearOnBack: false
 
+    Material.theme: Material.Light
+    Material.foreground: "#192d43"
+    Material.accent: "#28748a"
+    background: Rectangle {
+        gradient: Gradient {
+            GradientStop { position: 0; color: "#def3fa" }
+            GradientStop { position: 0.55; color: "#f4effc" }
+            GradientStop { position: 1; color: "#e3f7f0" }
+        }
+    }
     id: window
     width: 1280
     height: 600
 
     // This function runs prior to creation of the initial StackView item
     function doEarlyInit() {
-        // Override the background color to Material 2 colors for Qt 6.5+
-        // in order to improve contrast between GFE's placeholder box art
-        // and the background of the app grid.
-        if (SystemProperties.usesMaterial3Theme) {
-            Material.background = "#303030"
-        }
-
         SdlGamepadKeyNavigation.enable()
     }
 

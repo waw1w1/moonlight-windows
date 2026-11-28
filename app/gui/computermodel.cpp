@@ -28,6 +28,19 @@ QVariant ComputerModel::data(const QModelIndex& index, int role) const
     QReadLocker lock(&computer->lock);
 
     switch (role) {
+    case UuidRole: return computer->uuid;
+    case RunningIdRole: return computer->currentGameId;
+    case RunningNameRole:
+        for (const auto& app : computer->appList)
+            if (app.id == computer->currentGameId) return app.name;
+        return QString::number(computer->currentGameId);
+    case DesktopIdRole:
+        for (const auto& app : computer->appList) {
+            const QString name = app.name.simplified().toCaseFolded();
+            if (name == "desktop" || name == "windows desktop" ||
+                    name == QStringLiteral("桌面") || name == QStringLiteral("windows 桌面")) return app.id;
+        }
+        return 0;
     case NameRole:
         return computer->name;
     case OnlineRole:
@@ -102,6 +115,10 @@ QHash<int, QByteArray> ComputerModel::roleNames() const
 {
     QHash<int, QByteArray> names;
 
+    names[UuidRole] = "hostUuid";
+    names[RunningIdRole] = "runningId";
+    names[RunningNameRole] = "runningName";
+    names[DesktopIdRole] = "desktopId";
     names[NameRole] = "name";
     names[OnlineRole] = "online";
     names[PairedRole] = "paired";
@@ -132,6 +149,45 @@ Session* ComputerModel::createSessionForCurrentGame(int computerIndex)
     // We have a current running app but it's not in our app list
     Q_ASSERT(false);
     return nullptr;
+}
+
+Session* ComputerModel::desktopSession(QString uuid, int desktopId, int confirmedId)
+{
+    for (auto* computer : m_Computers) {
+        QReadLocker lock(&computer->lock);
+        if (computer->uuid != uuid) continue;
+        for (auto& app : computer->appList) {
+            if (app.id == desktopId) {
+                auto* session = new Session(computer, app);
+                session->confirmReplacement(confirmedId);
+                return session;
+            }
+        }
+    }
+    return nullptr;
+}
+
+QVariantMap ComputerModel::desktopSettings(QString uuid)
+{
+    QSettings settings;
+    bool mute = settings.value("muteHostAudioOnExit", false).toBool();
+    settings.beginGroup("superScreen/" + uuid);
+    QSize size = settings.value("size", QSize(1920, 1080)).toSize();
+    return {{"enabled", settings.value("enabled", false)}, {"mode", settings.value("mode", "host")},
+            {"width", size.width()}, {"height", size.height()}, {"hz", settings.value("hz", 60)}, {"mute", mute}};
+}
+
+void ComputerModel::saveDesktopSettings(QString uuid, bool enabled, QString mode, int width, int height, int hz, bool mute)
+{
+    if (uuid.isEmpty() || (mode != "host" && mode != "client" && mode != "custom") ||
+            width < 1 || width > 16384 || height < 1 || height > 16384 || hz < 1 || hz > 1000) return;
+    QSettings settings;
+    settings.setValue("muteHostAudioOnExit", mute);
+    settings.beginGroup("superScreen/" + uuid);
+    settings.setValue("enabled", enabled);
+    settings.setValue("mode", mode);
+    settings.setValue("size", QSize(width, height));
+    settings.setValue("hz", hz);
 }
 
 void ComputerModel::deleteComputer(int computerIndex)

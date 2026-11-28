@@ -16,6 +16,7 @@ class ComputerModel : public QAbstractListModel
         WakeableRole,
         StatusUnknownRole,
         ServerSupportedRole,
+        UuidRole, RunningIdRole, DesktopIdRole, RunningNameRole,
         DetailsRole
     };
 
@@ -31,6 +32,9 @@ public:
 
     virtual QHash<int, QByteArray> roleNames() const override;
 
+    Q_INVOKABLE Session* desktopSession(QString uuid, int desktopId, int confirmedId);
+    Q_INVOKABLE QVariantMap desktopSettings(QString uuid);
+    Q_INVOKABLE void saveDesktopSettings(QString uuid, bool enabled, QString mode, int width, int height, int hz, bool mute);
     Q_INVOKABLE void deleteComputer(int computerIndex);
 
     Q_INVOKABLE QString generatePinString();

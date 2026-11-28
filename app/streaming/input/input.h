@@ -132,6 +132,7 @@ public:
 
     int getAttachedGamepadMask();
 
+    void releaseIslandInputs();
     void raiseAllKeys();
 
     void notifyMouseLeave();

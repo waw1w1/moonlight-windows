@@ -233,7 +233,7 @@ public:
 
     void pairHost(NvComputer* computer, QString pin);
 
-    void quitRunningApp(NvComputer* computer);
+    void quitRunningApp(NvComputer* computer, int expectedId = -1);
 
     QVector<NvComputer*> getComputers();
 

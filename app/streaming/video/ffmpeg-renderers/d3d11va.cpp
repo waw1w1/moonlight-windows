@@ -1193,6 +1193,11 @@ bool D3D11VARenderer::createOverlayVertexBuffer(Overlay::OverlayType type, int w
         renderRect.y = m_DisplayHeight - height;
     }
 
+    if (type == Overlay::OverlayControlIsland) {
+        const QPoint p = Session::get()->getOverlayManager().islandOrigin();
+        renderRect.x = p.x();
+        renderRect.y -= p.y();
+    }
     renderRect.w = width;
     renderRect.h = height;
 

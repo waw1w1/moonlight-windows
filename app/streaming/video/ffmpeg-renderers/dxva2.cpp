@@ -675,6 +675,11 @@ void DXVA2Renderer::notifyOverlayUpdated(Overlay::OverlayType type)
         renderRect.y = 0;
     }
 
+    if (type == Overlay::OverlayControlIsland) {
+        const QPoint p = Session::get()->getOverlayManager().islandOrigin();
+        renderRect.x = p.x();
+        renderRect.y = p.y();
+    }
     renderRect.w = newSurface->w;
     renderRect.h = newSurface->h;
 

@@ -1,6 +1,8 @@
 #pragma once
 
 #include <QString>
+#include <QPoint>
+#include <QAtomicInt>
 #include <QReadWriteLock>
 
 #include "SDL_compat.h"
@@ -42,7 +44,9 @@ public:
     SDL_Surface* getUpdatedOverlaySurface(OverlayType type);
 
 #ifdef Q_OS_WIN
-    void setIslandSurface(SDL_Surface* surface);
+    void setIslandSurface(SDL_Surface* surface, QPoint origin);
+    QPoint islandOrigin() const { return QPoint(m_IslandX.loadRelaxed(), m_IslandY.loadRelaxed()); }
+
 #endif
     void setOverlayRenderer(IOverlayRenderer* renderer);
 
@@ -59,6 +63,9 @@ private:
         TTF_Font* font;
         SDL_Surface* surface;
     } m_Overlays[OverlayMax];
+#ifdef Q_OS_WIN
+    QAtomicInt m_IslandX{0}, m_IslandY{0};
+#endif
     IOverlayRenderer* m_Renderer;
     QByteArray m_FontData;
     QReadWriteLock m_OverlayRendererLock;

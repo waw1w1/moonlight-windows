@@ -111,6 +111,7 @@ Flickable {
                     radius: 18
                     color: parent.checked ? "#adcfecf3" : "#baffffff"
                     border.color: parent.activeFocus ? "#28748a" : "white"
+                    Behavior on color { ColorAnimation { duration: 150 } }
                 }
                 onClicked: { settingsPage.category = index; settingsPage.contentY = 0 }
             }

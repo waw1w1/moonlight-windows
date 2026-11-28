@@ -117,6 +117,7 @@ CenteredGridView {
             color: "#ceffffff"
             border.width: parent.highlighted || parent.hovered ? 3 : 1
             border.color: parent.highlighted || parent.hovered ? "#64b4cb" : "white"
+            Behavior on border.color { ColorAnimation { duration: 150 } }
         }
 
         Column {

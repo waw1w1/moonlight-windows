@@ -271,6 +271,7 @@ private:
     std::atomic_bool m_Cancelled{false};
     bool m_IslandOpen = false;
     bool m_PreviousCapture = false;
+    bool m_ExitOnQuitConfirmation = false;
     bool m_KeepHostApp = false;
     bool m_ConfirmQuit = false;
     int m_IslandRow = 0;
@@ -296,6 +297,19 @@ private:
     QElapsedTimer m_QuitTimer;
     bool handleIslandEvent(const SDL_Event& event);
     void drawIsland();
+    QPoint m_IslandOrigin{24, 24};
+    QPoint m_DragStart;
+    QPoint m_DragOrigin;
+    bool m_IslandDragging = false;
+    bool m_DragMoved = false;
+    QElapsedTimer m_IslandTransition;
+    QElapsedTimer m_IslandIdle;
+    qint64 m_LastAnimationFrame = 0;
+    float m_TransitionFrom = 0;
+    float m_Expansion = 0;
+    bool m_OrbDimmed = false;
+    void animateIsland(bool open);
+
 
     SDL_Window* m_Window;
     IVideoDecoder* m_VideoDecoder;

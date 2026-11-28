@@ -650,8 +650,8 @@ class PendingQuitTask : public QObject, public QRunnable
     Q_OBJECT
 
 public:
-    PendingQuitTask(ComputerManager* computerManager, NvComputer* computer)
-        : m_Computer(computer)
+    PendingQuitTask(ComputerManager* computerManager, NvComputer* computer, int expectedId)
+        : m_Computer(computer), m_ExpectedId(expectedId)
     {
         connect(this, &PendingQuitTask::quitAppFailed,
                 computerManager, &ComputerManager::quitAppCompleted);
@@ -666,7 +666,13 @@ private:
         NvHTTP http(m_Computer);
 
         try {
-            if (m_Computer->currentGameId != 0) {
+            const QString info = http.getServerInfo(NvHTTP::NVLL_ERROR);
+            const int running = NvHTTP::getCurrentGame(info);
+            if (NvHTTP::getXmlString(info, "uniqueid") != m_Computer->uuid ||
+                    NvHTTP::getXmlString(info, "PairStatus") != "1" || (running && running != m_ExpectedId)) {
+                throw GfeHttpResponseException(409, tr("The running application changed after confirmation."));
+            }
+            if (running != 0) {
                 http.quitApp();
             }
         } catch (const GfeHttpResponseException& e) {
@@ -692,14 +698,15 @@ private:
     }
 
     NvComputer* m_Computer;
+    int m_ExpectedId;
 };
 
-void ComputerManager::quitRunningApp(NvComputer* computer)
+void ComputerManager::quitRunningApp(NvComputer* computer, int expectedId)
 {
     QWriteLocker lock(&computer->lock);
     computer->pendingQuit = true;
 
-    PendingQuitTask* quit = new PendingQuitTask(this, computer);
+    PendingQuitTask* quit = new PendingQuitTask(this, computer, expectedId >= 0 ? expectedId : computer->currentGameId);
     QThreadPool::globalInstance()->start(quit);
 }
 

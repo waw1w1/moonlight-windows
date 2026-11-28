@@ -113,9 +113,9 @@ QHash<int, QByteArray> AppModel::roleNames() const
     return names;
 }
 
-void AppModel::quitRunningApp()
+void AppModel::quitRunningApp(int expectedId)
 {
-    m_ComputerManager->quitRunningApp(m_Computer);
+    m_ComputerManager->quitRunningApp(m_Computer, expectedId);
 }
 
 bool AppModel::isAppCurrentlyVisible(const NvApp& app)

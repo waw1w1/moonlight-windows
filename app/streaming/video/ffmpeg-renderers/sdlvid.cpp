@@ -247,6 +247,13 @@ void SdlRenderer::renderOverlay(Overlay::OverlayType type)
                 m_OverlayRects[type].y = 0;
             }
 
+#ifdef Q_OS_WIN
+            if (type == Overlay::OverlayControlIsland) {
+                const QPoint p = Session::get()->getOverlayManager().islandOrigin();
+                m_OverlayRects[type].x = p.x();
+                m_OverlayRects[type].y = p.y();
+            }
+#endif
             m_OverlayRects[type].w = newSurface->w;
             m_OverlayRects[type].h = newSurface->h;
 

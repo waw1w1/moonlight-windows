@@ -55,6 +55,13 @@ SdlInputHandler::findStateForGamepad(SDL_JoystickID id)
 void SdlInputHandler::releaseIslandInputs()
 {
     raiseAllKeys();
+    for (SDL_TimerID timer : {m_LongPressTimer, m_DragTimer, m_LeftButtonReleaseTimer, m_RightButtonReleaseTimer})
+        if (timer) SDL_RemoveTimer(timer);
+    m_DragTimer = m_LongPressTimer = m_LeftButtonReleaseTimer = m_RightButtonReleaseTimer = 0;
+    m_DragButton = 0;
+    m_NumFingersDown = 0;
+    if (LiGetHostFeatureFlags() & LI_FF_PEN_TOUCH_EVENTS)
+        LiSendTouchEvent(LI_TOUCH_EVENT_CANCEL_ALL, 0, 0, 0, 0, 0, 0, LI_ROT_UNKNOWN);
     for (int button : {BUTTON_LEFT, BUTTON_MIDDLE, BUTTON_RIGHT, BUTTON_X1, BUTTON_X2})
         LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, button);
     for (auto& pad : m_GamepadState) {

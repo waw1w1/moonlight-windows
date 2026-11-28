@@ -286,6 +286,7 @@ CenteredGridView {
 
         function doQuitGame() {
             quitAppDialog.appName = appModel.getRunningAppName()
+            quitAppDialog.confirmedId = appModel.getRunningAppId()
             quitAppDialog.segueToStream = false
             quitAppDialog.open()
         }
@@ -362,7 +363,7 @@ CenteredGridView {
                 stackView.push(Qt.resolvedUrl("StreamSegue.qml"), {session: nextSession, appName: nextAppName})
                 nextSession = null
             } else {
-                stackView.push(Qt.resolvedUrl("QuitSegue.qml"), {appName: appName, quitRunningAppFn: function() { appModel.quitRunningApp() }})
+                stackView.push(Qt.resolvedUrl("QuitSegue.qml"), {appName: appName, quitRunningAppFn: function() { appModel.quitRunningApp(confirmedId) }})
             }
         }
 

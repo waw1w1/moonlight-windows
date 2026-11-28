@@ -112,9 +112,11 @@ SDL_Color OverlayManager::getOverlayColor(OverlayType type)
 }
 
 #ifdef Q_OS_WIN
-void OverlayManager::setIslandSurface(SDL_Surface* surface)
+void OverlayManager::setIslandSurface(SDL_Surface* surface, QPoint origin)
 {
     QReadLocker lock(&m_OverlayRendererLock);
+    m_IslandX.storeRelaxed(origin.x());
+    m_IslandY.storeRelaxed(origin.y());
     auto& island = m_Overlays[OverlayControlIsland];
     island.enabled = true;
     auto* old = static_cast<SDL_Surface*>(SDL_AtomicSetPtr(reinterpret_cast<void**>(&island.surface), surface));

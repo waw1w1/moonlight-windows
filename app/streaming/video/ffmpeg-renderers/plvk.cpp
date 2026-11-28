@@ -1096,6 +1096,13 @@ void PlVkRenderer::renderFrame(AVFrame *frame)
                 overlayParts[i].dst.x0 = 0;
                 overlayParts[i].dst.y0 = 0;
             }
+#ifdef Q_OS_WIN
+            if (i == Overlay::OverlayControlIsland) {
+                const QPoint p = Session::get()->getOverlayManager().islandOrigin();
+                overlayParts[i].dst.x0 = p.x();
+                overlayParts[i].dst.y0 = p.y();
+            }
+#endif
             overlayParts[i].dst.x1 = overlayParts[i].dst.x0 + overlayParts[i].src.x1;
             overlayParts[i].dst.y1 = overlayParts[i].dst.y0 + overlayParts[i].src.y1;
 

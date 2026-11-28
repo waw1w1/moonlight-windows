@@ -5,8 +5,6 @@
 
 #ifdef Q_OS_WIN
 namespace {
-constexpr int IslandLeft = 24;
-constexpr int IslandTop = 24;
 constexpr int IslandWidth = 392;
 constexpr int IslandHeader = 52;
 constexpr int IslandRowHeight = 48;
@@ -22,8 +20,17 @@ bool Session::islandRowVisible(int row) const
 
 void Session::pollIsland()
 {
+    if (m_IslandTransition.isValid() && m_IslandTransition.elapsed() - m_LastAnimationFrame >= 16) drawIsland();
+    if (!m_IslandOpen && m_IslandIdle.isValid() && m_IslandIdle.elapsed() >= 3500 && !m_OrbDimmed) {
+        m_OrbDimmed = true;
+        drawIsland();
+    }
     if (m_DisplayUpdate.valid() && m_DisplayUpdate.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
         m_IslandMessage = m_DisplayUpdate.get();
+        QSettings settings;
+        settings.beginGroup("superScreen/" + m_Computer->uuid);
+        m_SuperMode = settings.value("mode", m_SuperMode).toString();
+        m_DesktopSize = settings.value("size", m_DesktopSize).toSize();
         drawIsland();
     }
     if (m_QuitTimer.isValid() && m_QuitTimer.elapsed() >= 4000) {
@@ -112,20 +119,43 @@ bool Session::consumeHeldInput(const SDL_Event& e)
     return false;
 }
 
+void Session::animateIsland(bool open)
+{
+    m_TransitionFrom = m_Expansion;
+    m_IslandOpen = open;
+    m_LastAnimationFrame = 0;
+    m_IslandTransition.start();
+    m_IslandIdle.start();
+    m_OrbDimmed = false;
+}
+
 void Session::drawIsland()
 {
     int rows = 0;
     for (int row = 0; row < RowCount; ++row) if (islandRowVisible(row)) ++rows;
-    const int width = m_IslandOpen ? IslandWidth : 56;
-    const int height = m_IslandOpen ? IslandHeader + IslandRowHeight * rows + 12 : 56;
-    auto* surface = SDL_CreateRGBSurfaceWithFormat(0, IslandLeft + width + 1, IslandTop + height + 1,
+    if (!m_IslandIdle.isValid()) m_IslandIdle.start();
+    const float end = m_IslandOpen ? 1.0f : 0.0f;
+    if (m_IslandTransition.isValid()) {
+        m_LastAnimationFrame = m_IslandTransition.elapsed();
+        const float t = qMin(1.0f, float(m_IslandTransition.elapsed()) / 170.0f);
+        m_Expansion = m_TransitionFrom + (end - m_TransitionFrom) * t * t * (3 - 2 * t);
+        if (t >= 1.0f) m_IslandTransition.invalidate();
+    } else m_Expansion = end;
+    int windowWidth, windowHeight;
+    SDL_GetWindowSize(m_Window, &windowWidth, &windowHeight);
+    const int width = qRound(56 + m_Expansion * (IslandWidth - 56));
+    const int height = qRound(56 + m_Expansion * (IslandHeader + IslandRowHeight * rows + 12 - 56));
+    m_IslandOrigin.setX(qBound(0, m_IslandOrigin.x(), qMax(0, windowWidth - width)));
+    m_IslandOrigin.setY(qBound(0, m_IslandOrigin.y(), qMax(0, windowHeight - height)));
+    auto* surface = SDL_CreateRGBSurfaceWithFormat(0, width + 1, height + 1,
                                                    32, SDL_PIXELFORMAT_ARGB8888);
     if (!surface) return;
     QImage image(static_cast<uchar*>(surface->pixels), surface->w, surface->h, surface->pitch, QImage::Format_ARGB32);
     image.fill(Qt::transparent);
     QPainter painter(&image);
     painter.setRenderHint(QPainter::Antialiasing);
-    const QRect panel(IslandLeft, IslandTop, width, height);
+    if (m_OrbDimmed) painter.setOpacity(0.42);
+    const QRect panel(0, 0, width, height);
     QLinearGradient glass(panel.topLeft(), panel.bottomRight());
     glass.setColorAt(0, QColor(58, 88, 113, 216));
     glass.setColorAt(1, QColor(21, 42, 65, 205));
@@ -136,10 +166,10 @@ void Session::drawIsland()
     QFont font;
     font.setPixelSize(18);
     painter.setFont(font);
-    if (!m_IslandOpen) {
+    if (m_Expansion < 0.7f) {
         painter.drawText(panel, Qt::AlignCenter, QStringLiteral("•••"));
     } else {
-        painter.drawText(QRect(IslandLeft, IslandTop, width, IslandHeader), Qt::AlignCenter, m_IslandMessage.isEmpty() ? tr("Stream controls") : m_IslandMessage);
+        painter.drawText(QRect(0, 0, width, IslandHeader), Qt::AlignCenter, m_IslandMessage.isEmpty() ? tr("Stream controls") : m_IslandMessage);
         const QStringList labels = {
             tr("Target FPS    ‹    %1    ›").arg(m_DraftFps),
             tr("Bitrate    ‹    %1 Mbps    ›").arg(m_DraftBitrate / 1000.0),
@@ -154,7 +184,7 @@ void Session::drawIsland()
         int visibleRow = 0;
         for (int i = 0; i < labels.size(); ++i) {
             if (!islandRowVisible(i)) continue;
-            QRect row(IslandLeft + 12, IslandTop + IslandHeader + visibleRow++ * IslandRowHeight, width - 24, IslandRowHeight - 3);
+            QRect row(12, IslandHeader + visibleRow++ * IslandRowHeight, width - 24, IslandRowHeight - 3);
             painter.setBrush(i == m_IslandRow ? QColor(132, 210, 230, 110) : QColor(255, 255, 255, 18));
             painter.setPen(i == m_IslandRow ? QColor(Qt::white) : QColor(Qt::transparent));
             painter.drawRoundedRect(row, 16, 16);
@@ -163,18 +193,18 @@ void Session::drawIsland()
         }
     }
     painter.end();
-    m_OverlayManager.setIslandSurface(surface);
+    m_OverlayManager.setIslandSurface(surface, m_IslandOrigin);
 }
 
 bool Session::handleIslandEvent(const SDL_Event& e)
 {
-    if (e.type == SDL_QUIT && !m_UnexpectedTermination && m_Preferences->quitAppAfter &&
+    if (e.type == SDL_QUIT && !m_UnexpectedTermination && (m_Preferences->quitAppAfter || m_ExitOnQuitConfirmation) &&
             !m_ShouldExit && !m_Cancelled && !m_ConfirmQuit && !m_KeepHostApp && !reconnectRequested()) {
         if (!m_IslandOpen) {
             m_PreviousCapture = m_InputHandler->isCaptureActive();
             m_InputHandler->releaseIslandInputs();
             m_InputHandler->setCaptureActive(false);
-            m_IslandOpen = true;
+            animateIsland(true);
             m_DraftFps = m_StreamConfig.fps;
             m_DraftBitrate = m_StreamConfig.bitrate;
             m_DraftDesktopSize = m_DesktopSize;
@@ -184,6 +214,8 @@ bool Session::handleIslandEvent(const SDL_Event& e)
         drawIsland();
         return true;
     }
+    const int IslandLeft = m_IslandOrigin.x();
+    const int IslandTop = m_IslandOrigin.y();
     bool key = e.type == SDL_KEYDOWN && !e.key.repeat;
     bool button = e.type == SDL_CONTROLLERBUTTONDOWN;
     bool click = e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT;
@@ -209,6 +241,28 @@ bool Session::handleIslandEvent(const SDL_Event& e)
         m_QuitTimer.invalidate();
         drawIsland();
     }
+    if (click && SDL_GetRelativeMouseMode() == SDL_FALSE &&
+            QRect(m_IslandOrigin, m_IslandOpen ? QSize(IslandWidth, IslandHeader) : QSize(56,56)).contains(e.button.x, e.button.y)) {
+        m_IslandDragging = true;
+        m_DragMoved = false;
+        m_DragStart = QPoint(e.button.x, e.button.y);
+        m_DragOrigin = m_IslandOrigin;
+        m_OrbDimmed = false;
+        m_IslandIdle.restart();
+        return true;
+    }
+    if (m_IslandDragging && e.type == SDL_MOUSEMOTION) {
+        const QPoint delta = QPoint(e.motion.x, e.motion.y) - m_DragStart;
+        if (delta.manhattanLength() > 4) m_DragMoved = true;
+        if (m_DragMoved) { m_IslandOrigin = m_DragOrigin + delta; drawIsland(); }
+        return true;
+    }
+    if (m_IslandDragging && e.type == SDL_MOUSEBUTTONUP && e.button.button == SDL_BUTTON_LEFT) {
+        m_IslandDragging = false;
+        if (m_DragMoved) QSettings().setValue("controlIslandPosition", m_IslandOrigin);
+        if (m_DragMoved || m_IslandOpen) return true;
+        toggle = true;
+    }
     if (!m_IslandOpen) {
         if (consumeHeldInput(e)) return true;
         bool orb = click && QRect(IslandLeft, IslandTop, 56, 56).contains(e.button.x, e.button.y) &&
@@ -217,7 +271,7 @@ bool Session::handleIslandEvent(const SDL_Event& e)
         m_PreviousCapture = m_InputHandler->isCaptureActive();
         m_InputHandler->releaseIslandInputs();
         m_InputHandler->setCaptureActive(false);
-        m_IslandOpen = true;
+        animateIsland(true);
         m_DraftBitrate = m_StreamConfig.bitrate;
         m_DraftDesktopSize = m_DesktopSize;
         m_NavAxes.clear();
@@ -253,8 +307,9 @@ bool Session::handleIslandEvent(const SDL_Event& e)
         }
     }
     if (toggle || action == SDLK_ESCAPE || (action == SDLK_RETURN && m_IslandRow == Return)) {
+        m_ExitOnQuitConfirmation = false;
         snapshotIslandInputs();
-        m_IslandOpen = false;
+        animateIsland(false);
         m_InputHandler->setCaptureActive(m_PreviousCapture);
     } else if (action == SDLK_UP || action == SDLK_DOWN) {
         do {
@@ -288,6 +343,7 @@ bool Session::handleIslandEvent(const SDL_Event& e)
             interrupt();
         } else if (m_IslandRow == Quit && !m_DisplayUpdate.valid()) {
             if (m_QuitTimer.isValid()) {
+                m_ShouldExit = m_ExitOnQuitConfirmation;
                 m_ConfirmQuit = true;
                 interrupt();
             } else m_QuitTimer.start();

@@ -680,6 +680,7 @@ bool Session::initialize(QQuickWindow* qtWindow)
     m_VideoCallbacks.setup = drSetup;
 
     QSettings settings;
+    m_IslandOrigin = settings.value("controlIslandPosition", QPoint(24, 24)).toPoint();
     settings.beginGroup("superScreen/" + m_Computer->uuid);
     m_SuperEnabled = settings.value("enabled", false).toBool();
     m_SuperMode = settings.value("mode", "host").toString();
@@ -1813,7 +1814,12 @@ void Session::setShouldExit(bool quitHostApp)
     // caller doesn't override to force quit, let the preferences
     // dictate what we do.
     if (quitHostApp) {
+#ifdef Q_OS_WIN
+        m_ExitOnQuitConfirmation = true;
+        return;
+#else
         m_Preferences->quitAppAfter = true;
+#endif
     }
 
     m_ShouldExit = true;
@@ -1841,14 +1847,15 @@ void Session::start()
 void Session::saveReconnectedFps()
 {
     if (!m_RequestedFps) return;
+    QSettings settings;
     if (m_RequestedBitrate) {
         m_Preferences->bitrateKbps = m_RequestedBitrate;
-        m_Preferences->save();
+        settings.setValue("bitrate", m_RequestedBitrate);
     }
-    if (m_SuperEnabled) QSettings().setValue("superScreen/" + m_Computer->uuid + "/hz", m_RequestedFps);
+    if (m_SuperEnabled) settings.setValue("superScreen/" + m_Computer->uuid + "/hz", m_RequestedFps);
     else {
         m_Preferences->fps = m_RequestedFps;
-        m_Preferences->save();
+        settings.setValue("fps", m_RequestedFps);
     }
 }
 
@@ -2074,7 +2081,7 @@ void Session::exec()
         // NB: This behavior was introduced in SDL 2.0.16, but had a few critical
         // issues that could cause indefinite timeouts, delayed joystick detection,
         // and other problems.
-        if (!SDL_WaitEventTimeout(&event, 1000)) {
+        if (!SDL_WaitEventTimeout(&event, m_IslandTransition.isValid() ? 16 : 1000)) {
             presence.runCallbacks();
             continue;
         }

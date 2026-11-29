@@ -1,4 +1,7 @@
 #include "session.h"
+#ifdef Q_OS_WIN
+#include "backend/systemproperties.h"
+#endif
 #include "settings/streamingpreferences.h"
 #include "streaming/streamutils.h"
 #include "backend/richpresencemanager.h"
@@ -50,7 +53,7 @@
 
 CONNECTION_LISTENER_CALLBACKS Session::k_ConnCallbacks = {
     Session::clStageStarting,
-    nullptr,
+    Session::clStageComplete,
     Session::clStageFailed,
     nullptr,
     Session::clConnectionTerminated,
@@ -66,6 +69,16 @@ CONNECTION_LISTENER_CALLBACKS Session::k_ConnCallbacks = {
 
 Session* Session::s_ActiveSession;
 QSemaphore Session::s_ActiveSessionSemaphore(1);
+
+void Session::clStageComplete(int stage)
+{
+    switch (stage) {
+    case STAGE_RTSP_HANDSHAKE: emit s_ActiveSession->connectionPhaseCompleted(0); break;
+    case STAGE_VIDEO_STREAM_START: emit s_ActiveSession->connectionPhaseCompleted(1); break;
+    case STAGE_AUDIO_STREAM_START: emit s_ActiveSession->connectionPhaseCompleted(2); break;
+    case STAGE_INPUT_STREAM_START: emit s_ActiveSession->connectionPhaseCompleted(3); break;
+    }
+}
 
 void Session::clStageStarting(int stage)
 {
@@ -176,6 +189,9 @@ void Session::clConnectionStatusUpdate(int connectionStatus)
                 "Connection status update: %d",
                 connectionStatus);
 
+#ifdef Q_OS_WIN
+    s_ActiveSession->m_PoorConnection.store(connectionStatus == CONN_STATUS_POOR);
+#else
     if (!s_ActiveSession->m_Preferences->connectionWarnings) {
         return;
     }
@@ -197,6 +213,7 @@ void Session::clConnectionStatusUpdate(int connectionStatus)
         s_ActiveSession->m_OverlayManager.setOverlayState(Overlay::OverlayStatusUpdate, false);
         break;
     }
+#endif
 }
 
 void Session::clSetHdrMode(bool enabled)
@@ -680,10 +697,20 @@ bool Session::initialize(QQuickWindow* qtWindow)
     m_VideoCallbacks.setup = drSetup;
 
     QSettings settings;
-    m_IslandOrigin = settings.value("controlIslandPosition", QPoint(24, 24)).toPoint();
+#ifdef Q_OS_WIN
+    if (settings.contains("controlIslandAnchor"))
+        m_IslandAnchor = settings.value("controlIslandAnchor").toPointF();
+    else if (settings.contains("controlIslandPosition"))
+        m_LegacyIslandPosition = settings.value("controlIslandPosition").toPoint();
+    m_Pinned = m_Preferences->showPerformanceOverlay;
+    m_ReducedMotion = SystemProperties::reducedMotion();
+#endif
     settings.beginGroup("superScreen/" + m_Computer->uuid);
     m_SuperEnabled = settings.value("enabled", false).toBool();
     m_SuperMode = settings.value("mode", "host").toString();
+#ifdef Q_OS_WIN
+    m_DesktopHz = qBound(1,settings.value("hz",60).toInt(),1000);
+#endif
     m_DesktopSize = settings.value("size", QSize(1920, 1080)).toSize();
     if (qtWindow->screen()) m_ClientSize = qtWindow->screen()->size() * qtWindow->screen()->devicePixelRatio();
     if (m_SuperMode == "client") m_DesktopSize = m_ClientSize;
@@ -1591,6 +1618,9 @@ void Session::notifyMouseEmulationMode(bool enabled)
     SDL_assert(m_MouseEmulationRefCount >= 0);
 
     // We re-use the status update overlay for mouse mode notification
+#ifdef Q_OS_WIN
+    drawMouseModeStatus();
+#else
     if (m_MouseEmulationRefCount > 0) {
         m_OverlayManager.updateOverlayText(Overlay::OverlayStatusUpdate, "Gamepad mouse mode active\nLong press Start to deactivate");
         m_OverlayManager.setOverlayState(Overlay::OverlayStatusUpdate, true);
@@ -1598,6 +1628,7 @@ void Session::notifyMouseEmulationMode(bool enabled)
     else {
         m_OverlayManager.setOverlayState(Overlay::OverlayStatusUpdate, false);
     }
+#endif
 }
 
 class AsyncConnectionStartThread : public QThread
@@ -1674,6 +1705,9 @@ bool Session::startConnectionAsync()
             }
             m_SupportsSuper = super;
             m_AudioExitUnavailable = m_MuteOnExit && !audio;
+#ifdef Q_OS_WIN
+            m_SupportsExitMute = audio;
+#endif
             const int running = NvHTTP::getCurrentGame(info);
             const auto action = StreamStart::decide(m_App.id, running, replaced ? 0 : m_ConfirmedApp, m_RequestedFps != 0);
             if (action == StreamStart::Action::Reject) {
@@ -1847,14 +1881,24 @@ void Session::start()
 void Session::saveReconnectedFps()
 {
     if (!m_RequestedFps) return;
+    auto* saved = m_Preferences;
+    bool saveFps = true;
+    bool saveBitrate = m_RequestedBitrate != 0;
+#ifdef Q_OS_WIN
+    if (m_SharedPreferences) saved = m_SharedPreferences;
+    saved->saveIslandChanges(m_AppliedChanges);
+    saveFps = m_AppliedChanges.contains("fps");
+    saveBitrate = m_AppliedChanges.contains("bitrateKbps");
+#endif
     QSettings settings;
-    if (m_RequestedBitrate) {
-        m_Preferences->bitrateKbps = m_RequestedBitrate;
+    if (saveBitrate) {
+        saved->bitrateKbps = m_Preferences->bitrateKbps = m_RequestedBitrate;
         settings.setValue("bitrate", m_RequestedBitrate);
     }
+    if (!saveFps) return;
     if (m_SuperEnabled) settings.setValue("superScreen/" + m_Computer->uuid + "/hz", m_RequestedFps);
     else {
-        m_Preferences->fps = m_RequestedFps;
+        saved->fps = m_Preferences->fps = m_RequestedFps;
         settings.setValue("fps", m_RequestedFps);
     }
 }
@@ -1862,7 +1906,20 @@ void Session::saveReconnectedFps()
 Session* Session::reconnectSession()
 {
     if (!reconnectRequested()) return nullptr;
+#ifdef Q_OS_WIN
+    auto* prefs = m_Preferences->copyForSession();
+    for (auto it = m_PictureChanges.cbegin(); it != m_PictureChanges.cend(); ++it)
+        prefs->setProperty(it.key().toLatin1().constData(), it.value());
+    Session* next = new Session(m_Computer, m_App, prefs);
+    prefs->setParent(next);
+    next->m_SharedPreferences = m_SharedPreferences ? m_SharedPreferences : m_Preferences;
+    next->m_AppliedChanges = m_PictureChanges;
+    if (m_ReconnectFps != m_StreamConfig.fps) next->m_AppliedChanges.insert("fps", m_ReconnectFps);
+    if (m_DraftBitrate != m_StreamConfig.bitrate) next->m_AppliedChanges.insert("bitrateKbps", m_DraftBitrate);
+    next->m_ReturnToControls = true;
+#else
     Session* next = new Session(m_Computer, m_App, m_Preferences);
+#endif
     next->m_RequestedFps = m_ReconnectFps;
     next->m_RequestedBitrate = m_DraftBitrate;
     return next;
@@ -2059,7 +2116,9 @@ void Session::exec()
     RichPresenceManager presence(*m_Preferences, m_App.name);
 
     // Toggle the stats overlay if requested by the user
+#ifndef Q_OS_WIN
     m_OverlayManager.setOverlayState(Overlay::OverlayDebug, m_Preferences->showPerformanceOverlay);
+#endif
 
     // Switch to async logging mode when we enter the SDL loop
     StreamUtils::enterAsyncLoggingMode();
@@ -2081,7 +2140,11 @@ void Session::exec()
         // NB: This behavior was introduced in SDL 2.0.16, but had a few critical
         // issues that could cause indefinite timeouts, delayed joystick detection,
         // and other problems.
-        if (!SDL_WaitEventTimeout(&event, m_IslandTransition.isValid() ? 16 : 1000)) {
+        int waitMs = 1000;
+#ifdef Q_OS_WIN
+        if (m_CoverFade.isValid() || m_MotionActive || m_IslandTransition.isValid() || m_PageTransition.isValid()) waitMs = 16;
+#endif
+        if (!SDL_WaitEventTimeout(&event, waitMs)) {
             presence.runCallbacks();
             continue;
         }
@@ -2113,6 +2176,20 @@ void Session::exec()
 
         case SDL_USEREVENT:
             switch (event.user.code) {
+#ifdef Q_OS_WIN
+            case SDL_CODE_FIRST_FRAME_PRESENTED:
+                if (!m_SessionTime.isValid()) m_SessionTime.start();
+                m_IslandReady = true;
+                if (!m_ConnectionCover.isNull()) m_CoverFade.start();
+                if (m_ReturnToControls) {
+                    m_ReturnToControls = false;
+                    setIslandOpen(true);
+                    changeIslandPage(int(IslandPage::Picture));
+                }
+                drawIsland();
+                drawPinnedStats();
+                break;
+#endif
             case SDL_CODE_FRAME_READY:
                 if (m_VideoDecoder != nullptr) {
                     m_VideoDecoder->renderFrameOnMainThread();
@@ -2343,7 +2420,9 @@ void Session::exec()
             }
 
 #ifdef Q_OS_WIN
-            drawIsland();
+            // Each newly created presenter will signal its first successful video render.
+            m_IslandReady = false;
+            if (!m_ConnectionCover.isNull() && !m_ReducedMotion) drawConnectionCover(1);
 #endif
             // Request an IDR frame to complete the reset
             LiRequestIdrFrame();

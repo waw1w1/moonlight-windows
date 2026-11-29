@@ -5,6 +5,10 @@
 #include <QElapsedTimer>
 #include <QSemaphore>
 #include <QQuickWindow>
+#ifdef Q_OS_WIN
+#include <QPicture>
+#include "islandmotion.h"
+#endif
 
 #include <Limelight.h>
 #include <opus_multistream.h>
@@ -106,6 +110,11 @@ public:
 
     Q_INVOKABLE bool initialize(QQuickWindow* qtWindow);
     Q_INVOKABLE void start();
+#ifdef Q_OS_WIN
+    Q_INVOKABLE void setConnectionCover(const QImage& image) {
+        if (!m_ReturnToControls && !m_ReducedMotion) m_ConnectionCover=image.convertToFormat(QImage::Format_ARGB32);
+    }
+#endif
     Q_INVOKABLE Session* reconnectSession();
     Q_INVOKABLE void saveReconnectedFps();
     Q_PROPERTY(bool reconnectRequested READ reconnectRequested CONSTANT)
@@ -136,6 +145,7 @@ public:
 
 signals:
     void stageStarting(QString stage);
+    void connectionPhaseCompleted(int phase);
 
     void stageFailed(QString stage, int errorCode, QString failingPorts);
 
@@ -201,6 +211,7 @@ private:
 
     static
     void clStageStarting(int stage);
+    static void clStageComplete(int stage);
 
     static
     void clStageFailed(int stage, int errorCode);
@@ -282,15 +293,93 @@ private:
     QSize m_ClientSize;
     bool m_SupportsSuper = false;
     QString m_IslandMessage;
-    std::future<QString> m_DisplayUpdate;
+    std::future<std::pair<bool, QString>> m_DisplayUpdate;
     void updateLiveDesktop();
     void pollIsland();
-    bool islandRowVisible(int row) const;
+#ifdef Q_OS_WIN
+    enum class IslandPage { Status, Picture, Input, End };
+    enum class StreamAlert { None, Network, Decode, Host };
+    struct IslandHit { int action; QRectF rect; };
+    IslandPage m_Page = IslandPage::Status;
+    StreamAlert m_Alert = StreamAlert::None;
+    Overlay::StreamSample m_Sample;
+    QList<QPair<quint64, double>> m_History;
+    std::atomic_bool m_PoorConnection{false};
+    bool m_Pinned = false;
+    bool m_EditingPicture = false;
+    int m_ExpandedChoice = -1;
+    int m_VisibleChoices = -1;
+    IslandSpring m_ChoiceReveal;
+    QHash<int, IslandSpring> m_SwitchPositions;
+    QPicture paintIslandPage(qreal width, qreal dt, qreal& contentHeight);
+    bool m_BitrateDrag = false;
+    QString m_DraftSuperMode;
+    int m_DesktopHz = 60;
+    int m_DraftDesktopHz = 60;
+    int m_NumberField = -1;
+    QString m_NumberText;
+    bool handleIslandNumber(SDL_Keycode key);
+    QVariant islandChoiceValue(int row) const;
+    QVariantList islandChoices(int row) const;
+    QString islandChoiceLabel(int row, const QVariant& value) const;
+    void selectIslandChoice(int row, const QVariant& value);
+    void moveBitrateSlider(qreal localX);
+    bool m_IslandReady = false;
+    bool m_ReducedMotion = false;
+    QImage m_ConnectionCover;
+    QElapsedTimer m_CoverFade;
+    void drawConnectionCover(double opacity);
+    bool m_ShowFocus = false;
+    QElapsedTimer m_SessionTime;
+    QElapsedTimer m_PageTransition;
+    IslandSpring m_TabSpring, m_HeightSpring, m_AlertSpring, m_OriginX, m_OriginY;
+    IslandSpring m_Appearance, m_IdleOpacity, m_FocusY, m_FocusHeight;
+    IslandSpring m_DragStretchX, m_DragStretchY;
+    QPointF m_DragVelocity;
+    QElapsedTimer m_DragClock;
+    QPoint m_LastDragPos;
+    QPicture m_CurrentPagePicture, m_OutgoingPage;
+    qreal m_OutgoingScroll = 0;
+    bool m_MotionActive = false;
+    bool m_AppearanceStarted = false;
+    int m_PageDirection = 1;
+    QPointF m_IslandAnchor{1.0, 0.5};
+    QPoint m_LegacyIslandPosition{-1, -1};
+    QSize m_IslandExtent;
+    QSize m_LastWindowSize;
+    qreal m_IslandScale = 1;
+    QRectF m_ContentClip;
+    qreal m_Scroll = 0;
+    qreal m_MaxScroll = 0;
+    QList<IslandHit> m_Hits;
+    QVariantMap m_PictureChanges;
+    QVariantMap m_AppliedChanges;
+    StreamingPreferences* m_SharedPreferences = nullptr;
+    bool m_ReturnToControls = false;
+    bool m_SupportsExitMute = false;
+    SDL_FingerID m_IslandFinger = -1;
+    bool m_TouchScrolling = false;
+    bool m_TouchMoved = false;
+    qreal m_TouchScrollOrigin = 0;
+    qint64 m_LastSamplePoll = -500;
+    QPoint m_TouchStart;
+    void refreshIslandSample();
+    void drawPinnedStats();
+    void drawMouseModeStatus();
+    void togglePinnedStats();
+    void changeIslandPage(int page);
+    void activateIslandRow(int row, int direction);
+    void setIslandAnchor(QPoint position);
+    void focusIslandRow(int direction);
+    void setIslandOpen(bool open);
+    void applyLivePreference(const char* key, bool value);
+#endif
     void snapshotIslandInputs();
     bool consumeHeldInput(const SDL_Event& event);
     QSet<int> m_HeldKeys;
     Uint32 m_HeldMouse = 0;
     QSet<QPair<int,int>> m_HeldPadButtons;
+    QHash<SDL_JoystickID, Uint32> m_IslandChordButtons;
     QSet<QPair<int,int>> m_HeldAxes;
     QSet<QPair<int,int>> m_NavAxes;
 
@@ -308,7 +397,7 @@ private:
     float m_TransitionFrom = 0;
     float m_Expansion = 0;
     bool m_OrbDimmed = false;
-    void animateIsland(bool open);
+
 
 
     SDL_Window* m_Window;

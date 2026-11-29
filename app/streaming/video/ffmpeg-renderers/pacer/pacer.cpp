@@ -384,6 +384,14 @@ void Pacer::renderFrame(AVFrame* frame)
     m_VsyncRenderer->renderFrame(frame);
     m_VsyncRenderer->releaseRenderLock();
     uint64_t afterRender = LiGetMicroseconds();
+#ifdef Q_OS_WIN
+    if (!m_NotifiedFirstFrame) {
+        SDL_Event event = {};
+        event.type = SDL_USEREVENT;
+        event.user.code = SDL_CODE_FIRST_FRAME_PRESENTED;
+        m_NotifiedFirstFrame = SDL_PushEvent(&event) == 1;
+    }
+#endif
 
     m_VideoStats->totalRenderTimeUs += (afterRender - beforeRender);
     m_VideoStats->renderedFrames++;

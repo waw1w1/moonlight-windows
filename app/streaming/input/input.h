@@ -133,6 +133,14 @@ public:
     int getAttachedGamepadMask();
 
     void releaseIslandInputs();
+    bool absoluteMouseMode() const { return m_AbsoluteMouseMode; }
+    void applyIslandPreferences(const StreamingPreferences& prefs) {
+        m_AbsoluteMouseMode = prefs.absoluteMouseMode;
+        m_AbsoluteTouchMode = prefs.absoluteTouchMode;
+        m_SwapMouseButtons = prefs.swapMouseButtons;
+        m_SwapFaceButtons = prefs.swapFaceButtons;
+        m_GamepadMouse = prefs.gamepadMouse;
+    }
     void raiseAllKeys();
 
     void notifyMouseLeave();

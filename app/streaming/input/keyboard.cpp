@@ -63,8 +63,12 @@ void SdlInputHandler::performSpecialKeyCombo(KeyCombo combo)
                     "Detected stats toggle combo");
 
         // Toggle the stats overlay
+#ifdef Q_OS_WIN
+        Session::get()->togglePinnedStats();
+#else
         Session::get()->getOverlayManager().setOverlayState(Overlay::OverlayDebug,
                                                             !Session::get()->getOverlayManager().isOverlayEnabled(Overlay::OverlayDebug));
+#endif
         break;
 
     case KeyComboToggleMouseMode:

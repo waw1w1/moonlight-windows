@@ -68,6 +68,9 @@ private:
     SDL_Thread* m_RenderThread;
     SDL_Thread* m_VsyncThread;
     AVFrame* m_DeferredFreeFrame;
+#ifdef Q_OS_WIN
+    bool m_NotifiedFirstFrame = false;
+#endif
     bool m_Stopping;
     bool m_VsyncPending;
 

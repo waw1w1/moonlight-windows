@@ -1,5 +1,5 @@
 import QtQuick 2.9
-import QtQuick.Controls 2.2
+import QtQuick.Controls 2.5
 import QtQuick.Layouts 1.3
 import QtQuick.Window 2.2
 import QtQuick.Controls.Material 2.2
@@ -12,6 +12,29 @@ import SdlGamepadKeyNavigation 1.0
 
 ApplicationWindow {
     property bool pollingActive: false
+    property Item glassFocusTarget: null
+    function showGlassFocus(item) { glassFocusTarget = item }
+    function releaseGlassFocus(item) { if (glassFocusTarget === item) glassFocusTarget = null }
+    Rectangle {
+        id: glassLens
+        parent: Overlay.overlay
+        z: -1
+        color: "#18ffffff"; border.color: "#eeffffff"; border.width: 2
+        radius: 22
+        visible: glassFocusTarget !== null && glassFocusTarget.visible && width > 0
+        function follow() {
+            var item = glassFocusTarget
+            if (!item || !item.visible || !item.parent) return
+            var pos = item.mapToItem(parent, -2, -2)
+            x = pos.x; y = pos.y; width = item.width + 4; height = item.height + 4
+        }
+        Connections { target: window; function onAfterAnimating() { if (glassLens.visible) glassLens.follow() } }
+        Connections { target: window; function onGlassFocusTargetChanged() { glassLens.follow() } }
+        Behavior on x { enabled: !SystemProperties.reducedMotion; SpringAnimation { spring: 4.2; damping: .83 } }
+        Behavior on y { enabled: !SystemProperties.reducedMotion; SpringAnimation { spring: 4.2; damping: .83 } }
+        Behavior on width { enabled: !SystemProperties.reducedMotion; SpringAnimation { spring: 4.2; damping: .88 } }
+        Behavior on height { enabled: !SystemProperties.reducedMotion; SpringAnimation { spring: 4.2; damping: .88 } }
+    }
 
     // Set by SettingsView to force the back operation to pop all
     // pages except the initial view. This is required when doing
@@ -21,13 +44,7 @@ ApplicationWindow {
     Material.theme: Material.Light
     Material.foreground: "#192d43"
     Material.accent: "#28748a"
-    background: Rectangle {
-        gradient: Gradient {
-            GradientStop { position: 0; color: "#def3fa" }
-            GradientStop { position: 0.55; color: "#f4effc" }
-            GradientStop { position: 1; color: "#e3f7f0" }
-        }
-    }
+    background: PearlBackground {}
     id: window
     width: 1280
     height: 600
@@ -247,14 +264,15 @@ ApplicationWindow {
 
     header: ToolBar {
         id: toolBar
-        background: Rectangle { color: "#d9f3f9fc"; border.color: "white" }
-        height: 60
+        background: Item {}
+        height: stackView.currentItem instanceof SettingsView ? 0 : 60
+        clip: true
         anchors.topMargin: 5
         anchors.bottomMargin: 5
 
         Label {
             id: titleLabel
-            visible: toolBar.width > 700
+            visible: toolBar.width > 700 && !(stackView.currentItem instanceof PcView) && !(stackView.currentItem instanceof SettingsView)
             anchors.fill: parent
             text: stackView.currentItem.objectName
             font.pointSize: 20
@@ -265,8 +283,8 @@ ApplicationWindow {
 
         RowLayout {
             spacing: 10
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
+            anchors.leftMargin: 20
+            anchors.rightMargin: 20
             anchors.fill: parent
 
             NavigableToolButton {
@@ -288,14 +306,15 @@ ApplicationWindow {
                 id: titleRowLabel
                 font.pointSize: titleLabel.font.pointSize
                 elide: Label.ElideRight
-                horizontalAlignment: Qt.AlignHCenter
+                horizontalAlignment: Qt.AlignLeft
                 verticalAlignment: Qt.AlignVCenter
+                font.weight: Font.DemiBold
                 Layout.fillWidth: true
 
                 // We need this label to always be visible so it can occupy
                 // the remaining space in the RowLayout. To "hide" it, we
                 // just set the text to empty string.
-                text: !titleLabel.visible ? stackView.currentItem.objectName : ""
+                text: stackView.currentItem instanceof PcView ? "Moonlight" : !titleLabel.visible && stackView.currentItem ? stackView.currentItem.objectName : ""
             }
 
             Label {
@@ -329,7 +348,7 @@ ApplicationWindow {
 
             NavigableToolButton {
                 id: addPcButton
-                visible: stackView.currentItem instanceof PcView
+                visible: false
 
                 iconSource:  "qrc:/res/ic_add_to_queue_white_48px.svg"
 
@@ -383,7 +402,7 @@ ApplicationWindow {
 
                 Component.onCompleted: {
                     AutoUpdateChecker.onUpdateAvailable.connect(updateAvailable)
-                    AutoUpdateChecker.start()
+                    if (isGuiLaunch) AutoUpdateChecker.start()
                 }
 
                 Keys.onDownPressed: {
@@ -393,7 +412,7 @@ ApplicationWindow {
 
             NavigableToolButton {
                 id: helpButton
-                visible: SystemProperties.hasBrowser
+                visible: SystemProperties.hasBrowser && !(stackView.currentItem instanceof PcView)
 
                 iconSource: "qrc:/res/question_mark.svg"
 
@@ -436,6 +455,10 @@ ApplicationWindow {
 
             NavigableToolButton {
                 id: settingsButton
+                objectName: "settingsButton"
+                visible: !(stackView.currentItem instanceof SettingsView)
+                text: qsTr("Settings")
+                display: AbstractButton.TextBesideIcon
 
                 iconSource:  "qrc:/res/settings.svg"
 

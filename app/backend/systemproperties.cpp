@@ -12,6 +12,16 @@
 #include <Windows.h>
 #endif
 
+bool SystemProperties::reducedMotion()
+{
+#ifdef Q_OS_WIN
+    BOOL enabled = TRUE;
+    return SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &enabled, 0) && !enabled;
+#else
+    return false;
+#endif
+}
+
 class SystemPropertyQueryThread : public QThread
 {
 public:

@@ -1,9 +1,20 @@
 #include "computermodel.h"
 
 #include <QThreadPool>
+#include <QSettings>
 
 ComputerModel::ComputerModel(QObject* object)
     : QAbstractListModel(object) {}
+
+QString ComputerModel::selectedHost() const
+{
+    return QSettings().value("desktopHome/selectedHost").toString();
+}
+
+void ComputerModel::selectHost(const QString& uuid)
+{
+    QSettings().setValue("desktopHome/selectedHost", uuid);
+}
 
 void ComputerModel::initialize(ComputerManager* computerManager)
 {

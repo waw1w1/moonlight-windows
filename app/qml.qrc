@@ -1,6 +1,11 @@
 <RCC>
     <qresource prefix="/">
         <file>gui/main.qml</file>
+        <file>gui/GlassSurface.qml</file>
+        <file>gui/GlassButton.qml</file>
+        <file>gui/SettingSwitch.qml</file>
+        <file>gui/SettingChoice.qml</file>
+        <file>gui/PearlBackground.qml</file>
         <file>gui/PcView.qml</file>
         <file>gui/AppView.qml</file>
         <file>gui/SettingsView.qml</file>

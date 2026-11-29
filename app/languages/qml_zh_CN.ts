@@ -402,6 +402,34 @@
         <source>Mute host audio on exit (all hosts)</source>
         <translation>结束串流后将主机静音（所有主机）</translation>
     </message>
+    <message>
+        <source>Add PC manually</source>
+        <translation>添加主机</translation>
+    </message>
+    <message>
+        <source>Automatic discovery is off</source>
+        <translation>已关闭自动发现</translation>
+    </message>
+    <message>
+        <source>Discovering on the local network</source>
+        <translation>正在局域网中查找</translation>
+    </message>
+    <message>
+        <source>Searching for hosts…</source>
+        <translation>正在查找主机…</translation>
+    </message>
+    <message>
+        <source>Follow host display</source>
+        <translation>跟随主机屏幕</translation>
+    </message>
+    <message>
+        <source>Follow client display</source>
+        <translation>跟随客户端屏幕</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>自定义</translation>
+    </message>
 </context>
 <context>
     <name>PendingPairingTask</name>
@@ -810,6 +838,234 @@
     <message>
         <source>Exit mute unavailable on this host</source>
         <translation>当前主机不支持退出静音</translation>
+    </message>
+    <message>
+        <source>%1 FPS · %2 ms · Dropped %3%</source>
+        <translation>%1 FPS · %2 ms · 丢帧 %3%</translation>
+    </message>
+    <message>
+        <source>Adjust picture settings</source>
+        <translation>调整画面设置</translation>
+    </message>
+    <message>
+        <source>Applies after reconnecting</source>
+        <translation>重连后生效</translation>
+    </message>
+    <message>
+        <source>Applies immediately</source>
+        <translation>即时生效</translation>
+    </message>
+    <message>
+        <source>Audio channels</source>
+        <translation>音频声道</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>自动</translation>
+    </message>
+    <message>
+        <source>Bitrate</source>
+        <translation>码率</translation>
+    </message>
+    <message>
+        <source>Configured bitrate</source>
+        <translation>码率（设定值）</translation>
+    </message>
+    <message>
+        <source>Decode %1 ms · Rendering %2 FPS</source>
+        <translation>解码耗时 %1 ms · 渲染 %2 FPS</translation>
+    </message>
+    <message>
+        <source>Decoder</source>
+        <translation>解码</translation>
+    </message>
+    <message>
+        <source>Decoder is falling behind</source>
+        <translation>解码跟不上</translation>
+    </message>
+    <message>
+        <source>Desktop size</source>
+        <translation>桌面尺寸</translation>
+    </message>
+    <message>
+        <source>Direct touch</source>
+        <translation>直接触控</translation>
+    </message>
+    <message>
+        <source>Dropped frames</source>
+        <translation>丢帧</translation>
+    </message>
+    <message>
+        <source>End</source>
+        <translation>结束</translation>
+    </message>
+    <message>
+        <source>Frame interval · Last 60 seconds</source>
+        <translation>帧间隔 · 最近 60 秒</translation>
+    </message>
+    <message>
+        <source>Frame pacing</source>
+        <translation>帧速调节</translation>
+    </message>
+    <message>
+        <source>Frame rate</source>
+        <translation>帧率</translation>
+    </message>
+    <message>
+        <source>Gamepad</source>
+        <translation>手柄</translation>
+    </message>
+    <message>
+        <source>Gamepad mouse emulation</source>
+        <translation>手柄模拟鼠标</translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation>主机</translation>
+    </message>
+    <message>
+        <source>Host is producing frames slowly</source>
+        <translation>主机出帧慢</translation>
+    </message>
+    <message>
+        <source>Host processing %1 ms · Received %2 FPS</source>
+        <translation>主机处理 %1 ms · 收到 %2 FPS</translation>
+    </message>
+    <message>
+        <source>Input</source>
+        <translation>操控</translation>
+    </message>
+    <message>
+        <source>Mouse</source>
+        <translation>鼠标</translation>
+    </message>
+    <message>
+        <source>Mute host audio on exit</source>
+        <translation>串流结束后将主机静音</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>网络</translation>
+    </message>
+    <message>
+        <source>Network is causing stutter</source>
+        <translation>卡顿来自网络</translation>
+    </message>
+    <message>
+        <source>No bottleneck in the current readings.</source>
+        <translation>现有读数未发现瓶颈。</translation>
+    </message>
+    <message>
+        <source>Optimize host game settings</source>
+        <translation>优化主机游戏设置</translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation>画面</translation>
+    </message>
+    <message>
+        <source>Pin readings in the screen corner</source>
+        <translation>把读数钉在屏幕角上</translation>
+    </message>
+    <message>
+        <source>Play audio on host</source>
+        <translation>在主机上播放声音</translation>
+    </message>
+    <message>
+        <source>Readings appear when the stream is running.</source>
+        <translation>串流运行后会显示实际读数。</translation>
+    </message>
+    <message>
+        <source>Received %1 · Rendered %2</source>
+        <translation>收到 %1 · 渲染 %2</translation>
+    </message>
+    <message>
+        <source>Reconnect</source>
+        <translation>重新连接</translation>
+    </message>
+    <message>
+        <source>Remote desktop mouse mode</source>
+        <translation>远程桌面鼠标模式</translation>
+    </message>
+    <message>
+        <source>Resolution</source>
+        <translation>分辨率</translation>
+    </message>
+    <message>
+        <source>Round trip %1 ms · Jitter %2 ms · Dropped %3%</source>
+        <translation>往返延迟 %1 ms · 抖动 %2 ms · 丢帧 %3%</translation>
+    </message>
+    <message>
+        <source>Smooth</source>
+        <translation>流畅</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>状态</translation>
+    </message>
+    <message>
+        <source>Stereo</source>
+        <translation>立体声</translation>
+    </message>
+    <message>
+        <source>Swap A/B and X/Y</source>
+        <translation>互换 A/B 和 X/Y</translation>
+    </message>
+    <message>
+        <source>Swap mouse buttons</source>
+        <translation>交换鼠标左右键</translation>
+    </message>
+    <message>
+        <source>Target frame rate</source>
+        <translation>目标帧率</translation>
+    </message>
+    <message>
+        <source>Video codec</source>
+        <translation>视频编码</translation>
+    </message>
+    <message>
+        <source>Waiting for stream readings</source>
+        <translation>等待串流读数</translation>
+    </message>
+    <message>
+        <source>Follow host display</source>
+        <translation>跟随主机</translation>
+    </message>
+    <message>
+        <source>Follow client display</source>
+        <translation>跟随客户端</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>自定义</translation>
+    </message>
+    <message>
+        <source>Desktop mode</source>
+        <translation>桌面模式</translation>
+    </message>
+    <message>
+        <source>Refresh rate</source>
+        <translation>刷新率</translation>
+    </message>
+    <message>
+        <source>Gamepad mouse mode · Hold Start to turn off</source>
+        <translation>手柄鼠标模式 · 长按开始键关闭</translation>
+    </message>
+    <message>
+        <source>Desktop width</source>
+        <translation>桌面宽度</translation>
+    </message>
+    <message>
+        <source>Desktop height</source>
+        <translation>桌面高度</translation>
+    </message>
+    <message>
+        <source>Refresh rate (Hz)</source>
+        <translation>刷新率（Hz）</translation>
+    </message>
+    <message>
+        <source>Enter a value from 1 to %1</source>
+        <translation>请输入 1 至 %1 之间的数值</translation>
     </message>
 </context>
 <context>
@@ -1364,6 +1620,62 @@
         <source>Mute host audio on exit (all hosts)</source>
         <translation>结束串流后将主机静音（所有主机）</translation>
     </message>
+    <message>
+        <source>Bitrate</source>
+        <translation>码率</translation>
+    </message>
+    <message>
+        <source>No matching settings</source>
+        <translation>没有匹配的设置</translation>
+    </message>
+    <message>
+        <source>Open stream controls with Ctrl+Alt+Shift+M and choose Input.</source>
+        <translation>按 Ctrl+Alt+Shift+M 打开控制岛，在「操控」中切换。</translation>
+    </message>
+    <message>
+        <source>Renderer</source>
+        <translation>渲染器</translation>
+    </message>
+    <message>
+        <source>Search results</source>
+        <translation>搜索结果</translation>
+    </message>
+    <message>
+        <source>Search settings</source>
+        <translation>搜索设置</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation>版本 %1</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>帮助</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>返回</translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation>画面</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <translation>声音</translation>
+    </message>
+    <message>
+        <source>Controls</source>
+        <translation>操控</translation>
+    </message>
+    <message>
+        <source>Gamepad</source>
+        <translation>手柄</translation>
+    </message>
+    <message>
+        <source>Interface and advanced</source>
+        <translation>界面与高级</translation>
+    </message>
 </context>
 <context>
     <name>StreamSegue</name>
@@ -1420,6 +1732,26 @@
     <message>
         <source>Quitting %1...</source>
         <translation>正在退出%1…</translation>
+    </message>
+    <message>
+        <source>Audio</source>
+        <translation>音频</translation>
+    </message>
+    <message>
+        <source>Connecting to %1…</source>
+        <translation>正在连接%1…</translation>
+    </message>
+    <message>
+        <source>Handshake</source>
+        <translation>握手</translation>
+    </message>
+    <message>
+        <source>Input</source>
+        <translation>输入</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation>视频</translation>
     </message>
 </context>
 <context>

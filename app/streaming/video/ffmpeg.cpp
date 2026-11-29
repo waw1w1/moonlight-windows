@@ -2136,6 +2136,28 @@ int FFmpegVideoDecoder::submitDecodeUnit(PDECODE_UNIT du)
 
     // Flip stats windows roughly every second
     if (LiGetMicroseconds() > m_ActiveWndVideoStats.measurementStartUs + 1000000) {
+#ifdef Q_OS_WIN
+        VIDEO_STATS recent = {};
+        if (m_LastWndVideoStats.measurementStartUs) addVideoStats(m_LastWndVideoStats, recent);
+        addVideoStats(m_ActiveWndVideoStats, recent);
+        Overlay::StreamSample sample;
+        sample.timeMs = LiGetMicroseconds() / 1000;
+        sample.received = recent.receivedFps;
+        sample.rendered = recent.renderedFps;
+        if (recent.totalFrames) sample.loss = 100.0 * recent.networkDroppedFrames / recent.totalFrames;
+        if (recent.lastRtt) {
+            sample.networkMs = recent.lastRtt;
+            sample.jitterMs = recent.lastRttVariance;
+        }
+        if (recent.decodedFrames) sample.decodeMs = recent.totalDecodeTimeUs / (1000.0 * recent.decodedFrames);
+        if (recent.framesWithHostProcessingLatency)
+            sample.hostMs = recent.totalHostProcessingLatency / (10.0 * recent.framesWithHostProcessingLatency);
+        sample.size = QSize(m_VideoDecoderCtx->width, m_VideoDecoderCtx->height);
+        sample.decoder = QString::fromUtf8(m_VideoDecoderCtx->codec->name);
+        if (isHardwareAccelerated() && m_BackendRenderer)
+            sample.decoder += QStringLiteral(" · ") + QString::fromUtf8(m_BackendRenderer->getRendererName());
+        Session::get()->getOverlayManager().publishSample(sample);
+#else
         // Update overlay stats if it's enabled
         if (Session::get()->getOverlayManager().isOverlayEnabled(Overlay::OverlayDebug)) {
             VIDEO_STATS lastTwoWndStats = {};
@@ -2148,6 +2170,7 @@ int FFmpegVideoDecoder::submitDecodeUnit(PDECODE_UNIT du)
             Session::get()->getOverlayManager().setOverlayTextUpdated(Overlay::OverlayDebug);
         }
 
+#endif
         // Accumulate these values into the global stats
         addVideoStats(m_ActiveWndVideoStats, m_GlobalVideoStats);
 

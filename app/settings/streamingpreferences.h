@@ -17,6 +17,8 @@ public:
     Q_INVOKABLE void save();
 
     void reload();
+    StreamingPreferences* copyForSession() const;
+    void saveIslandChanges(const QVariantMap& changes);
 
     enum AudioConfig
     {

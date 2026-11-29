@@ -1,7 +1,10 @@
 #pragma once
 
 #include <QString>
+#include <atomic>
 #include <QPoint>
+#include <QSize>
+#include <QMutex>
 #include <QAtomicInt>
 #include <QReadWriteLock>
 
@@ -14,10 +17,22 @@ enum OverlayType {
     OverlayDebug,
     OverlayStatusUpdate,
 #ifdef Q_OS_WIN
+    OverlayStreamCover,
     OverlayControlIsland,
 #endif
     OverlayMax
 };
+
+#ifdef Q_OS_WIN
+struct StreamSample {
+    quint64 timeMs = 0;
+    QSize size;
+    QString decoder;
+    double received = -1, rendered = -1, loss = -1;
+    double hostMs = -1, networkMs = -1, jitterMs = -1, decodeMs = -1;
+    double intervalMs() const { return rendered > 0 ? 1000.0 / rendered : -1; }
+};
+#endif
 
 class IOverlayRenderer
 {
@@ -44,7 +59,9 @@ public:
     SDL_Surface* getUpdatedOverlaySurface(OverlayType type);
 
 #ifdef Q_OS_WIN
-    void setIslandSurface(SDL_Surface* surface, QPoint origin);
+    void publishSample(const StreamSample& sample);
+    StreamSample latestSample() const;
+    void setGraphicSurface(OverlayType type, SDL_Surface* surface, QPoint origin = {});
     QPoint islandOrigin() const { return QPoint(m_IslandX.loadRelaxed(), m_IslandY.loadRelaxed()); }
 
 #endif
@@ -55,15 +72,17 @@ private:
     SDL_Surface* RenderTextOutlinedWrapped(TTF_Font* font, const char* text, SDL_Color textColor, SDL_Color outlineColor, int outlineWidth, int wrapWidth);
 
     struct {
-        bool enabled;
+        std::atomic_bool enabled{false};
         int fontSize;
         SDL_Color color;
         char text[1024];
 
         TTF_Font* font;
         SDL_Surface* surface;
-    } m_Overlays[OverlayMax];
+    } m_Overlays[OverlayMax]{};
 #ifdef Q_OS_WIN
+    mutable QMutex m_SampleLock;
+    StreamSample m_Sample;
     QAtomicInt m_IslandX{0}, m_IslandY{0};
 #endif
     IOverlayRenderer* m_Renderer;

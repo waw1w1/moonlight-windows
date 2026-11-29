@@ -2,6 +2,7 @@
 #include "utils.h"
 
 #include <QSettings>
+#include <QMetaProperty>
 #include <QTranslator>
 #include <QCoreApplication>
 #include <QLocale>
@@ -317,6 +318,35 @@ QString StreamingPreferences::getSuffixFromLanguage(StreamingPreferences::Langua
     case LANG_AUTO:
     default:
         return QLocale::system().name();
+    }
+}
+
+StreamingPreferences* StreamingPreferences::copyForSession() const
+{
+    auto* copy = new StreamingPreferences(nullptr);
+    for (int i = staticMetaObject.propertyOffset(); i < staticMetaObject.propertyCount(); ++i) {
+        const auto prop = staticMetaObject.property(i);
+        if (prop.isWritable()) prop.write(copy, prop.read(this));
+    }
+    return copy;
+}
+
+void StreamingPreferences::saveIslandChanges(const QVariantMap& changes)
+{
+    // CLI sessions may have temporary overrides. Persist only settings explicitly edited.
+    static const QHash<QString, QString> keys {
+        {"width", SER_WIDTH}, {"height", SER_HEIGHT}, {"videoCodecConfig", SER_VIDEOCFG},
+        {"audioConfig", SER_AUDIOCFG}, {"enableHdr", SER_HDR}, {"framePacing", SER_FRAMEPACING},
+        {"playAudioOnHost", SER_HOSTAUDIO}, {"gameOptimizations", SER_GAMEOPTS},
+        {"muteHostAudioOnExit", "muteHostAudioOnExit"}, {"absoluteMouseMode", SER_ABSMOUSEMODE},
+        {"absoluteTouchMode", SER_ABSTOUCHMODE}, {"swapMouseButtons", SER_SWAPMOUSEBUTTONS},
+        {"swapFaceButtons", SER_SWAPFACEBUTTONS}, {"gamepadMouse", SER_GAMEPADMOUSE},
+        {"showPerformanceOverlay", SER_SHOWPERFOVERLAY}
+    };
+    QSettings settings;
+    for (auto it = changes.cbegin(); it != changes.cend(); ++it) {
+        if (keys.contains(it.key()) && setProperty(it.key().toLatin1().constData(), it.value()))
+            settings.setValue(keys.value(it.key()), it.value());
     }
 }
 

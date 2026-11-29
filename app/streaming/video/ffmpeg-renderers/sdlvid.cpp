@@ -256,13 +256,20 @@ void SdlRenderer::renderOverlay(Overlay::OverlayType type)
 #endif
             m_OverlayRects[type].w = newSurface->w;
             m_OverlayRects[type].h = newSurface->h;
+#ifdef Q_OS_WIN
+            if (type == Overlay::OverlayStreamCover) SDL_RenderGetViewport(m_Renderer,&m_OverlayRects[type]);
+#endif
 
             m_OverlayTextures[type] = SDL_CreateTextureFromSurface(m_Renderer, newSurface);
             SDL_FreeSurface(newSurface);
 
             if (m_OverlayTextures[type]) {
                 // Overlays are always drawn at exact size
+#ifdef Q_OS_WIN
+                SDL_SetTextureScaleMode(m_OverlayTextures[type],type == Overlay::OverlayStreamCover ? SDL_ScaleModeLinear : SDL_ScaleModeNearest);
+#else
                 SDL_SetTextureScaleMode(m_OverlayTextures[type], SDL_ScaleModeNearest);
+#endif
             }
         }
 

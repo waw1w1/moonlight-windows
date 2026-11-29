@@ -5,6 +5,9 @@
 #include "settings/streamingpreferences.h"
 
 #define SDL_CODE_FRAME_READY 0
+#ifdef Q_OS_WIN
+#define SDL_CODE_FIRST_FRAME_PRESENTED 1
+#endif
 
 #define MAX_SLICES 4
 

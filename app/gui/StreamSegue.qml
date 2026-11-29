@@ -17,6 +17,9 @@ Item {
     property bool cancelled: false
     property int finishResult: 0
 
+    property int phases: 0
+    property var phaseLabels: [qsTr("Handshake"), qsTr("Video"), qsTr("Audio"), qsTr("Input")]
+
     function cancelStart() {
         cancelled = true
         if (started && session) session.interrupt()
@@ -29,7 +32,7 @@ Item {
     function stageStarting(stage)
     {
         // Update the spinner text
-        stageText = qsTr("Starting %1...").arg(stage)
+        stageText = qsTr("Connecting to %1…").arg(appName)
     }
 
     function stageFailed(stage, errorCode, failingPorts)
@@ -113,10 +116,11 @@ Item {
         // and keeps other libraries (like SDL_TTF) around until it is deleted.
         if (session && session.reconnectRequested && !cancelled) {
             started = false
+            phases = 0
             var next = session.reconnectSession()
             streamLoader.active = false
             session = next
-            wireSession()
+            wireSession(false)
             window.visible = true
             stageLabel.visible = true
             stageText = qsTr("Reconnecting to %1…").arg(appName)
@@ -140,13 +144,20 @@ Item {
         // Hide the toolbar before we start loading
         toolBar.visible = false
 
-        wireSession()
+        wireSession(true)
         SystemProperties.waitForAsyncLoad()
         streamLoader.active = true
     }
 
-    function wireSession() {
+    function wireSession(captureCover) {
+        if (captureCover && window.visible && Qt.platform.os === "windows" && !SystemProperties.reducedMotion && window.background && window.width > 0) {
+            var target = session
+            window.background.grabToImage(function(result) {
+                if (session && session === target) target.setConnectionCover(result.image)
+            }, Qt.size(320, Math.max(1, Math.round(320 * window.height/window.width))))
+        }
         session.stageStarting.connect(stageStarting)
+        session.connectionPhaseCompleted.connect(function(phase) { phases |= (1 << phase) })
         session.stageFailed.connect(stageFailed)
         session.connectionStarted.connect(connectionStarted)
         session.displayLaunchError.connect(displayLaunchError)
@@ -229,35 +240,25 @@ Item {
         sourceComponent: Item {}
     }
 
-    Row {
-        anchors.centerIn: parent
-        spacing: 5
-
-        BusyIndicator {
-            id: stageSpinner
-            running: visible
-            visible: false
-        }
-
-        Label {
-            id: stageLabel
-            height: stageSpinner.height
-            text: stageText
-            font.pointSize: 20
-            verticalAlignment: Text.AlignVCenter
-
-            wrapMode: Text.Wrap
+    GlassSurface {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Math.min(44,parent.height*.12)
+        width: Math.min(parent.width-24, Math.max(300, stages.implicitWidth+32))
+        height: 56; radius: 28
+        Row {
+            id: stages
+            anchors.centerIn: parent; spacing: 12
+            Repeater {
+                model: phaseLabels
+                Label { text: ((phases & (1<<index)) ? "✓ " : "") + modelData; font.pixelSize: 14; color: (phases & (1<<index)) ? "#13704d" : "#44596e" }
+            }
         }
     }
-
-    Label {
-        id: hintText
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 50
-        anchors.horizontalCenter: parent.horizontalCenter
-        font.pointSize: 18
-        verticalAlignment: Text.AlignVCenter
-
-        wrapMode: Text.Wrap
+    Column {
+        anchors.centerIn: parent; spacing: 8
+        BusyIndicator { id: stageSpinner; anchors.horizontalCenter: parent.horizontalCenter; height: 36; width: 36; running: visible; visible: false }
+        Label { id: stageLabel; anchors.horizontalCenter: parent.horizontalCenter; text: stageText; font.pixelSize: 22; font.weight: Font.DemiBold }
+        Label { id: hintText; anchors.horizontalCenter: parent.horizontalCenter; color: "#44596e"; font.pixelSize: 13 }
     }
 }

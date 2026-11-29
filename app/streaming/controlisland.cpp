@@ -1,36 +1,265 @@
 #include "session.h"
 #include <QPainter>
+#include <QPainterPath>
+#include <QPicture>
+#include <QLocale>
+#include <QEasingCurve>
+#include <cmath>
 #include <QSettings>
 #include <chrono>
 
 #ifdef Q_OS_WIN
-namespace {
-constexpr int IslandWidth = 392;
-constexpr int IslandHeader = 52;
-constexpr int IslandRowHeight = 48;
-enum Row { FrameRate, Bitrate, Reconnect, DesktopSize, ApplyDesktop, Statistics, Return, Disconnect, Quit, RowCount };
+namespace
+{
+enum Action {
+    Tabs,
+    Pin,
+    EditPicture,
+    Resolution,
+    FrameRate,
+    Bitrate,
+    Codec,
+    Hdr,
+    Audio,
+    Pacing,
+    HostAudio,
+    Optimize,
+    ExitMute,
+    Reconnect,
+    ApplyDesktop,
+    MouseMode,
+    TouchMode,
+    SwapMouse,
+    SwapFace,
+    GamepadMouse,
+    Restart,
+    Disconnect,
+    Quit,
+    SuperMode,
+    DesktopWidth,
+    DesktopHeight,
+    DesktopHz,
+    FirstOption
+};
+const QColor Ink(242, 248, 255), Secondary(220, 232, 243), RowFill(255, 255, 255, 19);
+const QColor Healthy(120, 210, 176), Warning(255, 208, 142), Danger(255, 161, 151);
+constexpr int Header = 80;
+constexpr int PanelWidth = 392;
+
+QString number(double value, int digits = 1)
+{
+    return value < 0 || !std::isfinite(value) ? QStringLiteral("—") : QLocale().toString(value, 'f', digits);
 }
 
-bool Session::islandRowVisible(int row) const
+void glass(QPainter& p, QRectF box, qreal radius, QColor tint, bool focused = false)
 {
-    if (row == DesktopSize || row == ApplyDesktop) return m_SupportsSuper && m_SuperEnabled;
-    if (row == Reconnect) return m_DraftFps != m_StreamConfig.fps || m_DraftBitrate != m_StreamConfig.bitrate;
-    return true;
+    p.save();
+    p.setPen(Qt::NoPen);
+    for (int spread = 4; spread >= 1; --spread) {
+        p.setBrush(QColor(8, 18, 32, 3));
+        p.drawRoundedRect(box.adjusted(-spread, 2 - spread, spread, 2 + spread), radius + spread, radius + spread);
+    }
+    p.restore();
+    box.adjust(.6, .6, -.6, -.6);
+    p.setPen(Qt::NoPen);
+    p.setBrush(tint);
+    p.drawRoundedRect(box, radius, radius);
+    QLinearGradient sheen(box.topLeft(), box.bottomLeft());
+    sheen.setColorAt(0, QColor(255, 255, 255, 36));
+    sheen.setColorAt(.28, Qt::transparent);
+    sheen.setColorAt(.76, Qt::transparent);
+    sheen.setColorAt(1, QColor(99, 174, 210, 20));
+    QLinearGradient rim(box.topLeft(), box.bottomRight());
+    rim.setColorAt(0, QColor(255, 255, 255, 220));
+    rim.setColorAt(.45, QColor(230, 245, 255, 70));
+    rim.setColorAt(1, QColor(255, 255, 255, 140));
+    p.setBrush(sheen);
+    p.setPen(focused ? QPen(Qt::white, 2) : QPen(QBrush(rim), .8));
+    p.drawRoundedRect(box, radius, radius);
+}
+
+QFont islandFont(int size, bool strong)
+{
+    QFont f;
+    f.setPixelSize(size);
+    f.setWeight(strong ? QFont::DemiBold : QFont::Normal);
+    return f;
+}
+
+void label(QPainter& p, QRectF r, const QString& value, int size = 14, bool strong = false,
+    int align = Qt::AlignLeft | Qt::AlignVCenter, QColor color = Ink)
+{
+    p.setFont(islandFont(size, strong));
+    const auto shown = QFontMetricsF(p.font()).elidedText(value, Qt::ElideRight, qMax(0.0, r.width()));
+    p.setPen(QColor(8, 16, 26, 225));
+    p.drawText(r.translated(0, 1.15), align, shown);
+    p.setPen(color);
+    p.drawText(r, align, shown);
+}
+
+SDL_Surface* toSurface(const QImage& image)
+{
+    auto* out = SDL_CreateRGBSurfaceWithFormat(0, image.width(), image.height(), 32, SDL_PIXELFORMAT_ARGB8888);
+    if (out) {
+        for (int y = 0; y < image.height(); ++y)
+            memcpy(static_cast<uchar*>(out->pixels) + y * out->pitch, image.constScanLine(y), image.width() * 4);
+    }
+    return out;
+}
+
+QString dimensions(QSize size)
+{
+    return QStringLiteral("%1 × %2").arg(size.width()).arg(size.height());
+}
+}
+
+void Session::applyLivePreference(const char* key, bool value)
+{
+    auto* shared = m_SharedPreferences ? m_SharedPreferences : m_Preferences;
+    shared->saveIslandChanges({ { QString::fromLatin1(key), value } });
+    if (m_Preferences != shared)
+        m_Preferences->setProperty(key, value);
+}
+
+void Session::togglePinnedStats()
+{
+    m_Pinned = !m_Pinned;
+    applyLivePreference("showPerformanceOverlay", m_Pinned);
+    drawPinnedStats();
+    if (m_IslandOpen)
+        drawIsland();
+}
+
+void Session::drawConnectionCover(double opacity)
+{
+    if (opacity <= 0) {
+        m_OverlayManager.setGraphicSurface(Overlay::OverlayStreamCover, nullptr);
+        m_ConnectionCover = {};
+        m_CoverFade.invalidate();
+        return;
+    }
+    // The renderer scales this small copy of the QML background. Video pixels stay on the GPU.
+    QImage image = m_ConnectionCover;
+    const QRgb alpha = QRgb(qRound(255 * opacity)) << 24;
+    for (int y = 0; y < image.height(); ++y) {
+        auto* pixels = reinterpret_cast<QRgb*>(image.scanLine(y));
+        for (int x = 0; x < image.width(); ++x)
+            pixels[x] = (pixels[x] & 0xffffff) | alpha;
+    }
+    if (auto* surface = toSurface(image))
+        m_OverlayManager.setGraphicSurface(Overlay::OverlayStreamCover, surface);
+}
+
+void Session::drawMouseModeStatus()
+{
+    if (m_MouseEmulationRefCount == 0) {
+        m_OverlayManager.setGraphicSurface(Overlay::OverlayStatusUpdate, nullptr);
+        return;
+    }
+    const QString value = tr("Gamepad mouse mode · Hold Start to turn off");
+    const int width = qCeil(QFontMetricsF(islandFont(14, true)).horizontalAdvance(value)) + 32;
+    QImage image(qCeil((width + 32) * m_IslandScale), qCeil(60 * m_IslandScale), QImage::Format_ARGB32);
+    image.fill(Qt::transparent);
+    QPainter p(&image);
+    p.scale(m_IslandScale, m_IslandScale);
+    p.setRenderHint(QPainter::Antialiasing);
+    const QRectF box(16, 4, width, 40);
+    glass(p, box, 20, QColor(16, 24, 37, 76));
+    label(p, box, value, 14, true, Qt::AlignCenter);
+    p.end();
+    if (auto* surface = toSurface(image))
+        m_OverlayManager.setGraphicSurface(Overlay::OverlayStatusUpdate, surface);
+}
+
+void Session::drawPinnedStats()
+{
+    if (!m_IslandReady)
+        return;
+    if (!m_Pinned || !m_Sample.timeMs) {
+        if (m_OverlayManager.isOverlayEnabled(Overlay::OverlayDebug))
+            m_OverlayManager.setGraphicSurface(Overlay::OverlayDebug, nullptr);
+        return;
+    }
+    const QString value = tr("%1 FPS · %2 ms · Dropped %3%")
+                              .arg(number(m_Sample.rendered, 0), number(m_Sample.networkMs, 0), number(m_Sample.loss));
+    const int width = qCeil(QFontMetricsF(islandFont(14, true)).horizontalAdvance(value)) + 30;
+    QImage image(qCeil((width + 17) * m_IslandScale), qCeil(53 * m_IslandScale), QImage::Format_ARGB32);
+    image.fill(Qt::transparent);
+    QPainter p(&image);
+    p.scale(m_IslandScale, m_IslandScale);
+    p.setRenderHint(QPainter::Antialiasing);
+    QRectF box(16, 16, width, 36);
+    glass(p, box, 18, QColor(16, 22, 32, 24));
+    label(p, box, value, 14, true, Qt::AlignCenter);
+    p.end();
+    if (auto* surface = toSurface(image))
+        m_OverlayManager.setGraphicSurface(Overlay::OverlayDebug, surface);
+}
+
+void Session::refreshIslandSample()
+{
+    const auto sample = m_OverlayManager.latestSample();
+    const bool updated = sample.timeMs && sample.timeMs != m_Sample.timeMs;
+    if (updated) {
+        m_Sample = sample;
+        while (!m_History.isEmpty() && sample.timeMs - m_History.first().first >= 60000)
+            m_History.removeFirst();
+        m_History.append({ sample.timeMs, sample.intervalMs() });
+        if (m_Pinned)
+            drawPinnedStats();
+    }
+    StreamAlert alert = StreamAlert::None;
+    if (m_PoorConnection.load() || sample.loss > 1 || sample.jitterMs > 10)
+        alert = StreamAlert::Network;
+    else if (sample.timeMs) {
+        if (sample.decodeMs > 10 || sample.received - sample.rendered > 10)
+            alert = StreamAlert::Decode;
+        else if (sample.hostMs > 12 || sample.received < m_ActiveVideoFrameRate * .85)
+            alert = StreamAlert::Host;
+    }
+    const bool changed = alert != m_Alert;
+    m_Alert = alert;
+    if (changed) {
+        m_OrbDimmed = false;
+        m_IslandIdle.restart();
+    }
+    if (changed || (updated && (m_IslandOpen || (m_Preferences->connectionWarnings && alert != StreamAlert::None))))
+        drawIsland();
 }
 
 void Session::pollIsland()
 {
-    if (m_IslandTransition.isValid() && m_IslandTransition.elapsed() - m_LastAnimationFrame >= 16) drawIsland();
-    if (!m_IslandOpen && m_IslandIdle.isValid() && m_IslandIdle.elapsed() >= 3500 && !m_OrbDimmed) {
+    if (!m_IslandReady)
+        return;
+    const auto now = m_SessionTime.elapsed();
+    if (m_CoverFade.isValid() && now - m_LastAnimationFrame >= 15) {
+        double t = qMin(1., m_CoverFade.elapsed() / 700.);
+        drawConnectionCover((1 - t) * (1 - t) * (1 - t));
+        m_LastAnimationFrame = now;
+        if (!m_CoverFade.isValid())
+            drawIsland();
+    }
+    if (now - m_LastSamplePoll >= 100) {
+        m_LastSamplePoll = now;
+        refreshIslandSample();
+    }
+    if ((m_MotionActive || m_IslandTransition.isValid() || m_PageTransition.isValid())
+        && m_SessionTime.elapsed() - m_LastAnimationFrame >= 15)
+        drawIsland();
+    if (!m_IslandOpen && !m_IslandDragging && (!m_Preferences->connectionWarnings || m_Alert == StreamAlert::None)
+        && m_IslandIdle.elapsed() >= 3500 && !m_OrbDimmed) {
         m_OrbDimmed = true;
         drawIsland();
     }
     if (m_DisplayUpdate.valid() && m_DisplayUpdate.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-        m_IslandMessage = m_DisplayUpdate.get();
+        const auto result = m_DisplayUpdate.get();
+        m_IslandMessage = result.second;
         QSettings settings;
         settings.beginGroup("superScreen/" + m_Computer->uuid);
         m_SuperMode = settings.value("mode", m_SuperMode).toString();
         m_DesktopSize = settings.value("size", m_DesktopSize).toSize();
+        if (result.first)
+            m_DraftFps = m_DesktopHz = settings.value("hz", m_DraftDesktopHz).toInt();
         drawIsland();
     }
     if (m_QuitTimer.isValid() && m_QuitTimer.elapsed() >= 4000) {
@@ -41,26 +270,32 @@ void Session::pollIsland()
 
 void Session::updateLiveDesktop()
 {
-    if (m_DisplayUpdate.valid()) return;
+    if (m_DisplayUpdate.valid())
+        return;
     const auto address = m_Computer->activeAddress;
     const auto port = m_Computer->activeHttpsPort;
     const auto cert = m_Computer->serverCert;
     const auto uuid = m_Computer->uuid;
     const int app = m_App.id;
-    const int hz = m_DraftFps;
-    const QSize size = m_DraftDesktopSize;
-    const QString mode = size == m_DesktopSize ? m_SuperMode : QStringLiteral("custom");
+    const int hz = m_DraftDesktopHz;
+    const QString mode = m_DraftSuperMode;
+    const QSize size = mode == "client" ? m_ClientSize : m_DraftDesktopSize;
     m_IslandMessage = tr("Applying desktop settings…");
-    m_DisplayUpdate = std::async(std::launch::async, [=]() -> QString {
+    m_DisplayUpdate = std::async(std::launch::async, [=]() -> std::pair<bool, QString> {
         try {
             NvHTTP http(address, port, cert, true);
             const auto info = http.openConnectionToString(http.m_BaseUrlHttps, "serverinfo", {}, 3000);
             NvHTTP::verifyResponseStatus(info);
-            if (NvHTTP::getXmlString(info, "uniqueid") != uuid || NvHTTP::getXmlString(info, "PairStatus") != "1" ||
-                    NvHTTP::getCurrentGame(info) != app || NvHTTP::getXmlString(info, "SunshineSuperScreenVersion") != "1")
-                return tr("Host or session changed");
-            const auto query = QString("sunshineSuperScreen=1&superScreenMode=%1&superScreenWidth=%2&superScreenHeight=%3&superScreenHz=%4")
-                    .arg(mode).arg(size.width()).arg(size.height()).arg(hz);
+            if (NvHTTP::getXmlString(info, "uniqueid") != uuid || NvHTTP::getXmlString(info, "PairStatus") != "1"
+                || NvHTTP::getCurrentGame(info) != app
+                || NvHTTP::getXmlString(info, "SunshineSuperScreenVersion") != "1")
+                return { false, tr("Host or session changed") };
+            const auto query = QString(
+                "sunshineSuperScreen=1&superScreenMode=%1&superScreenWidth=%2&superScreenHeight=%3&superScreenHz=%4")
+                                   .arg(mode)
+                                   .arg(size.width())
+                                   .arg(size.height())
+                                   .arg(hz);
             const auto response = http.openConnectionToString(http.m_BaseUrlHttps, "superscreen", query, 5000);
             NvHTTP::verifyResponseStatus(response);
             QSettings settings;
@@ -68,9 +303,12 @@ void Session::updateLiveDesktop()
             settings.setValue("mode", mode);
             settings.setValue("size", size);
             settings.setValue("hz", hz);
-            return tr("Desktop updated · Video stream unchanged");
-        } catch (const GfeHttpResponseException& e) { return e.toQString(); }
-          catch (const QtNetworkReplyException& e) { return e.toQString(); }
+            return { true, tr("Desktop updated · Video stream unchanged") };
+        } catch (const GfeHttpResponseException& e) {
+            return { false, e.toQString() };
+        } catch (const QtNetworkReplyException& e) {
+            return { false, e.toQString() };
+        }
     });
 }
 
@@ -79,281 +317,1106 @@ void Session::snapshotIslandInputs()
     m_HeldKeys.clear();
     int count;
     const Uint8* keys = SDL_GetKeyboardState(&count);
-    for (int i = 0; i < count; ++i) if (keys[i]) m_HeldKeys.insert(i);
+    for (int i = 0; i < count; ++i)
+        if (keys[i])
+            m_HeldKeys.insert(i);
     m_HeldMouse = SDL_GetMouseState(nullptr, nullptr);
     m_HeldPadButtons.clear();
     m_HeldAxes.clear();
     for (int i = 0; i < SDL_NumJoysticks(); ++i) {
         const int id = SDL_JoystickGetDeviceInstanceID(i);
         auto* pad = SDL_GameControllerFromInstanceID(id);
-        if (!pad) continue;
+        if (!pad)
+            continue;
         for (int b = 0; b < SDL_CONTROLLER_BUTTON_MAX; ++b)
-            if (SDL_GameControllerGetButton(pad, SDL_GameControllerButton(b))) m_HeldPadButtons.insert({id,b});
+            if (SDL_GameControllerGetButton(pad, SDL_GameControllerButton(b)))
+                m_HeldPadButtons.insert({ id, b });
         for (int a = 0; a < SDL_CONTROLLER_AXIS_MAX; ++a)
-            if (qAbs(int(SDL_GameControllerGetAxis(pad, SDL_GameControllerAxis(a)))) > 4096) m_HeldAxes.insert({id,a});
+            if (qAbs(int(SDL_GameControllerGetAxis(pad, SDL_GameControllerAxis(a)))) > 4096)
+                m_HeldAxes.insert({ id, a });
     }
 }
 
 bool Session::consumeHeldInput(const SDL_Event& e)
 {
     if ((e.type == SDL_KEYUP || e.type == SDL_KEYDOWN) && m_HeldKeys.contains(e.key.keysym.scancode)) {
-        if (e.type == SDL_KEYUP) m_HeldKeys.remove(e.key.keysym.scancode);
+        if (e.type == SDL_KEYUP)
+            m_HeldKeys.remove(e.key.keysym.scancode);
         return true;
     }
     if ((e.type == SDL_MOUSEBUTTONUP || e.type == SDL_MOUSEBUTTONDOWN) && (m_HeldMouse & SDL_BUTTON(e.button.button))) {
-        if (e.type == SDL_MOUSEBUTTONUP) m_HeldMouse &= ~SDL_BUTTON(e.button.button);
+        if (e.type == SDL_MOUSEBUTTONUP)
+            m_HeldMouse &= ~SDL_BUTTON(e.button.button);
         return true;
     }
     if (e.type == SDL_CONTROLLERBUTTONUP || e.type == SDL_CONTROLLERBUTTONDOWN) {
-        const QPair<int,int> key(e.cbutton.which, e.cbutton.button);
-        if (!m_HeldPadButtons.contains(key)) return false;
-        if (e.type == SDL_CONTROLLERBUTTONUP) m_HeldPadButtons.remove(key);
+        const QPair<int, int> key(e.cbutton.which, e.cbutton.button);
+        if (!m_HeldPadButtons.contains(key))
+            return false;
+        if (e.type == SDL_CONTROLLERBUTTONUP)
+            m_HeldPadButtons.remove(key);
         return true;
     }
     if (e.type == SDL_CONTROLLERAXISMOTION) {
-        const QPair<int,int> key(e.caxis.which, e.caxis.axis);
-        if (!m_HeldAxes.contains(key)) return false;
-        if (qAbs(int(e.caxis.value)) <= 4096) m_HeldAxes.remove(key);
+        const QPair<int, int> key(e.caxis.which, e.caxis.axis);
+        if (!m_HeldAxes.contains(key))
+            return false;
+        if (qAbs(int(e.caxis.value)) <= 4096)
+            m_HeldAxes.remove(key);
         return true;
     }
     return false;
 }
 
-void Session::animateIsland(bool open)
+void Session::setIslandOpen(bool open)
 {
+    if (open == m_IslandOpen)
+        return;
+    if (open && m_CoverFade.isValid())
+        drawConnectionCover(0);
+    if (open) {
+        m_PreviousCapture = m_InputHandler->isCaptureActive();
+        m_InputHandler->releaseIslandInputs();
+        m_InputHandler->setCaptureActive(false);
+        m_DraftFps = m_StreamConfig.fps;
+        m_DraftBitrate = m_StreamConfig.bitrate;
+        m_DraftDesktopSize = m_DesktopSize;
+        m_DraftSuperMode = m_SuperMode;
+        m_DraftDesktopHz = m_DesktopHz;
+        m_NumberField = -1;
+        m_ExpandedChoice = m_VisibleChoices = -1;
+        m_PictureChanges.clear();
+        m_NavAxes.clear();
+        m_IslandMessage = m_AudioExitUnavailable ? tr("Exit mute unavailable on this host") : QString();
+        m_Page = IslandPage::Status;
+        m_EditingPicture = false;
+        m_Scroll = 0;
+        m_IslandRow = Tabs;
+    } else {
+        snapshotIslandInputs();
+        m_InputHandler->setCaptureActive(m_PreviousCapture);
+        m_ExitOnQuitConfirmation = false;
+        m_QuitTimer.invalidate();
+    }
     m_TransitionFrom = m_Expansion;
     m_IslandOpen = open;
-    m_LastAnimationFrame = 0;
     m_IslandTransition.start();
     m_IslandIdle.start();
     m_OrbDimmed = false;
+    drawIsland();
+}
+
+void Session::changeIslandPage(int index)
+{
+    index = (index + 4) % 4;
+    m_OutgoingPage = m_CurrentPagePicture;
+    m_OutgoingScroll = m_Scroll;
+    m_PageDirection = index >= int(m_Page) ? 1 : -1;
+    m_Page = IslandPage(index);
+    m_IslandRow = Tabs;
+    m_Scroll = 0;
+    m_EditingPicture = false;
+    m_ExpandedChoice = m_VisibleChoices = -1;
+    m_BitrateDrag = false;
+    m_NumberField = -1;
+    m_IslandMessage.clear();
+    m_QuitTimer.invalidate();
+    m_PageTransition.start();
+    drawIsland();
+}
+
+void Session::setIslandAnchor(QPoint pos)
+{
+    const int margin = qMin(qRound(24 * m_IslandScale), qMin(m_LastWindowSize.width(), m_LastWindowSize.height()) / 8);
+    const int xRange = m_LastWindowSize.width() - 2 * margin - m_IslandExtent.width();
+    const int yRange = m_LastWindowSize.height() - 2 * margin - m_IslandExtent.height();
+    if (xRange > 0)
+        m_IslandAnchor.setX(qBound(0., (pos.x() - margin) / double(xRange), 1.));
+    if (yRange > 0)
+        m_IslandAnchor.setY(qBound(0., (pos.y() - margin) / double(yRange), 1.));
+}
+
+QPicture Session::paintIslandPage(qreal inner, qreal dt, qreal& contentHeight)
+{
+    const bool alerted = m_Alert != StreamAlert::None && m_Preferences->connectionWarnings;
+    const QColor statusColor = m_Alert == StreamAlert::Network ? Danger
+        : m_Alert != StreamAlert::None                         ? Warning
+                                                               : Healthy;
+    const QString host = tr("Host"), network = tr("Network"), decoder = tr("Decoder");
+    const auto pref = [&](const char* key) { return m_PictureChanges.value(key, m_Preferences->property(key)); };
+    const QStringList codecs { tr("Automatic"), "H.264", "HEVC", "HEVC", "AV1" };
+
+    const QSize resolution(pref("width").toInt(), pref("height").toInt());
+    const auto codecName = codecs.value(pref("videoCodecConfig").toInt(), codecs.first());
+    const int left = Qt::AlignLeft | Qt::AlignVCenter, right = Qt::AlignRight | Qt::AlignVCenter;
+
+    QPicture body;
+    QPainter b(&body);
+    b.setRenderHint(QPainter::Antialiasing);
+    qreal y = 0;
+    m_Hits.clear();
+    const auto heading = [&](const QString& name) {
+        label(b, { 8, y, inner - 16, 30 }, name, 15, true);
+        y += 32;
+    };
+    const auto metric = [&](const QString& name, const QString& value) {
+        label(b, { 8, y, inner * .42 - 8, 23 }, name, 14, false, left, Secondary);
+        label(b, { inner * .40, y, inner * .60 - 8, 23 }, value, 14, true, right);
+        y += 25;
+    };
+    const auto button = [&](int id, const QString& name, const QString& value = {}, int checked = -1) {
+        QRectF bounds(0, y, inner, 50);
+        m_Hits.append({ id, bounds });
+        glass(b, bounds, 18, id == Quit ? QColor(160, 53, 45, 50) : RowFill);
+        qreal trail = 0;
+        if (checked >= 0) {
+            QRectF track(inner - 66, y + 10, 52, 30);
+            glass(b, track, 15, checked ? QColor(107, 203, 175, 110) : QColor(22, 35, 51, 60));
+            b.setBrush(Ink);
+            b.setPen(Qt::NoPen);
+            const double pos = m_SwitchPositions[id].advance(checked, 215, .72, dt, m_ReducedMotion, m_MotionActive);
+            b.drawEllipse(QRectF(track.x() + 3 + 22 * pos, track.y() + 3, 24, 24));
+            trail = 68;
+        } else if (!value.isEmpty()) {
+            trail = qMin(inner * .54, QFontMetricsF(islandFont(15, true)).horizontalAdvance(value) + 16);
+            label(b, { inner - trail - 12, y, trail, 50 }, value, 15, true, right);
+        }
+        label(b, { 14, y, inner - trail - 28, 50 }, name, 15, true, left, id == Quit ? Danger : Ink);
+        y += 56;
+    };
+    const auto choice = [&](int id, const QString& name) {
+        const auto current = islandChoiceValue(id);
+        const bool expanded = m_ExpandedChoice == id;
+        button(id, name, islandChoiceLabel(id, current) + (expanded ? "   ⌄" : "   ›"));
+        if (m_VisibleChoices == id) {
+            const auto values = islandChoices(id);
+            const double reveal = qBound(
+                0., m_ChoiceReveal.advance(expanded ? 1. : 0., 260, .72, dt, m_ReducedMotion, m_MotionActive), 1.);
+            const double start = y, extent = values.size() * 49 * reveal;
+            b.save();
+            b.setClipRect(QRectF(0, y, inner, extent));
+            b.setOpacity(reveal);
+            for (int i = 0; i < values.size(); ++i) {
+                QRectF bounds(10, y, inner - 10, 46);
+                if (expanded && bounds.center().y() < start + extent)
+                    m_Hits.append({ FirstOption + i, bounds });
+                glass(b, bounds, 16, RowFill);
+                label(b, bounds.adjusted(14, 0, -38, 0), islandChoiceLabel(id, values[i]), 14);
+                if (values[i] == current)
+                    label(b, bounds.adjusted(0, 0, -14, 0), QStringLiteral("✓"), 16, true, right);
+                y += 49;
+            }
+            b.restore();
+            y = start + extent;
+        }
+    };
+    if (m_IslandOpen || m_Expansion > .01) {
+        if (m_Page == IslandPage::Status) {
+            QString title, detail;
+            switch (m_Alert) {
+            case StreamAlert::Network:
+                title = tr("Network is causing stutter");
+                detail = tr("Round trip %1 ms · Jitter %2 ms · Dropped %3%")
+                             .arg(number(m_Sample.networkMs), number(m_Sample.jitterMs), number(m_Sample.loss));
+                break;
+            case StreamAlert::Decode:
+                title = tr("Decoder is falling behind");
+                detail = tr("Decode %1 ms · Rendering %2 FPS")
+                             .arg(number(m_Sample.decodeMs), number(m_Sample.rendered, 0));
+                break;
+            case StreamAlert::Host:
+                title = tr("Host is producing frames slowly");
+                detail = tr("Host processing %1 ms · Received %2 FPS")
+                             .arg(number(m_Sample.hostMs), number(m_Sample.received, 0));
+                break;
+            default:
+                title = m_Sample.timeMs ? tr("Smooth") : tr("Waiting for stream readings");
+                detail = m_Sample.timeMs ? tr("No bottleneck in the current readings.")
+                                         : tr("Readings appear when the stream is running.");
+                break;
+            }
+            b.setPen(Qt::NoPen);
+            b.setBrush(m_Sample.timeMs || alerted ? statusColor : Secondary);
+            b.drawEllipse(QRectF(8, 12, 12, 12));
+            label(b, { 30, 0, inner - 38, 29 }, title, 22, true);
+            label(b, { 30, 29, inner - 38, 22 }, detail, 13, false, left, Secondary);
+            y = 60;
+            const QStringList names { host, network, decoder };
+            const double readings[] { m_Sample.hostMs, m_Sample.networkMs, m_Sample.decodeMs };
+            const StreamAlert alerts[] { StreamAlert::Host, StreamAlert::Network, StreamAlert::Decode };
+            qreal cell = (inner - 32) / 3;
+            for (int i = 0; i < 3; ++i) {
+                qreal x = i * (cell + 16);
+                glass(b, { x, y, cell, 64 }, 16,
+                    m_Alert == alerts[i] ? QColor(statusColor.red(), statusColor.green(), statusColor.blue(), 65)
+                                         : RowFill);
+                label(b, { x + 10, y + 5, cell - 20, 20 }, names[i], 13, false, left, Secondary);
+                label(b, { x + 10, y + 24, cell - 15, 32 }, number(readings[i]) + QStringLiteral(" ms"), 20, true);
+                if (i < 2)
+                    label(b, { x + cell, y, 16, 64 }, QStringLiteral("›"), 17, true, Qt::AlignCenter);
+            }
+            y += 76;
+            glass(b, { 0, y, inner, 109 }, 18, RowFill);
+            label(b, { 12, y + 4, inner - 100, 24 }, tr("Frame interval · Last 60 seconds"), 13, true);
+            label(b, { inner - 89, y + 4, 77, 24 }, number(m_Sample.intervalMs()) + " ms", 13, false, right);
+            QRectF chart(12, y + 31, inner - 24, 67);
+            const double budget = m_ActiveVideoFrameRate > 0 ? 1000. / m_ActiveVideoFrameRate : 0.;
+            double ceiling = qMax(1., 3 * budget);
+            for (const auto& item : m_History)
+                ceiling = qMax(ceiling, item.second);
+            auto cy = [&](double v) { return chart.bottom() - v / ceiling * chart.height(); };
+            b.setPen(QPen(QColor(230, 240, 250, 100), 1, Qt::DashLine));
+            if (budget > 0)
+                b.drawLine(QPointF(chart.left(), cy(budget)), QPointF(chart.right(), cy(budget)));
+            QPainterPath path;
+            bool previous = false;
+            b.setBrush(Qt::NoBrush);
+            b.setPen(QPen(m_Alert == StreamAlert::None ? Ink : statusColor, 2));
+            quint64 lastTime = 0;
+            for (const auto& item : m_History) {
+                const auto age = m_Sample.timeMs - item.first;
+                if (item.second <= 0 || age >= 60000) {
+                    previous = false;
+                    continue;
+                }
+                QPointF point(chart.right() - chart.width() * age / 60000., cy(item.second));
+                if (previous && item.first - lastTime < 2500)
+                    path.lineTo(point);
+                else {
+                    path.moveTo(point);
+                    b.drawPoint(point);
+                }
+                previous = true;
+                lastTime = item.first;
+            }
+            b.drawPath(path);
+            y += 118;
+            metric(tr("Frame rate"),
+                tr("Received %1 · Rendered %2").arg(number(m_Sample.received, 0), number(m_Sample.rendered, 0)));
+            metric(tr("Dropped frames"), number(m_Sample.loss) + "%");
+            metric(tr("Picture"),
+                m_Sample.size.isValid() ? dimensions(m_Sample.size) + " · " + m_Sample.decoder : QStringLiteral("—"));
+            metric(tr("Configured bitrate"), number(m_StreamConfig.bitrate / 1000.) + " Mbps");
+            y += 4;
+            button(Pin, tr("Pin readings in the screen corner"), {}, m_Pinned);
+        } else if (m_Page == IslandPage::Picture && !m_EditingPicture) {
+            metric(tr("Resolution"), dimensions(resolution));
+            metric(tr("Target frame rate"), QString::number(m_DraftFps) + " FPS");
+            metric(tr("Bitrate"), number(m_DraftBitrate / 1000.) + " Mbps");
+            metric(tr("Video codec"), codecName);
+            y += 6;
+            button(EditPicture, tr("Adjust picture settings"), QStringLiteral("›"));
+        } else if (m_Page == IslandPage::Picture) {
+            if (m_SupportsSuper && m_SuperEnabled) {
+                heading(tr("Applies immediately"));
+                choice(SuperMode, tr("Desktop mode"));
+                const auto numeric = [&](int id, const QString& name, int value) {
+                    button(id, name, m_NumberField == id ? m_NumberText + QStringLiteral("│") : QString::number(value));
+                };
+                if (m_DraftSuperMode == "custom") {
+                    numeric(DesktopWidth, tr("Desktop width"), m_DraftDesktopSize.width());
+                    numeric(DesktopHeight, tr("Desktop height"), m_DraftDesktopSize.height());
+                }
+                numeric(DesktopHz, tr("Refresh rate (Hz)"), m_DraftDesktopHz);
+                if (m_DraftSuperMode != m_SuperMode || m_DraftDesktopSize != m_DesktopSize
+                    || m_DraftDesktopHz != m_DesktopHz)
+                    button(ApplyDesktop, tr("Apply desktop now · %1 Hz").arg(m_DraftDesktopHz));
+            }
+            heading(tr("Applies after reconnecting"));
+            choice(Resolution, tr("Resolution"));
+            if (!m_SuperEnabled)
+                choice(FrameRate, tr("Target frame rate"));
+            else
+                metric(tr("Target frame rate"), QString::number(m_DraftFps) + " FPS");
+            QRectF slider(0, y, inner, 62);
+            m_Hits.append({ Bitrate, slider });
+            glass(b, slider, 18, RowFill);
+            label(b, { 14, y + 3, inner / 2, 27 }, tr("Bitrate"), 15, true);
+            label(
+                b, { inner / 2, y + 3, inner / 2 - 14, 27 }, number(m_DraftBitrate / 1000.) + " Mbps", 14, true, right);
+            const int maxRate = m_Preferences->unlockBitrate ? 500000 : qMax(150000, m_StreamConfig.bitrate);
+            const qreal knob = 19 + (inner - 38) * qBound(0., (m_DraftBitrate - 500.) / (maxRate - 500.), 1.);
+            glass(b, { 18, y + 38, inner - 36, 9 }, 4.5, QColor(255, 255, 255, 40));
+            glass(b, { 18, y + 38, qMax(2., knob - 18), 9 }, 4.5, QColor(123, 211, 231, 135));
+            glass(b, { knob - 9, y + 33, 18, 19 }, 9, QColor(229, 246, 255, 200));
+            y += 68;
+            choice(Codec, tr("Video codec"));
+            button(Pacing, tr("Frame pacing"), {}, pref("framePacing").toBool());
+            button(Hdr, QStringLiteral("HDR"), {}, pref("enableHdr").toBool());
+            choice(Audio, tr("Audio channels"));
+            button(Optimize, tr("Optimize host game settings"), {}, pref("gameOptimizations").toBool());
+            button(HostAudio, tr("Play audio on host"), {}, pref("playAudioOnHost").toBool());
+            if (m_SupportsExitMute)
+                button(ExitMute, tr("Mute host audio on exit"), {}, pref("muteHostAudioOnExit").toBool());
+            if (m_DraftFps != m_StreamConfig.fps || m_DraftBitrate != m_StreamConfig.bitrate
+                || !m_PictureChanges.isEmpty())
+                button(Reconnect, tr("Apply and reconnect"));
+        } else if (m_Page == IslandPage::Input) {
+            heading(tr("Mouse"));
+            button(MouseMode, tr("Remote desktop mouse mode"), {}, m_InputHandler->absoluteMouseMode());
+            button(SwapMouse, tr("Swap mouse buttons"), {}, m_Preferences->swapMouseButtons);
+            if (SDL_GetNumTouchDevices() > 0)
+                button(TouchMode, tr("Direct touch"), {}, m_Preferences->absoluteTouchMode);
+            heading(tr("Gamepad"));
+            button(SwapFace, tr("Swap A/B and X/Y"), {}, m_Preferences->swapFaceButtons);
+            button(GamepadMouse, tr("Gamepad mouse emulation"), {}, m_Preferences->gamepadMouse);
+        } else {
+            heading(m_App.name);
+            const qint64 seconds = m_SessionTime.elapsed() / 1000;
+            label(b, { 8, y, inner - 16, 24 },
+                QStringLiteral("%1 · %2:%3")
+                    .arg(m_Computer->name)
+                    .arg(seconds / 60)
+                    .arg(seconds % 60, 2, 10, QChar('0')),
+                14, false, left, Secondary);
+            y += 34;
+            button(Restart, tr("Reconnect"));
+            button(Disconnect, tr("Disconnect and keep application running"));
+            button(Quit,
+                m_QuitTimer.isValid() ? tr("Press again to quit · Unsaved work may be lost")
+                                      : tr("Quit host application"));
+        }
+        if (!m_IslandMessage.isEmpty()) {
+            label(b, { 8, y, inner - 16, 40 }, m_IslandMessage, 14, true, left, Warning);
+            y += 40;
+        }
+    }
+    b.end();
+    contentHeight = qMax(0., y - 4);
+    return body;
 }
 
 void Session::drawIsland()
 {
-    int rows = 0;
-    for (int row = 0; row < RowCount; ++row) if (islandRowVisible(row)) ++rows;
-    if (!m_IslandIdle.isValid()) m_IslandIdle.start();
-    const float end = m_IslandOpen ? 1.0f : 0.0f;
-    if (m_IslandTransition.isValid()) {
-        m_LastAnimationFrame = m_IslandTransition.elapsed();
-        const float t = qMin(1.0f, float(m_IslandTransition.elapsed()) / 170.0f);
-        m_Expansion = m_TransitionFrom + (end - m_TransitionFrom) * t * t * (3 - 2 * t);
-        if (t >= 1.0f) m_IslandTransition.invalidate();
-    } else m_Expansion = end;
-    int windowWidth, windowHeight;
-    SDL_GetWindowSize(m_Window, &windowWidth, &windowHeight);
-    const int width = qRound(56 + m_Expansion * (IslandWidth - 56));
-    const int height = qRound(56 + m_Expansion * (IslandHeader + IslandRowHeight * rows + 12 - 56));
-    m_IslandOrigin.setX(qBound(0, m_IslandOrigin.x(), qMax(0, windowWidth - width)));
-    m_IslandOrigin.setY(qBound(0, m_IslandOrigin.y(), qMax(0, windowHeight - height)));
-    auto* surface = SDL_CreateRGBSurfaceWithFormat(0, width + 1, height + 1,
-                                                   32, SDL_PIXELFORMAT_ARGB8888);
-    if (!surface) return;
-    QImage image(static_cast<uchar*>(surface->pixels), surface->w, surface->h, surface->pitch, QImage::Format_ARGB32);
-    image.fill(Qt::transparent);
-    QPainter painter(&image);
-    painter.setRenderHint(QPainter::Antialiasing);
-    if (m_OrbDimmed) painter.setOpacity(0.42);
-    const QRect panel(0, 0, width, height);
-    QLinearGradient glass(panel.topLeft(), panel.bottomRight());
-    glass.setColorAt(0, QColor(58, 88, 113, 216));
-    glass.setColorAt(1, QColor(21, 42, 65, 205));
-    painter.setPen(QColor(225, 247, 255, 210));
-    painter.setBrush(glass);
-    painter.drawRoundedRect(panel, 28, 28);
-    painter.setPen(Qt::white);
-    QFont font;
-    font.setPixelSize(18);
-    painter.setFont(font);
-    if (m_Expansion < 0.7f) {
-        painter.drawText(panel, Qt::AlignCenter, QStringLiteral("•••"));
-    } else {
-        painter.drawText(QRect(0, 0, width, IslandHeader), Qt::AlignCenter, m_IslandMessage.isEmpty() ? tr("Stream controls") : m_IslandMessage);
-        const QStringList labels = {
-            tr("Target FPS    ‹    %1    ›").arg(m_DraftFps),
-            tr("Bitrate    ‹    %1 Mbps    ›").arg(m_DraftBitrate / 1000.0),
-            tr("Apply and reconnect"),
-            tr("Desktop    ‹    %1 × %2    ›").arg(m_DraftDesktopSize.width()).arg(m_DraftDesktopSize.height()),
-            tr("Apply desktop now · %1 Hz").arg(m_DraftFps),
-            tr("Performance statistics"),
-            tr("Return to stream"),
-            tr("Disconnect and keep application running"),
-            m_QuitTimer.isValid() ? tr("Press again to quit · Unsaved work may be lost") : tr("Quit host application")
-        };
-        int visibleRow = 0;
-        for (int i = 0; i < labels.size(); ++i) {
-            if (!islandRowVisible(i)) continue;
-            QRect row(12, IslandHeader + visibleRow++ * IslandRowHeight, width - 24, IslandRowHeight - 3);
-            painter.setBrush(i == m_IslandRow ? QColor(132, 210, 230, 110) : QColor(255, 255, 255, 18));
-            painter.setPen(i == m_IslandRow ? QColor(Qt::white) : QColor(Qt::transparent));
-            painter.drawRoundedRect(row, 16, 16);
-            painter.setPen(Qt::white);
-            painter.drawText(row, Qt::AlignCenter, labels[i]);
-        }
+    if (!m_IslandReady || (m_CoverFade.isValid() && !m_IslandOpen))
+        return;
+    int ww, wh;
+    SDL_GetWindowSize(m_Window, &ww, &wh);
+    if (ww < 8 || wh < 8)
+        return;
+    if (!m_IslandIdle.isValid())
+        m_IslandIdle.start();
+    m_LastWindowSize = QSize(ww, wh);
+    m_IslandScale = qMin(qMax(1., double(m_QtWindow->devicePixelRatio())), qMin(ww / 330., wh / 260.));
+    const int margin = qMin(qRound(24 * m_IslandScale), qMin(ww, wh) / 8);
+    const qreal w = qMin(qreal(PanelWidth), (ww - 2 * margin) / m_IslandScale);
+    const qreal inner = w - 28;
+    const qreal end = m_IslandOpen ? 1 : 0;
+    const qint64 now = m_SessionTime.elapsed();
+    const double dt = qBound(0., (now - m_LastAnimationFrame) / 1000., m_MotionActive ? .1 : .016);
+    m_LastAnimationFrame = now;
+    m_MotionActive = false;
+    auto spring = [&](IslandSpring& s, double target, double stiffness, double damping, bool snap = false) {
+        return s.advance(target, stiffness, damping, dt, snap || m_ReducedMotion, m_MotionActive);
+    };
+    const auto progress = [&](QElapsedTimer& timer, int duration) {
+        if (!timer.isValid())
+            return 1.;
+        double t = m_ReducedMotion ? 1. : qMin(1., timer.elapsed() / double(duration));
+        if (t == 1.)
+            timer.invalidate();
+        static const QEasingCurve water = [] {
+            QEasingCurve curve(QEasingCurve::BezierSpline);
+            curve.addCubicBezierSegment({ .26, .08 }, { .24, 1 }, { 1, 1 });
+            return curve;
+        }();
+        return water.valueForProgress(t);
+    };
+    m_Expansion = m_TransitionFrom + (end - m_TransitionFrom) * progress(m_IslandTransition, 420);
+    const qreal pageProgress = progress(m_PageTransition, 260);
+    const bool alerted = m_Alert != StreamAlert::None && m_Preferences->connectionWarnings;
+    const QColor statusColor = m_Alert == StreamAlert::Network ? Danger
+        : m_Alert != StreamAlert::None                         ? Warning
+                                                               : Healthy;
+    const QString host = tr("Host"), network = tr("Network"), decoder = tr("Decoder");
+    const QString alertName = m_Alert == StreamAlert::Network ? network
+        : m_Alert == StreamAlert::Decode                      ? decoder
+                                                              : host;
+    const double alertMs = m_Alert == StreamAlert::Network ? m_Sample.networkMs
+        : m_Alert == StreamAlert::Decode                   ? m_Sample.decodeMs
+                                                           : m_Sample.hostMs;
+    qreal bodyHeight = 0;
+    const QPicture body = paintIslandPage(inner, dt, bodyHeight);
+    const qreal fullHeight = qMin(Header + bodyHeight + 14, (wh - 2 * margin) / m_IslandScale);
+    m_ContentClip = QRectF(14, Header, inner, qMax(0., fullHeight - Header - 14));
+    m_MaxScroll = qMax(0., bodyHeight - m_ContentClip.height());
+    m_Scroll = qBound(0., m_Scroll, m_MaxScroll);
+    const qreal closedWidth = 56 + 96 * spring(m_AlertSpring, alerted ? 1. : 0., 240, .77);
+    const qreal width = closedWidth + (w - closedWidth) * m_Expansion;
+    const qreal measuredHeight = spring(m_HeightSpring, fullHeight, 260, .84);
+    const qreal height = 56 + (measuredHeight - 56) * m_Expansion;
+    m_IslandExtent = QSize(qCeil(width * m_IslandScale), qCeil(height * m_IslandScale));
+    if (m_LegacyIslandPosition.x() >= 0) {
+        setIslandAnchor(m_LegacyIslandPosition);
+        m_LegacyIslandPosition = { -1, -1 };
     }
-    painter.end();
-    m_OverlayManager.setIslandSurface(surface, m_IslandOrigin);
+    const qreal targetX = margin + qMax(0, ww - 2 * margin - m_IslandExtent.width()) * m_IslandAnchor.x();
+    const qreal targetY = margin + qMax(0, wh - 2 * margin - m_IslandExtent.height()) * m_IslandAnchor.y();
+    m_IslandOrigin = {
+        qBound(0, qRound(spring(m_OriginX, targetX, 280, .63, m_IslandDragging)), qMax(0, ww - m_IslandExtent.width())),
+        qBound(0, qRound(spring(m_OriginY, targetY, 280, .63, m_IslandDragging)), qMax(0, wh - m_IslandExtent.height()))
+    };
+    const int pad = qCeil(qMax(8., qMax(width, height) * .12) * m_IslandScale);
+    QImage image(m_IslandExtent + QSize(2 * pad, 2 * pad), QImage::Format_ARGB32);
+    image.fill(Qt::transparent);
+    QPainter p(&image);
+    p.translate(pad, pad);
+    p.scale(m_IslandScale, m_IslandScale);
+    p.setRenderHint(QPainter::Antialiasing);
+    if (!m_AppearanceStarted) {
+        m_Appearance.snap(0);
+        m_AppearanceStarted = true;
+    }
+    const double show = spring(m_Appearance, 1, 260, .62);
+    const double idle = spring(m_IdleOpacity, m_OrbDimmed && !m_IslandOpen && !alerted ? .42 : 1., 220, .85);
+    p.setOpacity(qBound(0., show * idle, 1.));
+    const qreal cx = width / 2, cy = height / 2;
+    const qreal speed = m_IslandDragging ? qMin(.22, std::hypot(m_DragVelocity.x(), m_DragVelocity.y()) / 3200.) : 0;
+    const bool horizontal = qAbs(m_DragVelocity.x()) >= qAbs(m_DragVelocity.y());
+    const double sx = spring(m_DragStretchX, horizontal ? 1. + speed : 1. / (1. + speed), 280, .63);
+    const double sy = spring(m_DragStretchY, horizontal ? 1. / (1. + speed) : 1. + speed, 280, .63);
+    p.translate(cx, cy);
+    p.scale((.78 + .22 * show) * sx, (.78 + .22 * show) * sy);
+    p.translate(-cx, -cy);
+    QRectF panel(0, 0, width, height);
+    const qreal radius = 28 + 10 * m_Expansion;
+    glass(p, panel, radius, QColor(16, 24, 37, qRound(33 + 23 * m_Expansion)));
+    QPainterPath border;
+    border.addRoundedRect(panel, radius, radius);
+    p.setClipPath(border);
+    if (m_Expansion < .6) {
+        p.save();
+        p.setOpacity(p.opacity() * qMax(0., 1. - 3 * m_Expansion));
+        const qreal x = alerted ? 20 : width / 2 - 9;
+        p.setBrush(Qt::NoBrush);
+        p.setPen(QPen(alerted ? statusColor : Ink, 2));
+        p.drawEllipse(QRectF(x, height / 2 - 9, 18, 18));
+        if (alerted)
+            label(p, { x + 26, 0, width - x - 30, height },
+                alertName + (alertMs >= 0 ? " " + number(alertMs, 0) + " ms" : ""), 15, true);
+        p.restore();
+    }
+    if (m_Expansion > .4) {
+        p.setOpacity(p.opacity() * qMin(1., (m_Expansion - .4) / .45));
+        p.setBrush(QColor(255, 255, 255, 110));
+        p.setPen(Qt::NoPen);
+        p.drawRoundedRect(QRectF((width - 36) / 2, 9, 36, 3), 1.5, 1.5);
+        QRectF tabs(14, 20, inner, 48);
+        glass(p, tabs, 22, RowFill, m_ShowFocus && m_IslandRow == Tabs);
+        const qreal tabWidth = (inner - 8) / 4;
+        const qreal tabIndex = spring(m_TabSpring, int(m_Page), 215, .52);
+        glass(p, { 18 + tabIndex * tabWidth, 24, tabWidth, 40 }, 19, QColor(190, 225, 240, 60));
+        const QStringList names { tr("Status"), tr("Picture"), tr("Input"), tr("End") };
+        for (int i = 0; i < 4; ++i)
+            label(p, { 18 + i * tabWidth, 24, tabWidth, 40 }, names[i], 15, i == int(m_Page), Qt::AlignCenter);
+        p.setClipRect(m_ContentClip, Qt::IntersectClip);
+        if (pageProgress < 1 && !m_OutgoingPage.isNull()) {
+            p.save();
+            p.setOpacity(p.opacity() * (1 - pageProgress));
+            p.translate(14 - pageProgress * 40 * m_PageDirection, Header - m_OutgoingScroll);
+            p.drawPicture(0, 0, m_OutgoingPage);
+            p.restore();
+        }
+        p.translate(14 + (1 - pageProgress) * 40 * m_PageDirection, Header - m_Scroll);
+        p.setOpacity(p.opacity() * pageProgress);
+        p.drawPicture(0, 0, body);
+        if (m_ShowFocus && m_IslandRow != Tabs) {
+            for (const auto& hit : m_Hits)
+                if (hit.action == m_IslandRow) {
+                    QRectF lens = hit.rect.adjusted(1, 1, -1, -1);
+                    lens.moveTop(spring(m_FocusY, lens.y(), 420, .83));
+                    lens.setHeight(spring(m_FocusHeight, lens.height(), 420, .88));
+                    p.setBrush(QColor(255, 255, 255, 22));
+                    p.setPen(QPen(QColor(255, 255, 255, 235), 2));
+                    p.drawRoundedRect(lens, 18, 18);
+                    break;
+                }
+        } else
+            m_FocusY.initialized = false;
+        m_CurrentPagePicture = body;
+    }
+    p.end();
+    if (auto* surface = toSurface(image))
+        m_OverlayManager.setGraphicSurface(Overlay::OverlayControlIsland, surface, m_IslandOrigin - QPoint(pad, pad));
+}
+
+void Session::focusIslandRow(int direction)
+{
+    int index = -1;
+    for (int i = 0; i < m_Hits.size(); ++i)
+        if (m_Hits[i].action == m_IslandRow)
+            index = i;
+    const int next = (index + 1 + direction + m_Hits.size() + 1) % (m_Hits.size() + 1) - 1;
+    m_IslandRow = next < 0 ? Tabs : m_Hits[next].action;
+    if (next < 0)
+        m_Scroll = 0;
+    else {
+        auto rect = m_Hits[next].rect;
+        m_Scroll = qBound(0., qBound(rect.bottom() - m_ContentClip.height(), m_Scroll, rect.top()), m_MaxScroll);
+    }
+}
+
+QVariant Session::islandChoiceValue(int row) const
+{
+    auto pref = [&](const char* key) { return m_PictureChanges.value(key, m_Preferences->property(key)).toInt(); };
+    switch (row) {
+    case SuperMode:
+        return m_DraftSuperMode;
+    case Resolution:
+        return QSize(pref("width"), pref("height"));
+    case FrameRate:
+        return m_DraftFps;
+    case Codec:
+        return pref("videoCodecConfig");
+    case Audio:
+        return pref("audioConfig");
+    default:
+        return {};
+    }
+}
+
+QVariantList Session::islandChoices(int row) const
+{
+    QVariantList values;
+    switch (row) {
+    case SuperMode:
+        values = { "host", "client", "custom" };
+        break;
+    case Resolution:
+        values = { QSize(1280, 720), QSize(1920, 1080), QSize(1920, 1200), QSize(2560, 1440), QSize(2560, 1600),
+            QSize(3840, 2160) };
+        break;
+    case FrameRate:
+        values = { 24, 30, 45, 60, 75, 90, 120, 144, 165, 240, 360, 480, 1000 };
+        break;
+    case Codec:
+        values = { 0, 1, 2, 4 };
+        break;
+    case Audio:
+        values = { 0, 1, 2 };
+        break;
+    default:
+        return {};
+    }
+    const auto current = islandChoiceValue(row);
+    if (!values.contains(current))
+        values.append(current);
+    return values;
+}
+
+QString Session::islandChoiceLabel(int row, const QVariant& value) const
+{
+    switch (row) {
+    case SuperMode:
+        return value == "host"  ? tr("Follow host display")
+            : value == "client" ? tr("Follow client display")
+                                : tr("Custom");
+    case Resolution:
+        return dimensions(value.toSize());
+    case FrameRate:
+        return QStringLiteral("%1 %2").arg(value.toInt()).arg(m_SuperEnabled ? "Hz" : "FPS");
+    case Codec:
+        return QStringList { tr("Automatic"), "H.264", "HEVC", "HEVC", "AV1" }.value(value.toInt());
+    case Audio:
+        return QStringList { tr("Stereo"), "5.1", "7.1" }.value(value.toInt());
+    default:
+        return {};
+    }
+}
+
+void Session::selectIslandChoice(int row, const QVariant& value)
+{
+    auto set = [&](const char* key, int selected) {
+        if (m_Preferences->property(key).toInt() == selected)
+            m_PictureChanges.remove(key);
+        else
+            m_PictureChanges[key] = selected;
+    };
+    switch (row) {
+    case SuperMode:
+        m_DraftSuperMode = value.toString();
+        break;
+    case Resolution:
+        set("width", value.toSize().width());
+        set("height", value.toSize().height());
+        break;
+    case FrameRate:
+        m_DraftFps = value.toInt();
+        break;
+    case Codec:
+        set("videoCodecConfig", value.toInt());
+        break;
+    case Audio:
+        set("audioConfig", value.toInt());
+        break;
+    }
+}
+
+void Session::moveBitrateSlider(qreal localX)
+{
+    const qreal x = localX - m_ContentClip.left();
+    const auto maxRate = m_Preferences->unlockBitrate ? 500000 : qMax(150000, m_StreamConfig.bitrate);
+    const auto fraction = qBound(0., (x - 19) / (m_ContentClip.width() - 38), 1.);
+    m_DraftBitrate = qBound(500, qRound((500 + fraction * (maxRate - 500)) / 500.) * 500, maxRate);
+    drawIsland();
+}
+
+void Session::activateIslandRow(int row, int dir)
+{
+    if (m_NumberField >= 0 && m_NumberField != row) {
+        handleIslandNumber(SDLK_RETURN);
+        if (m_NumberField >= 0)
+            return;
+    }
+    const auto edit = [&](const char* key, QVariant value) {
+        if (m_Preferences->property(key).toInt() == value.toInt())
+            m_PictureChanges.remove(key);
+        else
+            m_PictureChanges.insert(key, value);
+    };
+    const auto current = [&](const char* key) { return m_PictureChanges.value(key, m_Preferences->property(key)); };
+    const auto flip = [&](const char* key) { edit(key, !current(key).toBool()); };
+    const auto live = [&](const char* key, bool currentValue) {
+        applyLivePreference(key, !currentValue);
+        m_InputHandler->applyIslandPreferences(*m_Preferences);
+    };
+    if (row >= FirstOption && m_ExpandedChoice >= 0) {
+        auto options = islandChoices(m_ExpandedChoice);
+        const int index = row - FirstOption;
+        m_IslandRow = m_ExpandedChoice;
+        m_ExpandedChoice = -1;
+        if (index < options.size())
+            selectIslandChoice(m_IslandRow, options[index]);
+        return;
+    }
+    if (islandChoiceValue(row).isValid()) {
+        if (dir == 0) {
+            if (m_ExpandedChoice == row)
+                m_ExpandedChoice = -1;
+            else {
+                if (m_VisibleChoices != row)
+                    m_ChoiceReveal.snap(0);
+                m_VisibleChoices = m_ExpandedChoice = row;
+            }
+        } else {
+            const auto values = islandChoices(row);
+            const int index = values.indexOf(islandChoiceValue(row));
+            selectIslandChoice(row, values.at(qBound(0, index + dir, int(values.size()) - 1)));
+        }
+        return;
+    }
+    switch (row) {
+    case Tabs:
+        changeIslandPage(int(m_Page) + dir);
+        break;
+    case Pin:
+        togglePinnedStats();
+        break;
+    case EditPicture:
+        m_EditingPicture = true;
+        m_IslandRow = Tabs;
+        m_Scroll = 0;
+        m_OutgoingPage = m_CurrentPagePicture;
+        m_OutgoingScroll = 0;
+        m_PageDirection = 1;
+        m_PageTransition.start();
+        break;
+    case Bitrate:
+        m_DraftBitrate = qBound(500, m_DraftBitrate + (dir < 0 ? -1000 : 1000),
+            m_Preferences->unlockBitrate ? 500000 : qMax(150000, m_StreamConfig.bitrate));
+        break;
+    case DesktopWidth:
+    case DesktopHeight:
+    case DesktopHz:
+        if (m_NumberField != row) {
+            m_NumberField = row;
+            m_NumberText.clear();
+            m_ExpandedChoice = -1;
+        } else
+            handleIslandNumber(SDLK_RETURN);
+        break;
+    case ApplyDesktop:
+        updateLiveDesktop();
+        break;
+    case Hdr:
+        flip("enableHdr");
+        break;
+    case Pacing:
+        flip("framePacing");
+        break;
+    case HostAudio:
+        flip("playAudioOnHost");
+        break;
+    case Optimize:
+        flip("gameOptimizations");
+        break;
+    case ExitMute:
+        flip("muteHostAudioOnExit");
+        break;
+    case MouseMode:
+        live("absoluteMouseMode", m_InputHandler->absoluteMouseMode());
+        break;
+    case TouchMode:
+        live("absoluteTouchMode", m_Preferences->absoluteTouchMode);
+        break;
+    case SwapMouse:
+        live("swapMouseButtons", m_Preferences->swapMouseButtons);
+        break;
+    case SwapFace:
+        live("swapFaceButtons", m_Preferences->swapFaceButtons);
+        break;
+    case GamepadMouse:
+        live("gamepadMouse", m_Preferences->gamepadMouse);
+        break;
+    case Restart:
+        m_PictureChanges.clear();
+        m_DraftFps = m_StreamConfig.fps;
+        m_DraftBitrate = m_StreamConfig.bitrate;
+        Q_FALLTHROUGH();
+    case Reconnect:
+        if (!m_DisplayUpdate.valid()) {
+            m_ReconnectFps = m_DraftFps;
+            interrupt();
+        }
+        break;
+    case Disconnect:
+        if (!m_DisplayUpdate.valid()) {
+            m_KeepHostApp = true;
+            interrupt();
+        }
+        break;
+    case Quit:
+        if (m_DisplayUpdate.valid())
+            break;
+        if (m_QuitTimer.isValid() && m_QuitTimer.elapsed() < 4000) {
+            m_ShouldExit = m_ExitOnQuitConfirmation;
+            m_ConfirmQuit = true;
+            interrupt();
+        } else
+            m_QuitTimer.start();
+        break;
+    }
+}
+
+bool Session::handleIslandNumber(SDL_Keycode key)
+{
+    if (m_NumberField < 0)
+        return false;
+    if (key == SDLK_ESCAPE) {
+        m_NumberField = -1;
+        return true;
+    }
+    if (key >= SDLK_0 && key <= SDLK_9) {
+        if (m_NumberText.size() < 5)
+            m_NumberText.append(QChar('0' + int(key - SDLK_0)));
+    } else if (key == SDLK_BACKSPACE)
+        m_NumberText.chop(1);
+    else if (key == SDLK_LEFT || key == SDLK_RIGHT || key == SDLK_UP || key == SDLK_DOWN) {
+        int initial = m_NumberField == DesktopHz ? m_DraftDesktopHz
+            : m_NumberField == DesktopWidth      ? m_DraftDesktopSize.width()
+                                                 : m_DraftDesktopSize.height();
+        int value = m_NumberText.isEmpty() ? initial : m_NumberText.toInt();
+        m_NumberText = QString::number(qBound(
+            1, value + (key == SDLK_RIGHT || key == SDLK_UP ? 1 : -1), m_NumberField == DesktopHz ? 1000 : 16384));
+    } else if (key == SDLK_RETURN || key == SDLK_KP_ENTER) {
+        const int value = m_NumberText.toInt();
+        if (!m_NumberText.isEmpty() && (value < 1 || value > (m_NumberField == DesktopHz ? 1000 : 16384))) {
+            m_IslandMessage = tr("Enter a value from 1 to %1").arg(m_NumberField == DesktopHz ? 1000 : 16384);
+            return true;
+        }
+        if (value > 0) {
+            if (m_NumberField == DesktopHz)
+                m_DraftDesktopHz = value;
+            else if (m_NumberField == DesktopWidth)
+                m_DraftDesktopSize.setWidth(value);
+            else
+                m_DraftDesktopSize.setHeight(value);
+        }
+        m_NumberField = -1;
+        m_IslandMessage.clear();
+    }
+    return true;
 }
 
 bool Session::handleIslandEvent(const SDL_Event& e)
 {
-    if (e.type == SDL_QUIT && !m_UnexpectedTermination && (m_Preferences->quitAppAfter || m_ExitOnQuitConfirmation) &&
-            !m_ShouldExit && !m_Cancelled && !m_ConfirmQuit && !m_KeepHostApp && !reconnectRequested()) {
-        if (!m_IslandOpen) {
-            m_PreviousCapture = m_InputHandler->isCaptureActive();
-            m_InputHandler->releaseIslandInputs();
-            m_InputHandler->setCaptureActive(false);
-            animateIsland(true);
-            m_DraftFps = m_StreamConfig.fps;
-            m_DraftBitrate = m_StreamConfig.bitrate;
-            m_DraftDesktopSize = m_DesktopSize;
-        }
+    if (!m_IslandReady) {
+        // A close before the first frame cannot display a confirmation. Keep the host app running.
+        if (e.type == SDL_QUIT)
+            m_KeepHostApp = true;
+        return false;
+    }
+    if (e.type == SDL_QUIT && !m_UnexpectedTermination && (m_Preferences->quitAppAfter || m_ExitOnQuitConfirmation)
+        && !m_ShouldExit && !m_Cancelled && !m_ConfirmQuit && !m_KeepHostApp && !reconnectRequested()) {
+        setIslandOpen(true);
+        changeIslandPage(int(IslandPage::End));
         m_IslandRow = Quit;
         m_QuitTimer.start();
+        m_ShowFocus = true;
         drawIsland();
         return true;
     }
-    const int IslandLeft = m_IslandOrigin.x();
-    const int IslandTop = m_IslandOrigin.y();
-    bool key = e.type == SDL_KEYDOWN && !e.key.repeat;
-    bool button = e.type == SDL_CONTROLLERBUTTONDOWN;
-    bool click = e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT;
+
+    constexpr Uint32 chord = (1u << SDL_CONTROLLER_BUTTON_BACK) | (1u << SDL_CONTROLLER_BUTTON_LEFTSHOULDER)
+        | (1u << SDL_CONTROLLER_BUTTON_RIGHTSHOULDER);
+    if (e.type == SDL_CONTROLLERDEVICEREMOVED)
+        m_IslandChordButtons.remove(e.cdevice.which);
+    if (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_FOCUS_LOST)
+        m_IslandChordButtons.clear();
+    if (e.type == SDL_CONTROLLERBUTTONUP && e.cbutton.button < 32)
+        m_IslandChordButtons[e.cbutton.which] &= ~(1u << e.cbutton.button);
+    if (!m_IslandOpen && consumeHeldInput(e))
+        return true;
+    const bool key = e.type == SDL_KEYDOWN && !e.key.repeat;
+    const bool pad = e.type == SDL_CONTROLLERBUTTONDOWN;
     SDL_Keycode action = key ? e.key.keysym.sym : SDLK_UNKNOWN;
-    bool toggle = key && action == SDLK_m && (e.key.keysym.mod & KMOD_CTRL) &&
-            (e.key.keysym.mod & KMOD_ALT) && (e.key.keysym.mod & KMOD_SHIFT);
-    if (button) {
-        auto* pad = SDL_GameControllerFromInstanceID(e.cbutton.which);
-        const auto pressed = [&](SDL_GameControllerButton b) { return pad && SDL_GameControllerGetButton(pad, b); };
-        toggle = (e.cbutton.button == SDL_CONTROLLER_BUTTON_LEFTSHOULDER ||
-                  e.cbutton.button == SDL_CONTROLLER_BUTTON_RIGHTSHOULDER || e.cbutton.button == SDL_CONTROLLER_BUTTON_BACK) && pressed(SDL_CONTROLLER_BUTTON_LEFTSHOULDER) && pressed(SDL_CONTROLLER_BUTTON_RIGHTSHOULDER) &&
-                pressed(SDL_CONTROLLER_BUTTON_BACK);
-        switch (e.cbutton.button) {
-        case SDL_CONTROLLER_BUTTON_DPAD_UP: action = SDLK_UP; break;
-        case SDL_CONTROLLER_BUTTON_DPAD_DOWN: action = SDLK_DOWN; break;
-        case SDL_CONTROLLER_BUTTON_DPAD_LEFT: action = SDLK_LEFT; break;
-        case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: action = SDLK_RIGHT; break;
-        case SDL_CONTROLLER_BUTTON_A: action = SDLK_RETURN; break;
-        case SDL_CONTROLLER_BUTTON_B: action = SDLK_ESCAPE; break;
+    bool toggle = key && action == SDLK_m && (e.key.keysym.mod & KMOD_CTRL) && (e.key.keysym.mod & KMOD_ALT)
+        && (e.key.keysym.mod & KMOD_SHIFT);
+    if (pad) {
+        const auto id = e.cbutton.button;
+        // SDL may queue several edges before the UI thread runs. Reconstruct the chord from
+        // those ordered edges; polling the device here can already observe a later release.
+        if (id < 32 && (chord & (1u << id))) {
+            auto& held = m_IslandChordButtons[e.cbutton.which];
+            const auto previous = held;
+            held |= 1u << id;
+            toggle = previous != chord && held == chord;
+        }
+        switch (id) {
+        case SDL_CONTROLLER_BUTTON_DPAD_UP:
+            action = SDLK_UP;
+            break;
+        case SDL_CONTROLLER_BUTTON_DPAD_DOWN:
+            action = SDLK_DOWN;
+            break;
+        case SDL_CONTROLLER_BUTTON_DPAD_LEFT:
+            action = SDLK_LEFT;
+            break;
+        case SDL_CONTROLLER_BUTTON_DPAD_RIGHT:
+            action = SDLK_RIGHT;
+            break;
+        case SDL_CONTROLLER_BUTTON_A:
+            action = SDLK_RETURN;
+            break;
+        case SDL_CONTROLLER_BUTTON_B:
+            action = SDLK_ESCAPE;
+            break;
+        case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:
+            action = SDLK_PAGEUP;
+            break;
+        case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER:
+            action = SDLK_PAGEDOWN;
+            break;
         }
     }
-    if (m_QuitTimer.isValid() && m_QuitTimer.elapsed() >= 4000) {
-        m_QuitTimer.invalidate();
-        drawIsland();
-    }
-    if (click && SDL_GetRelativeMouseMode() == SDL_FALSE &&
-            QRect(m_IslandOrigin, m_IslandOpen ? QSize(IslandWidth, IslandHeader) : QSize(56,56)).contains(e.button.x, e.button.y)) {
-        m_IslandDragging = true;
-        m_DragMoved = false;
-        m_DragStart = QPoint(e.button.x, e.button.y);
-        m_DragOrigin = m_IslandOrigin;
-        m_OrbDimmed = false;
-        m_IslandIdle.restart();
+    if (toggle) {
+        m_ShowFocus = true;
+        setIslandOpen(!m_IslandOpen);
         return true;
     }
-    if (m_IslandDragging && e.type == SDL_MOUSEMOTION) {
-        const QPoint delta = QPoint(e.motion.x, e.motion.y) - m_DragStart;
-        if (delta.manhattanLength() > 4) m_DragMoved = true;
-        if (m_DragMoved) { m_IslandOrigin = m_DragOrigin + delta; drawIsland(); }
-        return true;
+
+    const bool touch = e.type == SDL_FINGERDOWN || e.type == SDL_FINGERMOTION || e.type == SDL_FINGERUP;
+    const bool mouseDown = e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT;
+    const bool mouseUp = e.type == SDL_MOUSEBUTTONUP && e.button.button == SDL_BUTTON_LEFT;
+    const bool motion = e.type == SDL_MOUSEMOTION;
+    if (touch || mouseDown || mouseUp || motion) {
+        bool press = mouseDown || e.type == SDL_FINGERDOWN;
+        const bool release = mouseUp || e.type == SDL_FINGERUP;
+        const QPoint pos = touch
+            ? QPoint(qRound(e.tfinger.x * m_LastWindowSize.width()), qRound(e.tfinger.y * m_LastWindowSize.height()))
+            : motion ? QPoint(e.motion.x, e.motion.y)
+                     : QPoint(e.button.x, e.button.y);
+        const QPointF local = QPointF(pos - m_IslandOrigin) / m_IslandScale;
+        const bool inside = QRect(m_IslandOrigin, m_IslandExtent).contains(pos);
+        const bool localPointer = touch || SDL_GetRelativeMouseMode() == SDL_FALSE;
+        if (touch && !press && e.tfinger.fingerId != m_IslandFinger)
+            return m_IslandOpen;
+        if (touch && press && m_IslandFinger != -1)
+            return m_IslandOpen;
+        if (m_BitrateDrag) {
+            moveBitrateSlider(local.x());
+            if (release) {
+                m_BitrateDrag = false;
+                m_IslandFinger = -1;
+            }
+            return true;
+        }
+        if (press && m_IslandOpen && m_ContentClip.contains(local)) {
+            const auto pt = local - m_ContentClip.topLeft() + QPointF(0, m_Scroll);
+            for (const auto& hit : m_Hits)
+                if (hit.action == Bitrate && hit.rect.contains(pt)) {
+                    m_BitrateDrag = true;
+                    m_IslandRow = Bitrate;
+                    if (touch)
+                        m_IslandFinger = e.tfinger.fingerId;
+                    moveBitrateSlider(local.x());
+                    return true;
+                }
+        }
+        if (touch && press && m_IslandOpen && m_ContentClip.contains(local)) {
+            m_IslandFinger = e.tfinger.fingerId;
+            m_TouchScrolling = true;
+            m_TouchMoved = false;
+            m_TouchStart = pos;
+            m_TouchScrollOrigin = m_Scroll;
+            return true;
+        }
+        if (touch && m_TouchScrolling) {
+            const auto dy = (pos.y() - m_TouchStart.y()) / m_IslandScale;
+            if (qAbs(dy) > 6)
+                m_TouchMoved = true;
+            if (m_TouchMoved) {
+                m_Scroll = qBound(0., m_TouchScrollOrigin - dy, m_MaxScroll);
+                drawIsland();
+            }
+            if (!release)
+                return true;
+            m_TouchScrolling = false;
+            m_IslandFinger = -1;
+            if (m_TouchMoved)
+                return true;
+            press = true;
+        }
+        if (press && localPointer && inside && (!m_IslandOpen || local.y() < 20)) {
+            if (touch)
+                m_IslandFinger = e.tfinger.fingerId;
+            m_IslandDragging = true;
+            m_DragMoved = false;
+            m_DragOrigin = m_IslandOrigin;
+            m_DragStart = pos;
+            m_LastDragPos = pos;
+            m_DragVelocity = {};
+            m_DragClock.start();
+            m_OrbDimmed = false;
+            m_IslandIdle.restart();
+            drawIsland();
+            return true;
+        }
+        if (m_IslandDragging && !press) {
+            const QPoint delta = pos - m_DragStart;
+            if (delta.manhattanLength() > 4 * m_IslandScale)
+                m_DragMoved = true;
+            if (m_DragMoved) {
+                const auto ms = qMax<qint64>(1, m_DragClock.restart());
+                m_DragVelocity = QPointF(pos - m_LastDragPos) * (1000. / ms / m_IslandScale);
+                m_LastDragPos = pos;
+                setIslandAnchor(m_DragOrigin + delta);
+                drawIsland();
+            }
+            if (release) {
+                m_IslandDragging = false;
+                m_IslandFinger = -1;
+                if (m_DragMoved)
+                    QSettings().setValue("controlIslandAnchor", m_IslandAnchor);
+                else if (!m_IslandOpen) {
+                    m_ShowFocus = false;
+                    setIslandOpen(true);
+                }
+            }
+            return true;
+        }
+        if (m_IslandOpen && press) {
+            if (touch && !release)
+                m_IslandFinger = e.tfinger.fingerId;
+            m_ShowFocus = false;
+            if (!inside) {
+                setIslandOpen(false);
+                return true;
+            }
+            if (local.y() >= 20 && local.y() < 68) {
+                changeIslandPage(qBound(0, int((local.x() - 18) / ((m_ContentClip.width() - 8) / 4)), 3));
+                return true;
+            }
+        }
+        if (m_IslandOpen && m_ContentClip.contains(local) && (press || motion)) {
+            const auto point = local - m_ContentClip.topLeft() + QPointF(0, m_Scroll);
+            for (const auto& hit : m_Hits)
+                if (hit.rect.contains(point)) {
+                    const auto id = hit.action; // Activation may rebuild the hit list.
+                    if (m_IslandRow != id && id != Quit)
+                        m_QuitTimer.invalidate();
+                    bool changed = m_IslandRow != id || !m_ShowFocus;
+                    m_IslandRow = id;
+                    m_ShowFocus = !touch;
+                    if (press) {
+                        activateIslandRow(id, 0);
+                    }
+                    if (changed || press)
+                        drawIsland();
+                    break;
+                }
+        }
+        if (touch && release && m_IslandFinger == e.tfinger.fingerId) {
+            m_IslandFinger = -1;
+            return true;
+        }
     }
-    if (m_IslandDragging && e.type == SDL_MOUSEBUTTONUP && e.button.button == SDL_BUTTON_LEFT) {
-        m_IslandDragging = false;
-        if (m_DragMoved) QSettings().setValue("controlIslandPosition", m_IslandOrigin);
-        if (m_DragMoved || m_IslandOpen) return true;
-        toggle = true;
-    }
-    if (!m_IslandOpen) {
-        if (consumeHeldInput(e)) return true;
-        bool orb = click && QRect(IslandLeft, IslandTop, 56, 56).contains(e.button.x, e.button.y) &&
-                SDL_GetRelativeMouseMode() == SDL_FALSE;
-        if (!toggle && !orb) return false;
-        m_PreviousCapture = m_InputHandler->isCaptureActive();
-        m_InputHandler->releaseIslandInputs();
-        m_InputHandler->setCaptureActive(false);
-        animateIsland(true);
-        m_DraftBitrate = m_StreamConfig.bitrate;
-        m_DraftDesktopSize = m_DesktopSize;
-        m_NavAxes.clear();
-        if (m_AudioExitUnavailable) m_IslandMessage = tr("Exit mute unavailable on this host");
-        m_IslandRow = 0;
-        m_DraftFps = m_StreamConfig.fps;
+    if (!m_IslandOpen)
+        return false;
+    if (e.type == SDL_MOUSEWHEEL) {
+        m_Scroll = qBound(0., m_Scroll - e.wheel.y * 48., m_MaxScroll);
         drawIsland();
         return true;
     }
     if (e.type == SDL_CONTROLLERAXISMOTION && e.caxis.axis <= SDL_CONTROLLER_AXIS_LEFTY) {
-        const QPair<int,int> axis(e.caxis.which, e.caxis.axis);
-        if (qAbs(int(e.caxis.value)) < 8192) m_NavAxes.remove(axis);
+        const QPair<int, int> axis(e.caxis.which, e.caxis.axis);
+        if (qAbs(int(e.caxis.value)) < 8192)
+            m_NavAxes.remove(axis);
         if (qAbs(int(e.caxis.value)) > 20000 && !m_NavAxes.contains(axis)) {
             m_NavAxes.insert(axis);
-            if (e.caxis.axis == SDL_CONTROLLER_AXIS_LEFTY) action = e.caxis.value < 0 ? SDLK_UP : SDLK_DOWN;
-            else action = e.caxis.value < 0 ? SDLK_LEFT : SDLK_RIGHT;
+            if (e.caxis.axis == SDL_CONTROLLER_AXIS_LEFTY)
+                action = e.caxis.value < 0 ? SDLK_UP : SDLK_DOWN;
+            else
+                action = e.caxis.value < 0 ? SDLK_LEFT : SDLK_RIGHT;
         }
     }
-    if (click) {
-        const int y = e.button.y - IslandTop - IslandHeader;
-        if (e.button.x < IslandLeft || e.button.x >= IslandLeft + IslandWidth || e.button.y < IslandTop)
-            action = SDLK_ESCAPE;
-        else if (y >= 0) {
-            int index = y / IslandRowHeight;
-            action = SDLK_ESCAPE;
-            for (int row = 0; row < RowCount; ++row) {
-                if (!islandRowVisible(row) || index-- != 0) continue;
-                m_IslandRow = row;
-                action = row == FrameRate || row == Bitrate || row == DesktopSize ?
-                        (e.button.x < IslandLeft + IslandWidth / 2 ? SDLK_LEFT : SDLK_RIGHT) : SDLK_RETURN;
-                break;
-            }
+    if (action != SDLK_UNKNOWN) {
+        m_ShowFocus = true;
+        if (handleIslandNumber(action)) {
+            drawIsland();
+            return true;
         }
+        switch (action) {
+        case SDLK_ESCAPE:
+        case SDLK_BACKSPACE:
+            if (m_EditingPicture)
+                changeIslandPage(int(IslandPage::Picture));
+            else
+                setIslandOpen(false);
+            break;
+        case SDLK_PAGEUP:
+            changeIslandPage(int(m_Page) - 1);
+            break;
+        case SDLK_PAGEDOWN:
+            changeIslandPage(int(m_Page) + 1);
+            break;
+        case SDLK_TAB:
+            focusIslandRow(key && (e.key.keysym.mod & KMOD_SHIFT) ? -1 : 1);
+            break;
+        case SDLK_UP:
+        case SDLK_DOWN:
+            focusIslandRow(action == SDLK_UP ? -1 : 1);
+            break;
+        case SDLK_LEFT:
+        case SDLK_RIGHT:
+            if (m_IslandRow == Tabs || m_IslandRow == Bitrate || islandChoiceValue(m_IslandRow).isValid())
+                activateIslandRow(m_IslandRow, action == SDLK_LEFT ? -1 : 1);
+            break;
+        case SDLK_RETURN:
+        case SDLK_SPACE:
+        case SDLK_KP_ENTER:
+            if (m_IslandRow == Tabs)
+                focusIslandRow(1);
+            else
+                activateIslandRow(m_IslandRow, 0);
+            break;
+        }
+        if (m_IslandRow != Quit)
+            m_QuitTimer.invalidate();
+        drawIsland();
     }
-    if (toggle || action == SDLK_ESCAPE || (action == SDLK_RETURN && m_IslandRow == Return)) {
-        m_ExitOnQuitConfirmation = false;
-        snapshotIslandInputs();
-        animateIsland(false);
-        m_InputHandler->setCaptureActive(m_PreviousCapture);
-    } else if (action == SDLK_UP || action == SDLK_DOWN) {
-        do {
-            m_IslandRow = (m_IslandRow + (action == SDLK_UP ? RowCount - 1 : 1)) % RowCount;
-        } while (!islandRowVisible(m_IslandRow));
-    } else if (m_IslandRow == Bitrate && (action == SDLK_LEFT || action == SDLK_RIGHT)) {
-        m_DraftBitrate = qBound(500, m_DraftBitrate + (action == SDLK_RIGHT ? 1000 : -1000), 500000);
-    } else if (m_IslandRow == DesktopSize && (action == SDLK_LEFT || action == SDLK_RIGHT)) {
-        QList<QSize> sizes = {QSize(1280,720), QSize(1920,1080), QSize(2560,1440), QSize(3840,2160)};
-        if (!sizes.contains(m_DesktopSize)) sizes.append(m_DesktopSize);
-        const int index = sizes.indexOf(m_DraftDesktopSize);
-        m_DraftDesktopSize = sizes.at((index + (action == SDLK_RIGHT ? 1 : int(sizes.size()) - 1)) % sizes.size());
-    } else if (m_IslandRow == FrameRate && (action == SDLK_LEFT || action == SDLK_RIGHT)) {
-        const int rates[] = {24, 30, 45, 60, 75, 90, 120, 144, 165, 240, 360, 480, 1000};
-        if (action == SDLK_RIGHT) {
-            for (int rate : rates) if (rate > m_DraftFps) { m_DraftFps = rate; break; }
-        } else {
-            for (int i = SDL_arraysize(rates) - 1; i >= 0; --i)
-                if (rates[i] < m_DraftFps) { m_DraftFps = rates[i]; break; }
-        }
-    } else if (action == SDLK_RETURN) {
-        if (m_IslandRow == Reconnect && !m_DisplayUpdate.valid()) {
-            m_ReconnectFps = m_DraftFps;
-            interrupt();
-        } else if (m_IslandRow == Statistics) {
-            m_OverlayManager.setOverlayState(Overlay::OverlayDebug, !m_OverlayManager.isOverlayEnabled(Overlay::OverlayDebug));
-        } else if (m_IslandRow == ApplyDesktop) {
-            updateLiveDesktop();
-        } else if (m_IslandRow == Disconnect && !m_DisplayUpdate.valid()) {
-            m_KeepHostApp = true;
-            interrupt();
-        } else if (m_IslandRow == Quit && !m_DisplayUpdate.valid()) {
-            if (m_QuitTimer.isValid()) {
-                m_ShouldExit = m_ExitOnQuitConfirmation;
-                m_ConfirmQuit = true;
-                interrupt();
-            } else m_QuitTimer.start();
-        }
-    }
-    if (!m_IslandOpen || m_IslandRow != Quit) m_QuitTimer.invalidate();
-    if (action != SDLK_UNKNOWN || click || toggle) drawIsland();
-    return (e.type >= SDL_KEYDOWN && e.type <= SDL_MOUSEWHEEL) ||
-           e.type == SDL_CONTROLLERAXISMOTION || e.type == SDL_CONTROLLERBUTTONUP || button ||
-           (e.type >= SDL_FINGERDOWN && e.type <= SDL_FINGERMOTION) ||
-           (e.type >= SDL_CONTROLLERTOUCHPADDOWN && e.type <= SDL_CONTROLLERSENSORUPDATE);
+    return (e.type >= SDL_KEYDOWN && e.type <= SDL_MOUSEWHEEL) || touch || pad || e.type == SDL_CONTROLLERBUTTONUP
+        || e.type == SDL_CONTROLLERAXISMOTION
+        || (e.type >= SDL_CONTROLLERTOUCHPADDOWN && e.type <= SDL_CONTROLLERSENSORUPDATE);
 }
 #endif

@@ -682,6 +682,7 @@ void DXVA2Renderer::notifyOverlayUpdated(Overlay::OverlayType type)
     }
     renderRect.w = newSurface->w;
     renderRect.h = newSurface->h;
+    if (type == Overlay::OverlayStreamCover) renderRect = {0,0,float(m_DisplayWidth),float(m_DisplayHeight)};
 
     // The surface is no longer required
     SDL_FreeSurface(newSurface);

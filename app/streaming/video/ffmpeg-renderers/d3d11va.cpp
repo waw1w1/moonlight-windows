@@ -1200,6 +1200,7 @@ bool D3D11VARenderer::createOverlayVertexBuffer(Overlay::OverlayType type, int w
     }
     renderRect.w = width;
     renderRect.h = height;
+    if (type == Overlay::OverlayStreamCover) renderRect = {0,0,float(m_DisplayWidth),float(m_DisplayHeight)};
 
     // Convert screen space to normalized device coordinates
     StreamUtils::screenSpaceToNormalizedDeviceCoords(&renderRect, m_DisplayWidth, m_DisplayHeight);

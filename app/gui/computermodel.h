@@ -37,6 +37,8 @@ public:
     Q_INVOKABLE void saveDesktopSettings(QString uuid, bool enabled, QString mode, int width, int height, int hz);
     Q_INVOKABLE void deleteComputer(int computerIndex);
 
+    Q_INVOKABLE QString selectedHost() const;
+    Q_INVOKABLE void selectHost(const QString& uuid);
     Q_INVOKABLE QString generatePinString();
 
     Q_INVOKABLE void pairComputer(int computerIndex, QString pin);

@@ -7,8 +7,6 @@ OverlayManager::OverlayManager() :
     m_Renderer(nullptr),
     m_FontData(Path::readDataFile("ModeSeven.ttf"))
 {
-    memset(m_Overlays, 0, sizeof(m_Overlays));
-
     m_Overlays[OverlayType::OverlayDebug].color = {0xD0, 0xD0, 0x00, 0xFF};
     m_Overlays[OverlayType::OverlayDebug].fontSize = 20;
 
@@ -112,16 +110,30 @@ SDL_Color OverlayManager::getOverlayColor(OverlayType type)
 }
 
 #ifdef Q_OS_WIN
-void OverlayManager::setIslandSurface(SDL_Surface* surface, QPoint origin)
+void OverlayManager::publishSample(const StreamSample& sample)
+{
+    QMutexLocker lock(&m_SampleLock);
+    m_Sample = sample;
+}
+
+StreamSample OverlayManager::latestSample() const
+{
+    QMutexLocker lock(&m_SampleLock);
+    return m_Sample;
+}
+
+void OverlayManager::setGraphicSurface(OverlayType type, SDL_Surface* surface, QPoint origin)
 {
     QReadLocker lock(&m_OverlayRendererLock);
-    m_IslandX.storeRelaxed(origin.x());
-    m_IslandY.storeRelaxed(origin.y());
-    auto& island = m_Overlays[OverlayControlIsland];
-    island.enabled = true;
+    if (type == OverlayControlIsland) {
+        m_IslandX.storeRelaxed(origin.x());
+        m_IslandY.storeRelaxed(origin.y());
+    }
+    auto& island = m_Overlays[type];
+    island.enabled = surface != nullptr;
     auto* old = static_cast<SDL_Surface*>(SDL_AtomicSetPtr(reinterpret_cast<void**>(&island.surface), surface));
     SDL_FreeSurface(old);
-    if (m_Renderer) m_Renderer->notifyOverlayUpdated(OverlayControlIsland);
+    if (m_Renderer) m_Renderer->notifyOverlayUpdated(type);
 }
 #endif
 

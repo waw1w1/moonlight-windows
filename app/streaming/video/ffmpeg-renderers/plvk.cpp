@@ -1106,6 +1106,9 @@ void PlVkRenderer::renderFrame(AVFrame *frame)
             overlayParts[i].dst.x1 = overlayParts[i].dst.x0 + overlayParts[i].src.x1;
             overlayParts[i].dst.y1 = overlayParts[i].dst.y0 + overlayParts[i].src.y1;
 
+#ifdef Q_OS_WIN
+            if (i == Overlay::OverlayStreamCover) overlayParts[i].dst = targetFrame.crop;
+#endif
             m_Overlays[i].overlay.parts = &overlayParts[i];
             m_Overlays[i].overlay.num_parts = 1;
 

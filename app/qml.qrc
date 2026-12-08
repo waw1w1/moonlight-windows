@@ -5,6 +5,7 @@
         <file>gui/GlassButton.qml</file>
         <file>gui/SettingSwitch.qml</file>
         <file>gui/SettingChoice.qml</file>
+        <file>gui/SettingCaption.qml</file>
         <file>gui/PearlBackground.qml</file>
         <file>gui/PcView.qml</file>
         <file>gui/AppView.qml</file>

@@ -5,6 +5,11 @@ import SystemProperties 1.0
 
 Switch {
     id: control
+    property string sectionTitle: ""
+    property string detail: ""
+    property string timing: ""
+    Accessible.description: [detail, timing].filter(Boolean).join(". ")
+    leftPadding: 16; rightPadding: 80; topPadding: 12; bottomPadding: 12
     function updateLens() {
         var win = control.Window.window
         if (!win || !win.showGlassFocus) return
@@ -14,14 +19,12 @@ Switch {
     onHoveredChanged: updateLens()
     onVisualFocusChanged: updateLens()
     onVisibleChanged: updateLens()
-    implicitHeight: Math.max(52, caption.implicitHeight + 20)
+    implicitHeight: Math.max(52, caption.implicitHeight + topPadding + bottomPadding)
     hoverEnabled: true
     background: GlassSurface { focused: control.hovered || control.visualFocus }
-    contentItem: Text {
+    contentItem: SettingCaption {
         id: caption
-        leftPadding: 14; rightPadding: 80
-        text: control.text; color: "#192d43"; font.pixelSize: 15
-        verticalAlignment: Text.AlignVCenter; wrapMode: Text.Wrap
+        title: control.text; detail: control.detail; meta: control.timing
     }
     indicator: GlassSurface {
         x: control.width - width - 14; anchors.verticalCenter: parent.verticalCenter

@@ -80,7 +80,7 @@ Item {
 
     function leavePage(portTestResult) {
         if (portTestResult !== 0 && portTestResult !== -1 && streamSegueErrorDialog.text) {
-            streamSegueErrorDialog.text += "\n\n" + qsTr("This PC's Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.")
+            streamSegueErrorDialog.text += "\n\n" + qsTr("This PC's Internet connection is blocking Moonbeam. Streaming over the Internet may not work while connected to this network.")
         }
 
         // Re-enable GUI gamepad usage now
@@ -127,6 +127,7 @@ Item {
             streamLoader.active = true
             return
         }
+        if (!quitAfter && session && Qt.platform.os === "windows") window.showStreamHint(session.latencySummary())
         session = null
         leavePage(finishResult)
         gc()

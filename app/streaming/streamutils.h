@@ -12,7 +12,8 @@ public:
     SDL_Window* createTestWindow();
 
     static
-    void scaleSourceToDestinationSurface(SDL_Rect* src, SDL_Rect* dst);
+    void setStretchVideo(bool enabled);
+    static void scaleSourceToDestinationSurface(SDL_Rect* src, SDL_Rect* dst);
 
     static
     void screenSpaceToNormalizedDeviceCoords(SDL_FRect* rect, int viewportWidth, int viewportHeight);

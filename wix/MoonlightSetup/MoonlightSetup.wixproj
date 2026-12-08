@@ -6,6 +6,7 @@
     <DefineConstants>Debug</DefineConstants>
   </PropertyGroup>
   <PropertyGroup>
+    <DefineConstants Condition="'$(MOONBEAM_X64_ONLY)' == '1'">$(DefineConstants);X64Only=1</DefineConstants>
     <OutputPath>$(INSTALLER_FOLDER)\</OutputPath>
     <IntermediateOutputPath>$(BUILD_FOLDER)\</IntermediateOutputPath>
   </PropertyGroup>

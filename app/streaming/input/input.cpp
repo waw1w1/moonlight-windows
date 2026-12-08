@@ -3,6 +3,9 @@
 #include "streaming/session.h"
 #include "settings/mappingmanager.h"
 #include "path.h"
+#ifdef Q_OS_WIN
+#include "xboxusb.h"
+#endif
 #include "utils.h"
 
 #include <QtGlobal>
@@ -11,7 +14,9 @@
 
 SdlInputHandler::SdlInputHandler(StreamingPreferences& prefs, int streamWidth, int streamHeight)
     : m_MultiController(prefs.multiController),
-      m_GamepadMouse(prefs.gamepadMouse),
+      m_VolumeKeysToHost(prefs.volumeKeysToHost), m_MouseSideButtons(prefs.mouseSideButtons), m_GamepadSensors(prefs.gamepadSensors),
+      m_GamepadPadMouse(prefs.gamepadPadMouse), m_ScrollStick(prefs.scrollStick), m_GamepadDeadzone(prefs.gamepadDeadzone),
+      m_RumbleStrength(prefs.rumbleStrength), m_GamepadMouse(prefs.gamepadMouse),
       m_SwapMouseButtons(prefs.swapMouseButtons),
       m_ReverseScrollDirection(prefs.reverseScrollDirection),
       m_SwapFaceButtons(prefs.swapFaceButtons),
@@ -35,6 +40,10 @@ SdlInputHandler::SdlInputHandler(StreamingPreferences& prefs, int streamWidth, i
       m_DragButton(0),
       m_NumFingersDown(0)
 {
+#ifdef Q_OS_WIN
+    applyRumblePreferences(prefs);
+    if (prefs.deviceMotionFallback) m_DeviceMotion = std::make_unique<DeviceMotion>();
+#endif
     // System keys are always captured when running without a DE
     if (!WMUtils::isRunningDesktopEnvironment()) {
         m_CaptureSystemKeysMode = StreamingPreferences::CSK_ALWAYS;
@@ -171,6 +180,9 @@ SdlInputHandler::SdlInputHandler(StreamingPreferences& prefs, int streamWidth, i
     // SDL doesn't have a built-in mapping. By starting joystick first, we
     // can allow mapping manager to update the mappings before GC attach
     // events are generated.
+#ifdef Q_OS_WIN
+    XboxUsb::configure(prefs.xboxUsbDriver, prefs.xboxUsbClaimRecognized);
+#endif
     SDL_assert(!SDL_WasInit(SDL_INIT_JOYSTICK));
     if (SDL_InitSubSystem(SDL_INIT_JOYSTICK) != 0) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
@@ -218,6 +230,11 @@ SdlInputHandler::SdlInputHandler(StreamingPreferences& prefs, int streamWidth, i
 
 SdlInputHandler::~SdlInputHandler()
 {
+#ifdef Q_OS_WIN
+    m_LocalRumble = LocalRumble::None;
+    m_DeviceMotion.reset();
+    updateLocalRumble();
+#endif
     for (int i = 0; i < MAX_GAMEPADS; i++) {
         if (m_GamepadState[i].mouseEmulationTimer != 0) {
             Session::get()->notifyMouseEmulationMode(false);
@@ -268,10 +285,21 @@ SdlInputHandler::~SdlInputHandler()
 void SdlInputHandler::setWindow(SDL_Window *window)
 {
     m_Window = window;
+#ifdef Q_OS_WIN
+    updateDeviceRotation();
+#endif
 }
 
 void SdlInputHandler::notifyFocusLost()
 {
+#ifdef Q_OS_WIN
+    if (!m_KeyboardTaps.isEmpty()) {
+        cancelTouchContacts();
+        m_KeyboardTaps.clear();
+    }
+#endif
+    m_PadContacts.clear();
+    m_Coasting = false;
     // Release mouse cursor when another window is activated (e.g. by using ALT+TAB).
     // This lets user to interact with our window's title bar and with the buttons in it.
     // Doing this while the window is full-screen breaks the transition out of FS
@@ -421,6 +449,16 @@ void SdlInputHandler::handleTouchFingerEvent(SDL_TouchFingerEvent* event)
     return;
 #endif
 
+#ifdef Q_OS_WIN
+    auto& tap = m_KeyboardTaps[event->touchId];
+    const auto result = tap.update(*event);
+    if (tap.empty()) m_KeyboardTaps.remove(event->touchId);
+    if (result != KeyboardTap::Forward) {
+        if (result == KeyboardTap::CancelRemoteTouch) cancelTouchContacts();
+        if (result == KeyboardTap::ToggleKeyboard) Session::get()->toggleStreamKeyboard();
+        return;
+    }
+#endif
     if (m_AbsoluteTouchMode) {
         handleAbsoluteFingerEvent(event);
     }

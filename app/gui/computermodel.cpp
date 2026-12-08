@@ -2,6 +2,7 @@
 
 #include <QThreadPool>
 #include <QSettings>
+#include <QTimer>
 
 ComputerModel::ComputerModel(QObject* object)
     : QAbstractListModel(object) {}
@@ -39,19 +40,25 @@ QVariant ComputerModel::data(const QModelIndex& index, int role) const
     QReadLocker lock(&computer->lock);
 
     switch (role) {
+    case SuperScreenRole: return computer->supportsSuperScreen;
     case UuidRole: return computer->uuid;
     case RunningIdRole: return computer->currentGameId;
     case RunningNameRole:
         for (const auto& app : computer->appList)
             if (app.id == computer->currentGameId) return app.name;
         return QString::number(computer->currentGameId);
-    case DesktopIdRole:
+    case DesktopIdRole: {
+        int first = 0;
         for (const auto& app : computer->appList) {
-            const QString name = app.name.simplified().toCaseFolded();
+            const QString name = app.name.trimmed().toCaseFolded();
             if (name == "desktop" || name == "windows desktop" ||
-                    name == QStringLiteral("桌面") || name == QStringLiteral("windows 桌面")) return app.id;
+                    name == QStringLiteral("桌面") || name == QStringLiteral("windows 桌面")) {
+                if (app.id == computer->currentGameId) return app.id;
+                if (!first) first = app.id;
+            }
         }
-        return 0;
+        return first;
+    }
     case NameRole:
         return computer->name;
     case OnlineRole:
@@ -60,6 +67,10 @@ QVariant ComputerModel::data(const QModelIndex& index, int role) const
         return computer->pairState == NvComputer::PS_PAIRED;
     case BusyRole:
         return computer->currentGameId != 0;
+    case WakeStateRole: {
+        auto it=m_Wakes.constFind(computer->uuid);
+        return it==m_Wakes.cend() ? 0 : it->waiting ? 2 : 1;
+    }
     case WakeableRole:
         return !computer->macAddress.isEmpty();
     case StatusUnknownRole:
@@ -129,12 +140,14 @@ QHash<int, QByteArray> ComputerModel::roleNames() const
     names[UuidRole] = "hostUuid";
     names[RunningIdRole] = "runningId";
     names[RunningNameRole] = "runningName";
+    names[SuperScreenRole] = "supportsSuperScreen";
     names[DesktopIdRole] = "desktopId";
     names[NameRole] = "name";
     names[OnlineRole] = "online";
     names[PairedRole] = "paired";
     names[BusyRole] = "busy";
     names[WakeableRole] = "wakeable";
+    names[WakeStateRole] = "wakeState";
     names[StatusUnknownRole] = "statusUnknown";
     names[ServerSupportedRole] = "serverSupported";
     names[DetailsRole] = "details";
@@ -205,6 +218,7 @@ void ComputerModel::deleteComputer(int computerIndex)
 
     beginRemoveRows(QModelIndex(), computerIndex, computerIndex);
 
+    m_Wakes.remove(m_Computers[computerIndex]->uuid);
     // m_Computer[computerIndex] will be deleted by this call
     m_ComputerManager->deleteHost(m_Computers[computerIndex]);
 
@@ -214,27 +228,59 @@ void ComputerModel::deleteComputer(int computerIndex)
     endRemoveRows();
 }
 
-class DeferredWakeHostTask : public QRunnable
+class DeferredWakeHostTask : public QObject, public QRunnable
 {
+    Q_OBJECT
 public:
-    DeferredWakeHostTask(NvComputer* computer)
-        : m_Computer(computer) {}
-
-    void run()
-    {
-        m_Computer->wake();
-    }
-
+    explicit DeferredWakeHostTask(const NvComputer& host) : m_Host(host) {}
+    void run() override { emit sent(m_Host.wake()); }
+signals:
+    void sent(bool ok);
 private:
-    NvComputer* m_Computer;
+    NvComputer m_Host;
 };
+
+void ComputerModel::notifyWake(const QString& uuid)
+{
+    for (int row=0;row<m_Computers.size();++row) {
+        if (m_Computers[row]->uuid!=uuid) continue;
+        emit dataChanged(index(row),index(row),{WakeStateRole});
+        return;
+    }
+}
+
+void ComputerModel::finishWake(const QString& uuid, quint64 serial, const QString& message)
+{
+    auto it=m_Wakes.find(uuid);
+    if (it==m_Wakes.end() || it->serial!=serial) return;
+    m_Wakes.erase(it);
+    notifyWake(uuid);
+    emit wakeFinished(uuid,message);
+}
 
 void ComputerModel::wakeComputer(int computerIndex)
 {
-    Q_ASSERT(computerIndex >= 0 && computerIndex < m_Computers.count());
-
-    DeferredWakeHostTask* wakeTask = new DeferredWakeHostTask(m_Computers[computerIndex]);
-    QThreadPool::globalInstance()->start(wakeTask);
+    if (computerIndex<0 || computerIndex>=m_Computers.size()) return;
+    auto* host=m_Computers[computerIndex];
+    QReadLocker lock(&host->lock);
+    const QString uuid=host->uuid;
+    if (m_Wakes.contains(uuid) || host->state==NvComputer::CS_ONLINE || host->macAddress.isEmpty()) return;
+    auto* task=new DeferredWakeHostTask(*host);
+    lock.unlock();
+    const quint64 serial=++m_WakeSerial;
+    m_Wakes.insert(uuid,{serial,false});
+    notifyWake(uuid);
+    connect(task,&DeferredWakeHostTask::sent,this,[this,uuid,serial](bool ok) {
+        auto it=m_Wakes.find(uuid);
+        if (it==m_Wakes.end() || it->serial!=serial) return;
+        if (!ok) { finishWake(uuid,serial,tr("Could not send the wake request.")); return; }
+        it->waiting=true;
+        notifyWake(uuid);
+        QTimer::singleShot(30000,this,[this,uuid,serial] {
+            finishWake(uuid,serial,tr("The host did not come online within 30 seconds."));
+        });
+    },Qt::QueuedConnection);
+    QThreadPool::globalInstance()->start(task);
 }
 
 void ComputerModel::renameComputer(int computerIndex, QString name)
@@ -278,21 +324,117 @@ void ComputerModel::testConnectionForComputer(int)
     QThreadPool::globalInstance()->start(testConnectionTask);
 }
 
+// Snapshot the destination on the model thread. Host polling can reorder rows
+// and users can remove the entry while its HTTP request is in flight.
+class HostActionTask : public QObject, public QRunnable
+{
+    Q_OBJECT
+public:
+    HostActionTask(const NvComputer& computer, ComputerModel::HostAction action, int appId)
+        : m_Address(computer.activeAddress), m_Port(computer.activeHttpsPort),
+          m_Cert(computer.serverCert), m_Uuid(computer.uuid), m_UseTrueUid(!computer.isNvidiaServerSoftware),
+          m_Action(action), m_AppId(appId) {}
+
+    void run() override
+    {
+        NvHTTP http(m_Address, m_Port, m_Cert, m_UseTrueUid);
+        QString message;
+        try {
+            const auto info = http.openConnectionToString(http.m_BaseUrlHttps, "serverinfo", {}, 5000, NvHTTP::NVLL_ERROR);
+            NvHTTP::verifyResponseStatus(info);
+            if (NvHTTP::getXmlString(info, "uniqueid") != m_Uuid || NvHTTP::getXmlString(info, "PairStatus") != "1")
+                throw GfeHttpResponseException(409, ComputerModel::tr("Host identity or pairing changed."));
+            if (m_Action == ComputerModel::QuitApplication) {
+                const int running = NvHTTP::getCurrentGame(info);
+                if (m_AppId <= 0 || running != m_AppId)
+                    throw GfeHttpResponseException(409, ComputerModel::tr("The running application changed after confirmation."));
+                http.quitApp();
+                message = ComputerModel::tr("Application stopped.");
+            } else {
+                // GameStream specifies HTTP for unpair. Verify the resulting
+                // pairing state before reporting success, as the Android client does.
+                http.openConnectionToString(http.m_BaseUrlHttp, "unpair", {}, 5000, NvHTTP::NVLL_ERROR);
+                const auto after = http.getServerInfo(NvHTTP::NVLL_ERROR);
+                if (NvHTTP::getXmlString(after, "uniqueid") != m_Uuid || NvHTTP::getXmlString(after, "PairStatus") != "0")
+                    throw GfeHttpResponseException(409, ComputerModel::tr("The host did not confirm unpairing."));
+                message = ComputerModel::tr("Host unpaired.");
+            }
+        } catch (const GfeHttpResponseException& e) {
+            message = e.toQString();
+        } catch (const QtNetworkReplyException& e) {
+            message = e.toQString();
+        }
+        emit finished(m_Uuid, message);
+    }
+
+signals:
+    void finished(QString uuid, QString message);
+
+private:
+    NvAddress m_Address;
+    uint16_t m_Port;
+    QSslCertificate m_Cert;
+    QString m_Uuid;
+    bool m_UseTrueUid;
+    ComputerModel::HostAction m_Action;
+    int m_AppId;
+};
+
+void ComputerModel::runHostAction(const QString& uuid, HostAction action, int confirmedAppId)
+{
+    for (const auto* computer : std::as_const(m_Computers)) {
+        QReadLocker lock(&computer->lock);
+        if (computer->uuid != uuid) continue;
+        if (computer->state != NvComputer::CS_ONLINE || computer->pairState != NvComputer::PS_PAIRED ||
+                computer->serverCert.isNull() || (action != QuitApplication && action != UnpairHost)) break;
+        auto* task = new HostActionTask(*computer, action, confirmedAppId);
+        connect(task, &HostActionTask::finished, this, &ComputerModel::hostActionFinished, Qt::QueuedConnection);
+        QThreadPool::globalInstance()->start(task);
+        return;
+    }
+    emit hostActionFinished(uuid, tr("Host identity or pairing changed."));
+}
+
 void ComputerModel::pairComputer(int computerIndex, QString pin)
 {
     Q_ASSERT(computerIndex >= 0 && computerIndex < m_Computers.count());
 
-    m_ComputerManager->pairHost(m_Computers[computerIndex], pin);
+    if (m_PairHost) return;
+    m_PairHost = m_Computers[computerIndex];
+    m_PairCancelled = std::make_shared<std::atomic_bool>(false);
+    m_ComputerManager->pairHost(m_PairHost, pin, m_PairCancelled);
 }
 
-void ComputerModel::handlePairingCompleted(NvComputer*, QString error)
+void ComputerModel::cancelPairing()
 {
+    if (m_PairCancelled) m_PairCancelled->store(true);
+}
+
+void ComputerModel::handlePairingCompleted(NvComputer* computer, QString error)
+{
+    if (computer != m_PairHost) return;
+    if (m_PairCancelled->load() && !error.isEmpty())
+        error = tr("Pairing cancelled. If the host still shows a pending PIN, dismiss it there before trying again.");
+    m_PairHost = nullptr;
+    m_PairCancelled.reset();
     emit pairingCompleted(error.isEmpty() ? QVariant() : error);
 }
 
 void ComputerModel::handleComputerStateChanged(NvComputer* computer)
 {
     QVector<NvComputer*> newComputerList = m_ComputerManager->getComputers();
+    if (newComputerList.contains(computer)) {
+        QReadLocker lock(&computer->lock);
+        const auto uuid=computer->uuid;
+        const auto attempt=m_Wakes.constFind(uuid);
+        if (attempt!=m_Wakes.cend() && computer->state==NvComputer::CS_ONLINE) {
+            const auto serial=attempt->serial;
+            const auto name=computer->name;
+            lock.unlock();
+            finishWake(uuid,serial,tr("%1 is online.").arg(name));
+        }
+    }
+
 
     // Reset the model if the structural layout of the list has changed
     if (m_Computers != newComputerList) {

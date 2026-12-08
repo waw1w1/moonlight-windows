@@ -4,6 +4,10 @@
 #include "backend/computermanager.h"
 
 #include "SDL_compat.h"
+#ifdef Q_OS_WIN
+#include "devicemotion.h"
+#include "keyboardtap.h"
+#endif
 
 struct GamepadState {
     SDL_GameController* controller;
@@ -19,6 +23,12 @@ struct GamepadState {
     SDL_TimerID mouseEmulationTimer;
     uint32_t lastStartDownTime;
 
+#ifdef Q_OS_WIN
+    bool isTouchGamepad;
+    bool nativeRumble;
+    bool deviceMotionClickpad;
+    short rawStick[4];
+#endif
     bool clickpadButtonEmulationEnabled;
     bool emulatedClickpadButtonDown;
 
@@ -32,6 +42,9 @@ struct GamepadState {
     uint32_t lastAccelEventTime;
 #endif
 
+    SDL_atomic_t scrollStick;
+    bool padContact;
+    float padX, padY;
     int buttons;
     short lsX, lsY;
     short rsX, rsY;
@@ -132,13 +145,27 @@ public:
 
     int getAttachedGamepadMask();
 
+    void cancelTouchContacts();
     void releaseIslandInputs();
+#ifdef Q_OS_WIN
+    void updateDeviceRotation();
+    void suspendDeviceMotion(bool suspended);
+#endif
+    bool advanceTouchScroll();
     bool absoluteMouseMode() const { return m_AbsoluteMouseMode; }
     void applyIslandPreferences(const StreamingPreferences& prefs) {
         m_AbsoluteMouseMode = prefs.absoluteMouseMode;
         m_AbsoluteTouchMode = prefs.absoluteTouchMode;
+        m_VolumeKeysToHost = prefs.volumeKeysToHost;
         m_SwapMouseButtons = prefs.swapMouseButtons;
         m_SwapFaceButtons = prefs.swapFaceButtons;
+        m_MouseSideButtons = prefs.mouseSideButtons;
+        m_RumbleStrength = prefs.rumbleStrength;
+#ifdef Q_OS_WIN
+        applyRumblePreferences(prefs);
+#endif
+        m_ScrollStick = prefs.scrollStick;
+        for (auto& pad : m_GamepadState) SDL_AtomicSet(&pad.scrollStick, m_ScrollStick);
         m_GamepadMouse = prefs.gamepadMouse;
     }
     void raiseAllKeys();
@@ -214,6 +241,25 @@ private:
 
     SDL_Window* m_Window;
     bool m_MultiController;
+    bool m_VolumeKeysToHost;
+    bool m_MouseSideButtons, m_GamepadSensors, m_GamepadPadMouse;
+    int m_ScrollStick;
+    int m_GamepadDeadzone, m_RumbleStrength;
+#ifdef Q_OS_WIN
+    QHash<SDL_TouchID, KeyboardTap> m_KeyboardTaps;
+    std::unique_ptr<DeviceMotion> m_DeviceMotion;
+    unsigned m_DeviceAccelHz = 0, m_DeviceGyroHz = 0;
+    bool m_MotionSuspended = false;
+    Uint32 m_MotionResumedAt = 0;
+    void updateDeviceMotionSource();
+    enum class LocalRumble { None, Touch, Fallback };
+    LocalRumble m_LocalRumble = LocalRumble::None;
+    uint16_t m_LocalLow = 0, m_LocalHigh = 0;
+    Uint32 m_LocalRumbleStart = 0;
+    int m_TouchStrength = 0, m_FallbackStrength = 0;
+    void updateLocalRumble();
+    void applyRumblePreferences(const StreamingPreferences& prefs);
+#endif
     bool m_GamepadMouse;
     bool m_SwapMouseButtons;
     bool m_ReverseScrollDirection;
@@ -253,6 +299,16 @@ private:
     bool m_DisabledTouchFeedback;
 
     SDL_TouchFingerEvent m_TouchDownEvent[MAX_FINGERS];
+    QHash<SDL_FingerID, QPointF> m_PadContacts;
+    enum class PadGesture { Pending, Vertical, Horizontal, Pinch };
+    PadGesture m_PadGesture = PadGesture::Pending;
+    QPointF m_PadCenter;
+    double m_PadSpan = 0, m_WheelFraction = 0;
+    bool m_SuppressPadTap = false, m_Coasting = false, m_WheelVertical = true;
+    double m_WheelVelocity = 0;
+    Uint32 m_WheelSample = 0, m_WheelFrame = 0;
+    void sendTouchScroll(double delta);
+    bool handleTwoFingerGesture(const SDL_TouchFingerEvent& event);
     SDL_TimerID m_LeftButtonReleaseTimer;
     SDL_TimerID m_RightButtonReleaseTimer;
     SDL_TimerID m_DragTimer;

@@ -17,6 +17,7 @@ enum OverlayType {
     OverlayDebug,
     OverlayStatusUpdate,
 #ifdef Q_OS_WIN
+    OverlayTouchGamepad,
     OverlayStreamCover,
     OverlayControlIsland,
 #endif

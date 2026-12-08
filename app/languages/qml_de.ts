@@ -227,8 +227,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="66"/>
-        <source>This PC&apos;s Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>Die Internetverbindung dieses PCs blockiert Moonlight. Solange eine Verbindung mit diesem Netzwerk besteht, wird das Streamen übers Internet möglicherweise nicht funktionieren.</translation>
+        <source>This PC&apos;s Internet connection is blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
+        <translation>Die Internetverbindung dieses PCs blockiert Moonbeam. Solange eine Verbindung mit diesem Netzwerk besteht, wird das Streamen übers Internet möglicherweise nicht funktionieren.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="69"/>
@@ -272,8 +272,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="225"/>
-        <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-        <translation>Diese Version von GeForce Experience wird auf %1 noch nicht von dieser Moonlight Version unterstützt. Sie müssen Moonlight aktualisieren, um von %1 zu streamen.</translation>
+        <source>The version of GeForce Experience on %1 is not supported by this build of Moonbeam. You must update Moonbeam to stream from %1.</source>
+        <translation>Diese Version von GeForce Experience wird auf %1 noch nicht von dieser Moonbeam Version unterstützt. Sie müssen Moonbeam aktualisieren, um von %1 zu streamen.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="324"/>
@@ -282,8 +282,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="335"/>
-        <source>This network does not appear to be blocking Moonlight. If you still have trouble connecting, check your PC&apos;s firewall settings.</source>
-        <translation>Dieses Netzwerk scheint Moonlight nicht zu blockieren. Wenn Sie weiterhin Probleme mit der Verbindung haben, überprüfen Sie die Firewall-Einstellungen Ihres PCs.</translation>
+        <source>This network does not appear to be blocking Moonbeam. If you still have trouble connecting, check your PC&apos;s firewall settings.</source>
+        <translation>Dieses Netzwerk scheint Moonbeam nicht zu blockieren. Wenn Sie weiterhin Probleme mit der Verbindung haben, überprüfen Sie die Firewall-Einstellungen Ihres PCs.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="335"/>
@@ -292,8 +292,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="339"/>
-        <source>Your PC&apos;s current network connection seems to be blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>Die aktuelle Netzwerkverbindung Ihres PCs scheint Moonlight zu blockieren. Solange eine Verbindung mit diesem Netzwerk besteht, wird das Streamen übers Internet möglicherweise nicht funktionieren.</translation>
+        <source>Your PC&apos;s current network connection seems to be blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
+        <translation>Die aktuelle Netzwerkverbindung Ihres PCs scheint Moonbeam zu blockieren. Solange eine Verbindung mit diesem Netzwerk besteht, wird das Streamen übers Internet möglicherweise nicht funktionieren.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="339"/>
@@ -302,8 +302,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="331"/>
-        <source>The network test could not be performed because none of Moonlight&apos;s connection testing servers were reachable from this PC. Check your Internet connection or try again later.</source>
-        <translation>Der Netzwerktest konnte nicht durchgeführt werden, weil keiner der Verbindungstest-Server von Moonlight von diesem PC aus erreichbar war. Überprüfen Sie Ihre Internetverbindung oder versuchen Sie es später noch einmal.</translation>
+        <source>The network test could not be performed because none of Moonbeam&apos;s connection testing servers were reachable from this PC. Check your Internet connection or try again later.</source>
+        <translation>Der Netzwerktest konnte nicht durchgeführt werden, weil keiner der Verbindungstest-Server von Moonbeam von diesem PC aus erreichbar war. Überprüfen Sie Ihre Internetverbindung oder versuchen Sie es später noch einmal.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="170"/>
@@ -342,8 +342,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="324"/>
-        <source>Moonlight is testing your network connection to determine if any required ports are blocked.</source>
-        <translation>Moonlight testet die Netzwerkverbindung, um festzustellen, ob die erforderlichen Ports gesperrt sind.</translation>
+        <source>Moonbeam is testing your network connection to determine if any required ports are blocked.</source>
+        <translation>Moonbeam testet die Netzwerkverbindung, um festzustellen, ob die erforderlichen Ports gesperrt sind.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="351"/>
@@ -404,8 +404,8 @@
     <message>
         <location filename="../cli/quitstream.cpp" line="88"/>
         <location filename="../cli/startstream.cpp" line="89"/>
-        <source>Computer %1 has not been paired. Please open Moonlight to pair before streaming.</source>
-        <translation>Der Computer %1 wurde nicht gekoppelt. Bitte öffnen Sie Moonlight, um die Verbindung herzustellen, bevor Sie streamen.</translation>
+        <source>Computer %1 has not been paired. Please open Moonbeam to pair before streaming.</source>
+        <translation>Der Computer %1 wurde nicht gekoppelt. Bitte öffnen Sie Moonbeam, um die Verbindung herzustellen, bevor Sie streamen.</translation>
     </message>
     <message>
         <location filename="../cli/quitstream.cpp" line="102"/>
@@ -420,8 +420,8 @@
     </message>
     <message>
         <location filename="../cli/listapps.cpp" line="108"/>
-        <source>Computer %1 has not been paired. Please open Moonlight to pair before retrieving games list.</source>
-        <translation>Gerät %1 wurde noch nicht gekoppelt. Bitte öffnen Sie Moonlight zum Koppeln, bevor die Anwendungsliste abgerufen werden kann.</translation>
+        <source>Computer %1 has not been paired. Please open Moonbeam to pair before retrieving games list.</source>
+        <translation>Gerät %1 wurde noch nicht gekoppelt. Bitte öffnen Sie Moonbeam zum Koppeln, bevor die Anwendungsliste abgerufen werden kann.</translation>
     </message>
 </context>
 <context>
@@ -509,8 +509,8 @@
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="958"/>
-        <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-        <translation>Diese Version von GeForce Experience auf %1 wird von diesem Build von Moonlight nicht unterstützt. Sie müssen Moonlight aktualisieren, um von %1 zu streamen.</translation>
+        <source>The version of GeForce Experience on %1 is not supported by this build of Moonbeam. You must update Moonbeam to stream from %1.</source>
+        <translation>Diese Version von GeForce Experience auf %1 wird von diesem Build von Moonbeam nicht unterstützt. Sie müssen Moonbeam aktualisieren, um von %1 zu streamen.</translation>
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="963"/>
@@ -640,8 +640,8 @@
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="1187"/>
-        <source>An attached gamepad has no mapping and won&apos;t be usable. Visit the Moonlight help to resolve this.</source>
-        <translation>Ein angeschlossener Controller hat keine Tastenbelegung und ist somit nicht nutzbar. Besuchen Sie bitte die Moonlight Hilfe um dies zu lösen.</translation>
+        <source>An attached gamepad has no mapping and won&apos;t be usable. Visit the Moonbeam help to resolve this.</source>
+        <translation>Ein angeschlossener Controller hat keine Tastenbelegung und ist somit nicht nutzbar. Besuchen Sie bitte die Moonbeam Hilfe um dies zu lösen.</translation>
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="1205"/>
@@ -840,12 +840,12 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="929"/>
-        <source>Mute audio stream when Moonlight is not the active window</source>
-        <translation>Schalte den Stream stumm wenn das Moonlight Fenster nicht aktiv ist</translation>
+        <source>Mute audio stream when Moonbeam is not the active window</source>
+        <translation>Schalte den Stream stumm wenn das Moonbeam Fenster nicht aktiv ist</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="940"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
+        <source>Mutes Moonbeam&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
         <translation>Schaltet den Stream stumm, wenn du mit Alt-Tab oder Klick ein anderes Fenster in den Vordergrund holst.</translation>
     </message>
     <message>
@@ -865,8 +865,8 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1160"/>
-        <source>You must restart Moonlight for this change to take effect</source>
-        <translation>Sie müssen Moonlight neu starten, damit diese Einstellung aktiv wird</translation>
+        <source>You must restart Moonbeam for this change to take effect</source>
+        <translation>Sie müssen Moonbeam neu starten, damit diese Einstellung aktiv wird</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1177"/>
@@ -945,8 +945,8 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1340"/>
-        <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonlight.</source>
-        <translation>HINWEIS: Bestimmte Tastenkombinationen wie Strg+Alt+Entf können unter Windows von keiner Anwendung abgefangen werden, auch nicht von Moonlight.</translation>
+        <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonbeam.</source>
+        <translation>HINWEIS: Bestimmte Tastenkombinationen wie Strg+Alt+Entf können unter Windows von keiner Anwendung abgefangen werden, auch nicht von Moonbeam.</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1403"/>
@@ -1000,13 +1000,13 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1501"/>
-        <source>Process gamepad input when Moonlight is in the background</source>
-        <translation>Controller-Eingaben ausführen, auch wenn sich Moonlight im Hintergrund befindet</translation>
+        <source>Process gamepad input when Moonbeam is in the background</source>
+        <translation>Controller-Eingaben ausführen, auch wenn sich Moonbeam im Hintergrund befindet</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1512"/>
-        <source>Allows Moonlight to capture gamepad inputs even if it&apos;s not the current window in focus</source>
-        <translation>Erlaubt es Moonlight Controller-Eingaben an den Stream zu schicken, auch wenn es nicht das aktive Fenster ist</translation>
+        <source>Allows Moonbeam to capture gamepad inputs even if it&apos;s not the current window in focus</source>
+        <translation>Erlaubt es Moonbeam Controller-Eingaben an den Stream zu schicken, auch wenn es nicht das aktive Fenster ist</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="949"/>
@@ -1192,6 +1192,47 @@
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>Erkenne automatisch geblockte Verbindungen (empfohlen)</translation>
     </message>
+    <message><source>Allows audio effects to function while streaming, but may increase audio latency</source><translation>Ermöglicht das Funktionieren von Audioeffekten beim Streaming, kann aber die Audio-Latenz erhöhen</translation></message>
+    <message><source>Allows the stream to be viewed (but not controlled) while multitasking</source><translation>Ermöglicht die Anzeige (aber nicht die Steuerung) des Streams während des Multitasking</translation></message>
+    <message><source>Amplify or reduce the vibration intensity on your device</source><translation>Verstärke oder verringere die Vibrationsintensität deines Geräts</translation></message>
+    <message><source>Automatic gamepad presence detection</source><translation>Automatische Controller Erkennung</translation></message>
+    <message><source>Disable on-screen connection warning messages while streaming</source><translation>On-Screen Warnmeldungen während des Streaming deaktivieren</translation></message>
+    <message><source>Disable warning messages</source><translation>Warnhinweise deaktivieren</translation></message>
+    <message><source>Display a latency information message after the stream ends</source><translation>Anzeige einer Informationsmeldung über die Latenz nach dem Ende des Streams</translation></message>
+    <message><source>Display real-time stream performance information while streaming</source><translation>Leistungsmerkmale während des Streamens in Echtzeit einblenden</translation></message>
+    <message><source>Enable 5.1 or 7.1 surround sound for home-theater systems</source><translation>Aktivieren von 5.1- oder 7.1-Surround-Sound für Heimkinosysteme</translation></message>
+    <message><source>Enables a built-in USB driver for devices without native Xbox controller support</source><translation>Aktiviert den eingebauten USB Treiber für Geräte die keine Xbox-Controller Unterstützung haben</translation></message>
+    <message><source>Enables supported hosts to request motion sensor data when emulating a gamepad with motion sensors. Disabling may slightly reduce power and network usage if motion sensors are not being used in game.</source><translation>Ermöglicht unterstützten Hosts, Bewegungssensordaten anzufordern, wenn ein Gamepad mit Bewegungssensoren emuliert wird. Das Deaktivieren kann die Strom- und Netzwerknutzung leicht reduzieren, wenn im Spiel keine Bewegungssensoren verwendet werden.</translation></message>
+    <message><source>Enabling this option may break right clicking on some buggy devices</source><translation>Aktivierung dieser Option kann auf fehleranfälligen Geräten Rechts-Clicks verunmöglichen</translation></message>
+    <message><source>Forces gamepad touchpad input to control the host mouse, even when emulating a gamepad with a touchpad.</source><translation>Erzwingt die Steuerung der Host Maus durch das Gamepad-Touchpad, selbst wenn ein Gamepad mit Touchpad emuliert wird.</translation></message>
+    <message><source>Hide all virtual buttons except L3 and R3</source><translation>Alle virtuellen Tasten außer L3 und R3 ausblenden</translation></message>
+    <message><source>If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</source><translation>Wenn aktiviert, verhält sich der Touchscreen wie ein Trackpad. Wenn es deaktiviert ist, steuert der Touchscreen den Mauszeiger direkt.</translation></message>
+    <message><source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source><translation>Erhöhen für einen gleichmäßigeren Video-Stream. Verringern um auf langsameren Geräten eine bessere Performance zu erzielen.</translation></message>
+    <message><source>Increase for better image quality. Decrease to improve performance on slower connections.</source><translation>Erhöhen für einen schärferen Video-Stream. Verringern um auf langsameren Geräten eine bessere Performance zu erzielen.</translation></message>
+    <message><source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source><translation>Erhöhen für klarere Bilder. Reduzieren für flüssigere Darstellung auf langsameren Geräten und Netzwerken.</translation></message>
+    <message><source>Language to use for Moonbeam</source><translation>Sprache die Moonbeam verwenden soll</translation></message>
+    <message><source>Long pressing the Start button will switch the gamepad into mouse mode</source><translation>Langes gedrückt halten der Start-Taste wechselt in den Maus Modus</translation></message>
+    <message><source>Lower display refresh rates can save power at the expense of some additional video latency</source><translation>Durch das Verringern der Display Aktualisierungsrate, kann, auf Kosten der Video-Latenz, der Akkuverbrauch reduziert werden</translation></message>
+    <message><source>Make the on-screen controls more/less transparent</source><translation>On-Screen-Controllertasten auf dem Bildschirm mehr/weniger transparent machen</translation></message>
+    <message><source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source><translation>Neuere Codecs können die Anforderungen an die Videobandbreite senken, wenn diese vom Gerät unterstützt werden. Codec-Auswahl kann ignoriert werden, sollte diese von der Host-Software oder GPU nicht unterstützt werden.</translation></message>
+    <message><source>Note: Some games can enforce a larger deadzone than what Moonbeam is configured to use.</source><translation>Hinweis: Einige Spiele können eine größere Controller-Totzone erzwingen als die, die in Moonbeam konfiguriert ist.</translation></message>
+    <message><source>On-screen Controls Settings</source><translation>On-Screen-Controller Einstellungen</translation></message>
+    <message><source>Play audio from the computer and this device</source><translation>Audio auf dem Host und auf diesem Gerät wiedergeben</translation></message>
+    <message><source>Play audio on PC</source><translation>Audio auf dem Host wiedergeben</translation></message>
+    <message><source>Resets all on-screen controls to their default size and position</source><translation>Größe und Position der On-Screen-Controllertasten zurücksetzen</translation></message>
+    <message><source>Select an analog stick to scroll when in mouse emulation mode</source><translation>Wählen Sie einen Analogstick aus, der zum scrollen im Mausemulationsmodus verwendet werden soll</translation></message>
+    <message><source>Show virtual controller overlay on touchscreen</source><translation>Blendet einen virtuellen Controller als Overlay auf dem Touchscreen ein</translation></message>
+    <message><source>Smaller box art in the app grid allows more apps to be visible on screen</source><translation>Verwende kleine Cover in der Rasteransicht, um mehr gleichzeitig anzeigen zu können</translation></message>
+    <message><source>Specify how to balance video latency and smoothness</source><translation>Lege fest, wie die Videolatenz und die flüssige Wiedergabe ausgeglichen werden sollen</translation></message>
+    <message><source>Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</source><translation>Streame HDR, wenn das Spiel und die PC-GPU dies unterstützen. HDR erfordert eine GPU mit HEVC Main 10-Codierungsunterstützung.</translation></message>
+    <message><source>Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can't support it</source><translation>Streaming mit 90 oder 120 FPS kann die Latenz auf High-End-Geräten verringern, kann aber bei Geräten, die dies nicht unterstützen, zu stottern oder Instabilität führen</translation></message>
+    <message><source>Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</source><translation>Kehrt die Tasten A/B und X/Y für Controller und Bildschirmsteuerung um</translation></message>
+    <message><source>This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</source><translation>Dies kann die Mausbeschleunigung für die Fernsteuerung natürlicher gestalten, ist aber mit vielen Spielen nicht kompatibel.</translation></message>
+    <message><source>This will cause loss of detail in light and dark areas if your device doesn't properly display full range video content.</source><translation>Dies führt zu Detailverlusten in hellen und dunklen Bereichen, wenn Ihr Gerät Full Range Video Inhalte nicht richtig anzeigt.</translation></message>
+    <message><source>Unchecking this option forces a gamepad to always be present</source><translation>Abwählen dieser Option erzwingt dass immer ein Controller präsent ist</translation></message>
+    <message><source>Use Moonbeam's USB driver for all supported gamepads, even if native Xbox controller support is present</source><translation>Erzwingt die Verwendung von Moonbeams USB Treiber für alle Xbox kompatiblen Controller</translation></message>
+    <message><source>Vibrates your device to emulate rumble for the on-screen controls</source><translation>Vibrieren als haptisches Feedback für den On-Screen-Controller</translation></message>
+    <message><source>Vibrates your device to emulate rumble if your gamepad does not support it</source><translation>Lässt das Gerät vibrieren falls der Controller keine Vibration unterstützt</translation></message>
 </context>
 <context>
     <name>StreamSegue</name>
@@ -1218,8 +1259,8 @@
     </message>
     <message>
         <location filename="../gui/StreamSegue.qml" line="65"/>
-        <source>This PC&apos;s Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>Die Internetverbindung blockiert Moonlight. Streamen übers Internet könnte in diesem Netzwerk nicht funktionieren.</translation>
+        <source>This PC&apos;s Internet connection is blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
+        <translation>Die Internetverbindung blockiert Moonbeam. Streamen übers Internet könnte in diesem Netzwerk nicht funktionieren.</translation>
     </message>
     <message>
         <location filename="../gui/StreamSegue.qml" line="168"/>
@@ -1266,7 +1307,7 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="366"/>
-        <source>Update available for Moonlight: Version %1</source>
+        <source>Update available for Moonbeam: Version %1</source>
         <translation>Eine neue Version ist verfügbar: Version %1</translation>
     </message>
     <message>
@@ -1281,13 +1322,13 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="468"/>
-        <source>This version of Moonlight isn&apos;t optimized for your PC. Please download the &apos;%1&apos; version of Moonlight for the best streaming performance.</source>
-        <translation>Diese Version von Moonlight ist nicht für IhrenPC optimiert. Bitte laden Sie die Version &apos;%1&apos; von Moonlight herunter, um die beste Streaming-Performance zu erhalten.</translation>
+        <source>This version of Moonbeam isn&apos;t optimized for your PC. Please download the &apos;%1&apos; version of Moonbeam for the best streaming performance.</source>
+        <translation>Diese Version von Moonbeam ist nicht für IhrenPC optimiert. Bitte laden Sie die Version &apos;%1&apos; von Moonbeam herunter, um die beste Streaming-Performance zu erhalten.</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="477"/>
-        <source>Moonlight detected gamepads without a mapping:</source>
-        <translation>Moonlight hat Controller ohne Tastenbelegung erkannt:</translation>
+        <source>Moonbeam detected gamepads without a mapping:</source>
+        <translation>Moonbeam hat Controller ohne Tastenbelegung erkannt:</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="390"/>
@@ -1296,8 +1337,8 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="451"/>
-        <source>No functioning hardware accelerated video decoder was detected by Moonlight. Your streaming performance may be severely degraded in this configuration.</source>
-        <translation>Moonlight hat keinen funktionierenden hardwarebeschleunigten Videodecoder erkannt. Ihre Streaming-Leistung kann in dieser Konfiguration stark beeinträchtigt sein.</translation>
+        <source>No functioning hardware accelerated video decoder was detected by Moonbeam. Your streaming performance may be severely degraded in this configuration.</source>
+        <translation>Moonbeam hat keinen funktionierenden hardwarebeschleunigten Videodecoder erkannt. Ihre Streaming-Leistung kann in dieser Konfiguration stark beeinträchtigt sein.</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="453"/>

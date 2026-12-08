@@ -34,6 +34,8 @@ public:
     Q_PROPERTY(bool rendererAlwaysFullScreen MEMBER rendererAlwaysFullScreen NOTIFY rendererAlwaysFullScreenChanged)
     Q_PROPERTY(QString unmappedGamepads MEMBER unmappedGamepads NOTIFY unmappedGamepadsChanged)
     Q_PROPERTY(QSize maximumResolution MEMBER maximumResolution NOTIFY maximumResolutionChanged)
+    Q_PROPERTY(bool supportsDeviceVibration MEMBER supportsDeviceVibration NOTIFY supportsDeviceVibrationChanged)
+    Q_PROPERTY(bool supportsDeviceMotion MEMBER supportsDeviceMotion NOTIFY supportsDeviceMotionChanged)
     Q_PROPERTY(bool supportsHdr MEMBER supportsHdr NOTIFY supportsHdrChanged)
 
     // Either startAsyncLoad()+waitForAsyncLoad() or refreshDisplays() must be invoked first
@@ -50,6 +52,8 @@ signals:
     void hasHardwareAccelerationChanged();
     void rendererAlwaysFullScreenChanged();
     void maximumResolutionChanged();
+    void supportsDeviceVibrationChanged();
+    void supportsDeviceMotionChanged();
     void supportsHdrChanged();
 
 private slots:
@@ -75,6 +79,8 @@ private:
     bool hasHardwareAcceleration;
     bool rendererAlwaysFullScreen;
     QSize maximumResolution;
+    bool supportsDeviceVibration = false;
+    bool supportsDeviceMotion = false;
     bool supportsHdr;
     QString unmappedGamepads;
 

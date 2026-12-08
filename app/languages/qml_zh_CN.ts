@@ -107,6 +107,7 @@
 </context>
 <context>
     <name>ComputerModel</name>
+    <message><source>Pairing cancelled. If the host still shows a pending PIN, dismiss it there before trying again.</source><translation>已取消配对。如果主机的 PIN 页面仍有待处理请求，请先在主机上取消，再重新配对。</translation></message>
     <message>
         <location filename="../gui/computermodel.cpp" line="50"/>
         <source>Online</source>
@@ -196,6 +197,11 @@
         <source>HTTPS Port: %1</source>
         <translation>HTTPS 端口: %1</translation>
     </message>
+    <message><source>Host identity or pairing changed.</source><translation>主机身份或配对状态已变化。</translation></message>
+    <message><source>The running application changed after confirmation.</source><translation>确认后，主机正在运行的应用已变化。</translation></message>
+    <message><source>Application stopped.</source><translation>应用已退出。</translation></message>
+    <message><source>The host did not confirm unpairing.</source><translation>主机未确认解除配对。</translation></message>
+    <message><source>Host unpaired.</source><translation>已解除配对。</translation></message>
 </context>
 <context>
     <name>GamepadMapper</name>
@@ -215,6 +221,11 @@
 </context>
 <context>
     <name>PcView</name>
+    <message><source>Checking host address…</source><translation>正在检查主机地址…</translation></message>
+    <message><source>Check your firewall and network settings.</source><translation>请检查防火墙和网络设置。</translation></message>
+    <message><source>Enter the IP address of your host PC:</source><translation>请输入主机 IP 地址：</translation></message>
+    <message><source>Cancel pairing</source><translation>取消配对</translation></message>
+    <message><source>Enter this PIN on your host PC: %1</source><translation>请在主机的 PIN 页面输入配对码：%1</translation></message>
     <message>
         <location filename="../gui/PcView.qml" line="21"/>
         <source>Computers</source>
@@ -227,7 +238,7 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="66"/>
-        <source>This PC&apos;s Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
+        <source>This PC&apos;s Internet connection is blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
         <translation>此计算机的互联网连接被阻塞。当连接到此网络时，互联网上的流式传输可能无法工作。</translation>
     </message>
     <message>
@@ -292,8 +303,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="225"/>
-        <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-        <translation>此版本 Moonlight 不支持 %1 版本的 GeForce Experience，请更新 Moonlight 以支持从 %1 串流。</translation>
+        <source>The version of GeForce Experience on %1 is not supported by this build of Moonbeam. You must update Moonbeam to stream from %1.</source>
+        <translation>此版本 Moonbeam 不支持 %1 版本的 GeForce Experience，请更新 Moonbeam 以支持从 %1 串流。</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="297"/>
@@ -317,27 +328,27 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="324"/>
-        <source>Moonlight is testing your network connection to determine if any required ports are blocked.</source>
-        <translation>Moonlight 正在测试你的网络连接来确认是否有需要的端口被屏蔽。</translation>
+        <source>Moonbeam is testing your network connection to determine if any required ports are blocked.</source>
+        <translation>Moonbeam 正在测试你的网络连接来确认是否有需要的端口被屏蔽。</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="331"/>
-        <source>The network test could not be performed because none of Moonlight&apos;s connection testing servers were reachable from this PC. Check your Internet connection or try again later.</source>
-        <translation>无法执行网络测试，因为此计算机无法访问 Moonlight 的连接测试服务器。请检查你的互联网连接或稍后再试。</translation>
+        <source>The network test could not be performed because none of Moonbeam&apos;s connection testing servers were reachable from this PC. Check your Internet connection or try again later.</source>
+        <translation>无法执行网络测试，因为此计算机无法访问 Moonbeam 的连接测试服务器。请检查你的互联网连接或稍后再试。</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="335"/>
-        <source>This network does not appear to be blocking Moonlight. If you still have trouble connecting, check your PC&apos;s firewall settings.</source>
-        <translation>此网络似乎没有阻止 Moonlight。如果仍然无法连接，请检查计算机的防火墙设置。</translation>
+        <source>This network does not appear to be blocking Moonbeam. If you still have trouble connecting, check your PC&apos;s firewall settings.</source>
+        <translation>此网络似乎没有阻止 Moonbeam。如果仍然无法连接，请检查计算机的防火墙设置。</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="335"/>
         <source>If you are trying to stream over the Internet, install the Moonlight Internet Hosting Tool on your gaming PC and run the included Internet Streaming Tester to check your gaming PC&apos;s Internet connection.</source>
-        <translation>如果你想通过互联网进行流式传输，请在你的目标计算机上安装 Moonlight Internet Hosting 工具，并运行包含的互联网流式传输测试程序来检查你目标计算机的互联网连接。</translation>
+        <translation>如果你想通过互联网进行流式传输，请在你的目标计算机上安装 Moonbeam Internet Hosting 工具，并运行包含的互联网流式传输测试程序来检查你目标计算机的互联网连接。</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="339"/>
-        <source>Your PC&apos;s current network connection seems to be blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
+        <source>Your PC&apos;s current network connection seems to be blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
         <translation>此计算机当前的网络连接似乎被阻塞了。当连接到此网络时，互联网上的流式传输可能无法工作。</translation>
     </message>
     <message>
@@ -430,6 +441,12 @@
         <source>Custom</source>
         <translation>自定义</translation>
     </message>
+    <message><source>Super Screen</source><translation>超级屏</translation></message>
+    <message><source>Save</source><translation>保存</translation></message>
+    <message><source>Press again to quit · Unsaved work may be lost</source><translation>再次按下退出，未保存的进度可能丢失</translation></message>
+    <message><source>Quit %1</source><translation>退出 %1</translation></message>
+    <message><source>Unpair host</source><translation>解除配对</translation></message>
+    <message><source>Press again to unpair</source><translation>再次按下解除配对</translation></message>
 </context>
 <context>
     <name>PendingPairingTask</name>
@@ -484,7 +501,7 @@
     <message>
         <location filename="../cli/quitstream.cpp" line="88"/>
         <location filename="../cli/startstream.cpp" line="89"/>
-        <source>Computer %1 has not been paired. Please open Moonlight to pair before streaming.</source>
+        <source>Computer %1 has not been paired. Please open Moonbeam to pair before streaming.</source>
         <translation>计算机 %1 尚未配对。</translation>
     </message>
     <message>
@@ -500,8 +517,8 @@
     </message>
     <message>
         <location filename="../cli/listapps.cpp" line="108"/>
-        <source>Computer %1 has not been paired. Please open Moonlight to pair before retrieving games list.</source>
-        <translation>电脑 %1 未配对，请在请求游戏列表前使用 Moonlight 配对。</translation>
+        <source>Computer %1 has not been paired. Please open Moonbeam to pair before retrieving games list.</source>
+        <translation>电脑 %1 未配对，请在请求游戏列表前使用 Moonbeam 配对。</translation>
     </message>
 </context>
 <context>
@@ -542,6 +559,15 @@
 </context>
 <context>
     <name>Session</name>
+    <message><source>Unlock additional frame rates</source><translation>解锁更多帧率选项</translation></message>
+    <message><source>Send keyboard volume keys to the host</source><translation>将键盘音量键发送给主机</translation></message>
+    <message><source>Client latency %1 ms · Decode %2 ms [%3]</source><translation>客户端延迟 %1 ms · 解码 %2 ms [%3]</translation></message>
+
+    <message><source>On-screen gamepad</source><translation>屏幕手柄</translation></message>
+    <message><source>Opacity</source><translation>透明度</translation></message>
+    <message><source>Edit gamepad layout</source><translation>编辑手柄布局</translation></message>
+    <message><source>Super Screen</source><translation>超级屏</translation></message>
+
     <message>
         <location filename="../streaming/session.cpp" line="104"/>
         <source>No video received from host.</source>
@@ -589,8 +615,8 @@
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="958"/>
-        <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-        <translation>在 %1 安装的 GeForce Experience 版本不受当前版本的 Moonlight 支持。你必须升级 Moonlight 才能从 %1 串流。</translation>
+        <source>The version of GeForce Experience on %1 is not supported by this build of Moonbeam. You must update Moonbeam to stream from %1.</source>
+        <translation>在 %1 安装的 GeForce Experience 版本不受当前版本的 Moonbeam 支持。你必须升级 Moonbeam 才能从 %1 串流。</translation>
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="963"/>
@@ -720,8 +746,8 @@
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="1187"/>
-        <source>An attached gamepad has no mapping and won&apos;t be usable. Visit the Moonlight help to resolve this.</source>
-        <translation>附加的手柄没有映射，因此无法使用。请访问 Moonlight 帮助解决此问题。</translation>
+        <source>An attached gamepad has no mapping and won&apos;t be usable. Visit the Moonbeam help to resolve this.</source>
+        <translation>附加的手柄没有映射，因此无法使用。请访问 Moonbeam 帮助解决此问题。</translation>
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="1205"/>
@@ -1067,9 +1093,41 @@
         <source>Enter a value from 1 to %1</source>
         <translation>请输入 1 至 %1 之间的数值</translation>
     </message>
+    <message><source>On-screen keyboard</source><translation>屏幕键盘</translation></message>
+    <message><source>Could not open the Windows on-screen keyboard.</source><translation>无法打开 Windows 屏幕键盘。</translation></message>
+    <message><source>Picture in picture</source><translation>画中画</translation></message>
+    <message><source>Forward mouse side buttons</source><translation>转发鼠标侧键</translation></message>
+    <message><source>Stretch video to fill window</source><translation>拉伸画面以填满窗口</translation></message>
+    <message><source>Control island keyboard shortcut</source><translation>控制岛键盘快捷键</translation></message>
+    <message><source>Control island gamepad shortcut</source><translation>控制岛手柄快捷键</translation></message>
+    <message><source>Analog stick scrolling</source><translation>摇杆滚动</translation></message>
+    <message><source>Off</source><translation>关闭</translation></message>
+    <message><source>Left stick</source><translation>左摇杆</translation></message>
+    <message><source>Right stick</source><translation>右摇杆</translation></message>
+    <message><source>Gamepad vibration strength</source><translation>手柄振动强度</translation></message>
+    <message><source>Lowest latency</source><translation>最低延迟</translation></message>
+    <message><source>Balanced</source><translation>均衡</translation></message>
+    <message><source>Cap FPS</source><translation>限制帧率</translation></message>
+    <message><source>Smoothest video</source><translation>最流畅画面</translation></message>
+    <message><source>Allow system audio effects</source><translation>允许系统音效</translation></message>
+    <message><source>Game vibration on the on-screen gamepad</source><translation>屏幕手柄接收游戏振动</translation></message>
+    <message><source>Vibrate this device when the gamepad cannot</source><translation>手柄无法振动时使用本机振动</translation></message>
+    <message><source>Device vibration strength</source><translation>本机振动强度</translation></message>
 </context>
 <context>
     <name>SettingsView</name>
+    <message><source>Prefer a lower matching refresh rate in exclusive fullscreen</source><translation>独占全屏时优先使用较低的匹配刷新率</translation></message>
+    <message><source>Restore default positions and sizes</source><translation>恢复默认位置和大小</translation></message>
+    <message><source>Reset on-screen gamepad layout</source><translation>重置屏幕手柄布局</translation></message>
+    <message><source>Send keyboard volume keys to the host</source><translation>将键盘音量键发送给主机</translation></message>
+    <message><source>Clear search</source><translation>清除搜索</translation></message>
+    <message><source>Use small box art</source><translation>使用小尺寸应用封面</translation></message>
+    <message><source>Resolution</source><translation>分辨率</translation></message>
+    <message><source>Target frame rate</source><translation>目标帧率</translation></message>
+    <message><source>About %1 GB per hour at this bitrate</source><translation>按设定码率，每小时约 %1 GB</translation></message>
+    <message><source>Enter picture in picture when switching away</source><translation>切换到其他应用时进入画中画</translation></message>
+    <message><source>Show average latency after streaming</source><translation>串流结束后显示平均延迟</translation></message>
+
     <message>
         <location filename="../gui/SettingsView.qml" line="13"/>
         <source>Settings</source>
@@ -1277,13 +1335,13 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="929"/>
-        <source>Mute audio stream when Moonlight is not the active window</source>
-        <translation>当 Moonlight 失去焦点时静音</translation>
+        <source>Mute audio stream when Moonbeam is not the active window</source>
+        <translation>当 Moonbeam 失去焦点时静音</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="940"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
-        <translation>当你用 Alt+Tab 键离开流式传输或者点击其他窗口时，Moonlight 将静音。</translation>
+        <source>Mutes Moonbeam&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
+        <translation>当你用 Alt+Tab 键离开流式传输或者点击其他窗口时，Moonbeam 将静音。</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="989"/>
@@ -1302,8 +1360,8 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1160"/>
-        <source>You must restart Moonlight for this change to take effect</source>
-        <translation>你必须重新启动 Moonlight 才能使更改生效</translation>
+        <source>You must restart Moonbeam for this change to take effect</source>
+        <translation>你必须重新启动 Moonbeam 才能使更改生效</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1177"/>
@@ -1427,8 +1485,8 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1340"/>
-        <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonlight.</source>
-        <translation>注意：Windows 上的某些键盘快捷键（如 Ctrl+Alt+Del）不能被任何应用程序截获，包括 Moonlight。</translation>
+        <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonbeam.</source>
+        <translation>注意：Windows 上的某些键盘快捷键（如 Ctrl+Alt+Del）不能被任何应用程序截获，包括 Moonbeam。</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1369"/>
@@ -1497,13 +1555,13 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1501"/>
-        <source>Process gamepad input when Moonlight is in the background</source>
-        <translation>当 Moonlight 在后台时处理手柄输入</translation>
+        <source>Process gamepad input when Moonbeam is in the background</source>
+        <translation>当 Moonbeam 在后台时处理手柄输入</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1512"/>
-        <source>Allows Moonlight to capture gamepad inputs even if it&apos;s not the current window in focus</source>
-        <translation>即使不是焦点窗口，也允许 Moonlight 捕获手柄的输入</translation>
+        <source>Allows Moonbeam to capture gamepad inputs even if it&apos;s not the current window in focus</source>
+        <translation>即使不是焦点窗口，也允许 Moonbeam 捕获手柄的输入</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="949"/>
@@ -1676,6 +1734,86 @@
         <source>Interface and advanced</source>
         <translation>界面与高级</translation>
     </message>
+    <message><source>On-screen gamepad</source><translation>屏幕手柄</translation></message>
+    <message><source>On-screen gamepad opacity</source><translation>屏幕手柄透明度</translation></message>
+    <message><source>Show only L3 and R3</source><translation>仅显示 L3 和 R3</translation></message>
+    <message><source>Show Guide button</source><translation>显示引导键</translation></message>
+    <message><source>Forward mouse side buttons</source><translation>转发鼠标侧键</translation></message>
+    <message><source>Stick dead zone</source><translation>摇杆死区</translation></message>
+    <message><source>Gamepad vibration strength</source><translation>手柄振动强度</translation></message>
+    <message><source>Use device motion sensors when the gamepad has none</source><translation>手柄无体感时使用本机传感器</translation></message>
+    <message><source>Unlock additional frame rates</source><translation>解锁更多帧率选项</translation></message>
+    <message><source>Enable the Xbox USB gamepad driver</source><translation>启用 Xbox USB 手柄驱动</translation></message>
+    <message><source>Use this driver for gamepads Windows already recognizes</source><translation>对 Windows 已识别的手柄也使用此驱动</translation></message>
+    <message><source>Gamepad motion sensors</source><translation>手柄体感</translation></message>
+    <message><source>Use gamepad touchpad as mouse</source><translation>用手柄触控板控制鼠标</translation></message>
+    <message><source>Request full color range</source><translation>请求全范围色彩</translation></message>
+    <message><source>Stretch video to fill window</source><translation>拉伸画面以填满窗口</translation></message>
+    <message><source>Control island keyboard shortcut</source><translation>控制岛键盘快捷键</translation></message>
+    <message><source>Control island gamepad shortcut</source><translation>控制岛手柄快捷键</translation></message>
+    <message><source>Analog stick scrolling</source><translation>摇杆滚动</translation></message>
+    <message><source>Off</source><translation>关闭</translation></message>
+    <message><source>Left stick</source><translation>左摇杆</translation></message>
+    <message><source>Right stick</source><translation>右摇杆</translation></message>
+    <message><source>Lowest latency</source><translation>最低延迟</translation></message>
+    <message><source>Balanced</source><translation>均衡</translation></message>
+    <message><source>Cap FPS</source><translation>限制帧率</translation></message>
+    <message><source>Smoothest video</source><translation>最流畅画面</translation></message>
+    <message><source>Allow system audio effects</source><translation>允许系统音效</translation></message>
+    <message><source>Game vibration on the on-screen gamepad</source><translation>屏幕手柄接收游戏振动</translation></message>
+    <message><source>Vibrate this device when the gamepad cannot</source><translation>手柄无法振动时使用本机振动</translation></message>
+    <message><source>Device vibration strength</source><translation>本机振动强度</translation></message>
+    <message><source>Adjustable live from stream controls</source><translation>可在串流控制里即时调整</translation></message>
+    <message><source>Allows audio effects to function while streaming, but may increase audio latency</source><translation>串流时允许音效工作，可能会导致音频延迟增加</translation></message>
+    <message><source>Allows the stream to be viewed (but not controlled) while multitasking</source><translation>允许多任务时观看串流画面（但不操作）</translation></message>
+    <message><source>Amplify or reduce the vibration intensity on your device</source><translation>增强或减弱设备的震动强度</translation></message>
+    <message><source>Applies in the app</source><translation>在应用内生效</translation></message>
+    <message><source>Applies on next connection</source><translation>下次连接时生效</translation></message>
+    <message><source>Automatic gamepad presence detection</source><translation>自动检测手柄</translation></message>
+    <message><source>Disable on-screen connection warning messages while streaming</source><translation>串流中禁用连接错误提示</translation></message>
+    <message><source>Disable warning messages</source><translation>禁用错误提示</translation></message>
+    <message><source>Display a latency information message after the stream ends</source><translation>串流结束后显示延迟信息</translation></message>
+    <message><source>Display and video format</source><translation>显示与视频格式</translation></message>
+    <message><source>Display real-time stream performance information while streaming</source><translation>在串流中显示实时性能信息</translation></message>
+    <message><source>Enable 5.1 or 7.1 surround sound for home-theater systems</source><translation>为家庭影院系统启用5.1或7.1环绕声</translation></message>
+    <message><source>Enables a built-in USB driver for devices without native Xbox controller support</source><translation>为缺少原生Xbox手柄支持的设备启用内置USB驱动</translation></message>
+    <message><source>Enables supported hosts to request motion sensor data when emulating a gamepad with motion sensors. Disabling may slightly reduce power and network usage if motion sensors are not being used in game.</source><translation>使支持的主机能够在模拟具有运动传感器的游戏手柄时请求运动传感器数据。如果在游戏中未使用运动传感器，禁用可能会略微降低电源和网络使用量。</translation></message>
+    <message><source>Enabling this option may break right clicking on some buggy devices</source><translation>在一些支持不佳的设备上启用此项可能会使其右键失效</translation></message>
+    <message><source>Fill the screen even when the stream and the device have different aspect ratios</source><translation>串流和设备的画面比例不同时，也铺满整个屏幕</translation></message>
+    <message><source>Forces gamepad touchpad input to control the host mouse, even when emulating a gamepad with a touchpad.</source><translation>强制使用手柄触摸板来控制主机鼠标，即使在使用触摸板模拟游戏板时也是如此。</translation></message>
+    <message><source>Hide all virtual buttons except L3 and R3</source><translation>隐藏除L3和R3外的所有虚拟按钮</translation></message>
+    <message><source>If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</source><translation>如果启用，则将触控屏作为触控板使用。 如果禁止，则触控屏直接控制鼠标光标。</translation></message>
+    <message><source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source><translation>高帧数提升视频流流畅度。低帧数提升在低端设备中的串流体验。</translation></message>
+    <message><source>Increase for better image quality. Decrease to improve performance on slower connections.</source><translation>高码率提升图像质量。低码率提升在较慢网络中的串流体验。</translation></message>
+    <message><source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source><translation>高分辨率提升图像清晰度。低分辨率提升在低端设备和较慢网络中的串流体验。</translation></message>
+    <message><source>Language to use for Moonbeam</source><translation>选择Moonbeam显示的语言</translation></message>
+    <message><source>Long pressing the Start button will switch the gamepad into mouse mode</source><translation>长按开始键将手柄切换为鼠标模式</translation></message>
+    <message><source>Lower display refresh rates can save power at the expense of some additional video latency</source><translation>较低的屏幕刷新率可以在增加一些视频延迟的情况下省电</translation></message>
+    <message><source>Make the on-screen controls more/less transparent</source><translation>令屏幕按钮变得更透明/更不透明</translation></message>
+    <message><source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source><translation>如果您的设备支持较新的编解码器，则可以降低视频带宽要求。如果主机软件或显卡不支持编解码器选择，则可能会忽略编解码器选择。</translation></message>
+    <message><source>Note: Some games can enforce a larger deadzone than what Moonbeam is configured to use.</source><translation>注意：有些游戏可以执行一个比Moonbeam摇杆配置的更大的盲区。</translation></message>
+    <message><source>On-screen Controls Settings</source><translation>屏幕控制按钮设置</translation></message>
+    <message><source>Play audio from the computer and this device</source><translation>在电脑和本设备同时输出声音</translation></message>
+    <message><source>Play audio on PC</source><translation>在电脑上播放声音</translation></message>
+    <message><source>Resets all on-screen controls to their default size and position</source><translation>重置所有屏幕控制按钮为默认大小和位置</translation></message>
+    <message><source>Restore the original audio output, then mute it after the last stream ends. Requires a compatible Sunshine host.</source><translation>最后一个串流结束后，恢复原输出设备，再将电脑静音。需要支持此功能的 Sunshine 主机。</translation></message>
+    <message><source>Select an analog stick to scroll when in mouse emulation mode</source><translation>在鼠标模式下选择用哪个摇杆控制鼠标移动</translation></message>
+    <message><source>Show virtual controller overlay on touchscreen</source><translation>在触摸屏上显示一层虚拟手柄</translation></message>
+    <message><source>Smaller box art in the app grid allows more apps to be visible on screen</source><translation>使用小图标以在屏幕上显示更多项目</translation></message>
+    <message><source>Specify how to balance video latency and smoothness</source><translation>指定如何平衡视频延迟和流畅度</translation></message>
+    <message><source>Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</source><translation>当游戏和显卡支持时以HDR模式串流。 HDR需要显卡支持 HEVC Main 10 编码。</translation></message>
+    <message><source>Stream controls</source><translation>串流控制</translation></message>
+    <message><source>Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can't support it</source><translation>以90或120帧串流可能会减少在高端设备上的网络延迟，但会在不支持的设备上造成卡顿或崩溃</translation></message>
+    <message><source>Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</source><translation>为手柄和虚拟手柄调转A/B和X/Y技能键</translation></message>
+    <message><source>This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</source><translation>这可以使得鼠标加速在远程桌面使用中表现得更自然，但它与许多游戏不兼容。</translation></message>
+    <message><source>This will cause loss of detail in light and dark areas if your device doesn't properly display full range video content.</source><translation>如果你的设备无法正确显示全范围视频内容，这会导致明暗区域的细节丢失。</translation></message>
+    <message><source>Unchecking this option forces a gamepad to always be present</source><translation>禁用此项所有手柄将视为一个手柄</translation></message>
+    <message><source>Use Moonbeam's USB driver for all supported gamepads, even if native Xbox controller support is present</source><translation>强制Moonbeam的USB驱动接管所有受支持的Xbox手柄</translation></message>
+    <message><source>Vibrates your device to emulate rumble for the on-screen controls</source><translation>使用屏幕控制按钮时震动设备以模拟游戏震动效果</translation></message>
+    <message><source>Vibrates your device to emulate rumble if your gamepad does not support it</source><translation>如果你的手柄不支持震动，则震动设备以模拟游戏震动效果</translation></message>
+    <message><source>Send keyboard volume keys to the host while streaming. Turn off to keep volume control on this PC.</source><translation>串流时将键盘音量键发送给主机。关闭后，音量仍由本机控制。</translation></message>
+    <message><source>Use this PC's sensors for the first player if the controller has no active motion sensors. The host may present it as a PlayStation controller.</source><translation>一号手柄没有启用的体感传感器时，使用本机传感器。主机可能将它显示为 PlayStation 手柄。</translation></message>
+    <message><source>Allow the host to optimize game settings for streaming.</source><translation>允许主机为串流优化游戏设置。</translation></message>
 </context>
 <context>
     <name>StreamSegue</name>
@@ -1702,7 +1840,7 @@
     </message>
     <message>
         <location filename="../gui/StreamSegue.qml" line="65"/>
-        <source>This PC&apos;s Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
+        <source>This PC&apos;s Internet connection is blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
         <translation>此计算机的互联网连接被阻塞。当连接到此网络时，互联网上的流式传输可能无法工作。</translation>
     </message>
     <message>
@@ -1778,8 +1916,8 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="366"/>
-        <source>Update available for Moonlight: Version %1</source>
-        <translation>Moonlight 可用更新：版本 %1</translation>
+        <source>Update available for Moonbeam: Version %1</source>
+        <translation>Moonbeam 可用更新：版本 %1</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="390"/>
@@ -1793,8 +1931,8 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="451"/>
-        <source>No functioning hardware accelerated video decoder was detected by Moonlight. Your streaming performance may be severely degraded in this configuration.</source>
-        <translation>Moonlight 未检测到有效的硬件加速视频解码器。在此配置中，你的流性能可能会严重下降。</translation>
+        <source>No functioning hardware accelerated video decoder was detected by Moonbeam. Your streaming performance may be severely degraded in this configuration.</source>
+        <translation>Moonbeam 未检测到有效的硬件加速视频解码器。在此配置中，你的流性能可能会严重下降。</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="453"/>
@@ -1813,13 +1951,13 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="468"/>
-        <source>This version of Moonlight isn&apos;t optimized for your PC. Please download the &apos;%1&apos; version of Moonlight for the best streaming performance.</source>
-        <translation>此版本的 Moonlight 尚未针对你的计算机优化。请下载“%1”版本的 Moonlight，以获得最佳的流式传输性能。</translation>
+        <source>This version of Moonbeam isn&apos;t optimized for your PC. Please download the &apos;%1&apos; version of Moonbeam for the best streaming performance.</source>
+        <translation>此版本的 Moonbeam 尚未针对你的计算机优化。请下载“%1”版本的 Moonbeam，以获得最佳的流式传输性能。</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="477"/>
-        <source>Moonlight detected gamepads without a mapping:</source>
-        <translation>Moonlight 检测到没有映射的手柄:</translation>
+        <source>Moonbeam detected gamepads without a mapping:</source>
+        <translation>Moonbeam 检测到没有映射的手柄:</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="479"/>
@@ -1836,5 +1974,14 @@
         <source>Enter the IP address of your host PC:</source>
         <translation>输入你主机的 IP 地址：</translation>
     </message>
+</context>
+<context>
+    <name>TouchGamepad</name>
+    <message><source>Move</source><translation>移动</translation></message>
+    <message><source>Resize</source><translation>缩放</translation></message>
+    <message><source>Undo</source><translation>撤销</translation></message>
+    <message><source>Defaults</source><translation>恢复默认</translation></message>
+    <message><source>Cancel</source><translation>取消</translation></message>
+    <message><source>Save</source><translation>保存</translation></message>
 </context>
 </TS>

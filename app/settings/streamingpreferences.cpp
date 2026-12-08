@@ -2,6 +2,8 @@
 #include "utils.h"
 
 #include <QSettings>
+#include <QGuiApplication>
+#include <QScreen>
 #include <QMetaProperty>
 #include <QTranslator>
 #include <QCoreApplication>
@@ -10,6 +12,43 @@
 #include <QtMath>
 
 #include <QtDebug>
+#ifdef Q_OS_WIN
+#include <Windows.h>
+#endif
+
+QVariantList StreamingPreferences::windowFrameRates(QWindow* window, bool unlocked) const
+{
+    QString device;
+#ifdef Q_OS_WIN
+    MONITORINFOEXW monitor{};
+    monitor.cbSize = sizeof(monitor);
+    if (window && GetMonitorInfoW(MonitorFromWindow(reinterpret_cast<HWND>(window->winId()), MONITOR_DEFAULTTONEAREST), &monitor))
+        device = QString::fromWCharArray(monitor.szDevice);
+#else
+    Q_UNUSED(window);
+#endif
+    return frameRateChoices(device, unlocked);
+}
+
+QVariantList StreamingPreferences::frameRateChoices(const QString& screenName, bool unlocked) const
+{
+    int maximum = 0;
+#ifdef Q_OS_WIN
+    DEVMODEW mode{};
+    mode.dmSize = sizeof(mode);
+    const auto device = reinterpret_cast<const wchar_t*>(screenName.utf16());
+    for (DWORD i = 0; EnumDisplaySettingsW(screenName.isEmpty() ? nullptr : device, i, &mode); ++i)
+        maximum = qMax(maximum, int(mode.dmDisplayFrequency));
+#else
+    Q_UNUSED(screenName);
+#endif
+    QVariantList choices{30, 60};
+    if (unlocked || maximum >= 88) choices.append(90);
+    if (unlocked || maximum >= 118) choices.append(120);
+    if (maximum > 1 && !choices.contains(maximum)) choices.append(maximum);
+    std::sort(choices.begin(), choices.end(), [](const QVariant& a, const QVariant& b) { return a.toInt() < b.toInt(); });
+    return choices;
+}
 
 #define SER_STREAMSETTINGS "streamsettings"
 #define SER_WIDTH "width"
@@ -103,6 +142,14 @@ StreamingPreferences* StreamingPreferences::get(QQmlEngine *qmlEngine)
     }
 }
 
+void StreamingPreferences::setPacingMode(int value)
+{
+    if (value < FramePacing::MinimumLatency || value > FramePacing::MaximumSmoothness || value == pacingMode()) return;
+    framePacing = value != FramePacing::MinimumLatency;
+    m_PacingMode = framePacing ? FramePacing::Mode(value) : FramePacing::Balanced;
+    emit framePacingChanged();
+}
+
 void StreamingPreferences::reload()
 {
     QSettings settings;
@@ -123,8 +170,13 @@ void StreamingPreferences::reload()
     }
 #endif
 
-    width = settings.value(SER_WIDTH, 1920).toInt();
-    height = settings.value(SER_HEIGHT, 1080).toInt();
+#ifdef Q_OS_WIN
+    constexpr bool windowsClient = true;
+#else
+    constexpr bool windowsClient = false;
+#endif
+    width = settings.value(SER_WIDTH, windowsClient ? 1280 : 1920).toInt();
+    height = settings.value(SER_HEIGHT, windowsClient ? 720 : 1080).toInt();
     fps = settings.value(SER_FPS, 60).toInt();
     enableYUV444 = settings.value(SER_YUV444, false).toBool();
     bitrateKbps = settings.value(SER_BITRATE, getDefaultBitrate(width, height, fps, enableYUV444)).toInt();
@@ -138,11 +190,43 @@ void StreamingPreferences::reload()
     enableMdns = settings.value(SER_MDNS, true).toBool();
     quitAppAfter = settings.value(SER_QUITAPPAFTER, false).toBool();
     absoluteMouseMode = settings.value(SER_ABSMOUSEMODE, false).toBool();
-    absoluteTouchMode = settings.value(SER_ABSTOUCHMODE, true).toBool();
+    absoluteTouchMode = settings.value(SER_ABSTOUCHMODE, !windowsClient).toBool();
     framePacing = settings.value(SER_FRAMEPACING, false).toBool();
+    m_PacingMode = FramePacing::Balanced;
+    int storedMode = settings.value("pacingMode", int(framePacing ? FramePacing::Balanced : FramePacing::MinimumLatency)).toInt();
+    setPacingMode(qBound(0, storedMode, 3));
     connectionWarnings = settings.value(SER_CONNWARNINGS, true).toBool();
     configurationWarnings = settings.value(SER_CONFWARNINGS, true).toBool();
     richPresence = settings.value(SER_RICHPRESENCE, true).toBool();
+    allowSystemAudioEffects = settings.value("allowSystemAudioEffects", false).toBool();
+    touchGamepadVibration = settings.value("touchGamepadVibration", true).toBool();
+    deviceVibrationFallback = settings.value("deviceVibrationFallback", false).toBool();
+    deviceVibrationStrength = qBound(0, settings.value("deviceVibrationStrength", 100).toInt(), 200);
+    autoPictureInPicture = settings.value("autoPictureInPicture", false).toBool();
+    touchGamepadEnabled = settings.value("touchGamepadEnabled", false).toBool();
+    touchGamepadOpacity = qBound(0, settings.value("touchGamepadOpacity", 90).toInt(), 100);
+    onlyStickButtons = settings.value("onlyStickButtons", false).toBool();
+    showGuideButton = settings.value("showGuideButton", true).toBool();
+    volumeKeysToHost = settings.value("volumeKeysToHost", false).toBool();
+    mouseSideButtons = settings.value("mouseSideButtons", !windowsClient).toBool();
+    gamepadDeadzone = qBound(0, settings.value("gamepadDeadzone", windowsClient ? 7 : 0).toInt(), 50);
+    rumbleStrength = qBound(0, settings.value("rumbleStrength", 100).toInt(), 100);
+    gamepadSensors = settings.value("gamepadSensors", true).toBool();
+    xboxUsbDriver = settings.value("xboxUsbDriver", true).toBool();
+    xboxUsbClaimRecognized = settings.value("xboxUsbClaimRecognized", false).toBool();
+    const auto* screen = QGuiApplication::primaryScreen();
+    const auto size = screen ? screen->size() : QSize();
+    smallBoxArt = settings.value("smallBoxArt", size.isValid() && qMin(size.width(), size.height()) < 500).toBool();
+    unlockFrameRates = settings.value("unlockFrameRates", false).toBool();
+    deviceMotionFallback = settings.value("deviceMotionFallback", false).toBool();
+    gamepadPadMouse = settings.value("gamepadPadMouse", false).toBool();
+    showLatencySummary = settings.value("showLatencySummary", false).toBool();
+    preferLowerRefreshRate = settings.value("preferLowerRefreshRate", false).toBool();
+    fullRangeVideo = settings.value("fullRangeVideo", false).toBool();
+    stretchVideo = settings.value("stretchVideo", false).toBool();
+    islandKey = qBound(0, settings.value("islandKey", 0).toInt(), 1);
+    islandChord = qBound(0, settings.value("islandChord", 0).toInt(), 1);
+    scrollStick = qBound(0, settings.value("scrollStick", windowsClient ? 1 : 0).toInt(), 2);
     gamepadMouse = settings.value(SER_GAMEPADMOUSE, true).toBool();
     detectNetworkBlocking = settings.value(SER_DETECTNETBLOCKING, true).toBool();
     showPerformanceOverlay = settings.value(SER_SHOWPERFOVERLAY, false).toBool();
@@ -315,6 +399,9 @@ QString StreamingPreferences::getSuffixFromLanguage(StreamingPreferences::Langua
         return "eo";
     case LANG_TA:
         return "ta";
+    case LANG_RO: return "ro";
+    case LANG_ID: return "id";
+    case LANG_LV: return "lv";
     case LANG_AUTO:
     default:
         return QLocale::system().name();
@@ -336,11 +423,33 @@ void StreamingPreferences::saveIslandChanges(const QVariantMap& changes)
     // CLI sessions may have temporary overrides. Persist only settings explicitly edited.
     static const QHash<QString, QString> keys {
         {"width", SER_WIDTH}, {"height", SER_HEIGHT}, {"videoCodecConfig", SER_VIDEOCFG},
-        {"audioConfig", SER_AUDIOCFG}, {"enableHdr", SER_HDR}, {"framePacing", SER_FRAMEPACING},
+        {"audioConfig", SER_AUDIOCFG}, {"enableHdr", SER_HDR}, {"framePacing", SER_FRAMEPACING}, {"pacingMode", "pacingMode"},
         {"playAudioOnHost", SER_HOSTAUDIO}, {"gameOptimizations", SER_GAMEOPTS},
         {"muteHostAudioOnExit", "muteHostAudioOnExit"}, {"absoluteMouseMode", SER_ABSMOUSEMODE},
         {"absoluteTouchMode", SER_ABSTOUCHMODE}, {"swapMouseButtons", SER_SWAPMOUSEBUTTONS},
         {"swapFaceButtons", SER_SWAPFACEBUTTONS}, {"gamepadMouse", SER_GAMEPADMOUSE},
+        {"allowSystemAudioEffects", "allowSystemAudioEffects"},
+        {"touchGamepadVibration", "touchGamepadVibration"},
+        {"deviceVibrationFallback", "deviceVibrationFallback"},
+        {"deviceVibrationStrength", "deviceVibrationStrength"},
+        {"autoPictureInPicture", "autoPictureInPicture"},
+        {"touchGamepadEnabled", "touchGamepadEnabled"},
+        {"touchGamepadOpacity", "touchGamepadOpacity"},
+        {"onlyStickButtons", "onlyStickButtons"},
+        {"showGuideButton", "showGuideButton"},
+        {"mouseSideButtons", "mouseSideButtons"},
+        {"gamepadDeadzone", "gamepadDeadzone"},
+        {"rumbleStrength", "rumbleStrength"},
+        {"volumeKeysToHost", "volumeKeysToHost"},
+        {"gamepadSensors", "gamepadSensors"},
+        {"unlockFrameRates", "unlockFrameRates"},
+        {"deviceMotionFallback", "deviceMotionFallback"},
+        {"gamepadPadMouse", "gamepadPadMouse"},
+        {"fullRangeVideo", "fullRangeVideo"},
+        {"stretchVideo", "stretchVideo"},
+        {"islandKey", "islandKey"},
+        {"islandChord", "islandChord"},
+        {"scrollStick", "scrollStick"},
         {"showPerformanceOverlay", SER_SHOWPERFOVERLAY}
     };
     QSettings settings;
@@ -348,6 +457,11 @@ void StreamingPreferences::saveIslandChanges(const QVariantMap& changes)
         if (keys.contains(it.key()) && setProperty(it.key().toLatin1().constData(), it.value()))
             settings.setValue(keys.value(it.key()), it.value());
     }
+}
+
+void StreamingPreferences::resetTouchGamepadLayout()
+{
+    QSettings().remove("touchGamepadLayout");
 }
 
 void StreamingPreferences::save()
@@ -370,9 +484,37 @@ void StreamingPreferences::save()
     settings.setValue(SER_ABSMOUSEMODE, absoluteMouseMode);
     settings.setValue(SER_ABSTOUCHMODE, absoluteTouchMode);
     settings.setValue(SER_FRAMEPACING, framePacing);
+    settings.setValue("pacingMode", pacingMode());
     settings.setValue(SER_CONNWARNINGS, connectionWarnings);
     settings.setValue(SER_CONFWARNINGS, configurationWarnings);
     settings.setValue(SER_RICHPRESENCE, richPresence);
+    settings.setValue("allowSystemAudioEffects", allowSystemAudioEffects);
+    settings.setValue("touchGamepadVibration", touchGamepadVibration);
+    settings.setValue("deviceVibrationFallback", deviceVibrationFallback);
+    settings.setValue("deviceVibrationStrength", deviceVibrationStrength);
+    settings.setValue("autoPictureInPicture", autoPictureInPicture);
+    settings.setValue("touchGamepadEnabled", touchGamepadEnabled);
+    settings.setValue("touchGamepadOpacity", touchGamepadOpacity);
+    settings.setValue("onlyStickButtons", onlyStickButtons);
+    settings.setValue("showGuideButton", showGuideButton);
+    settings.setValue("volumeKeysToHost", volumeKeysToHost);
+    settings.setValue("mouseSideButtons", mouseSideButtons);
+    settings.setValue("gamepadDeadzone", gamepadDeadzone);
+    settings.setValue("rumbleStrength", rumbleStrength);
+    settings.setValue("gamepadSensors", gamepadSensors);
+    settings.setValue("xboxUsbDriver", xboxUsbDriver);
+    settings.setValue("xboxUsbClaimRecognized", xboxUsbClaimRecognized);
+    settings.setValue("smallBoxArt", smallBoxArt);
+    settings.setValue("unlockFrameRates", unlockFrameRates);
+    settings.setValue("deviceMotionFallback", deviceMotionFallback);
+    settings.setValue("gamepadPadMouse", gamepadPadMouse);
+    settings.setValue("showLatencySummary", showLatencySummary);
+    settings.setValue("preferLowerRefreshRate", preferLowerRefreshRate);
+    settings.setValue("fullRangeVideo", fullRangeVideo);
+    settings.setValue("stretchVideo", stretchVideo);
+    settings.setValue("islandKey", islandKey);
+    settings.setValue("islandChord", islandChord);
+    settings.setValue("scrollStick", scrollStick);
     settings.setValue(SER_GAMEPADMOUSE, gamepadMouse);
     settings.setValue(SER_PACKETSIZE, packetSize);
     settings.setValue(SER_DETECTNETBLOCKING, detectNetworkBlocking);

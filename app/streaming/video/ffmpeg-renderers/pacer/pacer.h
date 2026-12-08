@@ -32,7 +32,7 @@ public:
 class Pacer
 {
 public:
-    Pacer(IFFmpegRenderer* renderer, PVIDEO_STATS videoStats);
+    Pacer(IFFmpegRenderer* renderer, PVIDEO_STATS videoStats, bool preserveQueue);
 
     ~Pacer();
 
@@ -68,6 +68,7 @@ private:
     SDL_Thread* m_RenderThread;
     SDL_Thread* m_VsyncThread;
     AVFrame* m_DeferredFreeFrame;
+    const bool m_PreserveQueue;
 #ifdef Q_OS_WIN
     bool m_NotifiedFirstFrame = false;
 #endif

@@ -227,8 +227,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="66"/>
-        <source>This PC&apos;s Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>Η σύνδεση αυτού του υπολογιστή στο Διαδίκτυο εμποδίζει το Moonlight. Η ροή μέσω του Internet ενδέχεται να μην λειτουργεί ενώ είστε συνδεδεμένοι σε αυτό το δίκτυο.</translation>
+        <source>This PC&apos;s Internet connection is blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
+        <translation>Η σύνδεση αυτού του υπολογιστή στο Διαδίκτυο εμποδίζει το Moonbeam. Η ροή μέσω του Internet ενδέχεται να μην λειτουργεί ενώ είστε συνδεδεμένοι σε αυτό το δίκτυο.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="69"/>
@@ -272,8 +272,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="225"/>
-        <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-        <translation>Η έκδοση του GeForce Experience στο %1 δεν υποστηρίζεται από αυτήν την έκδοση του Moonlight. Πρέπει να ενημερώσετε το Moonlight για ροή από το %1.</translation>
+        <source>The version of GeForce Experience on %1 is not supported by this build of Moonbeam. You must update Moonbeam to stream from %1.</source>
+        <translation>Η έκδοση του GeForce Experience στο %1 δεν υποστηρίζεται από αυτήν την έκδοση του Moonbeam. Πρέπει να ενημερώσετε το Moonbeam για ροή από το %1.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="324"/>
@@ -282,8 +282,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="335"/>
-        <source>This network does not appear to be blocking Moonlight. If you still have trouble connecting, check your PC&apos;s firewall settings.</source>
-        <translation>Αυτό το δίκτυο δεν φαίνεται να εμποδίζει το Moonlight. Αν εξακολουθείτε να αντιμετωπίζετε προβλήματα σύνδεσης, ελέγξτε τις ρυθμίσεις τείχους προστασίας του υπολογιστή σας.</translation>
+        <source>This network does not appear to be blocking Moonbeam. If you still have trouble connecting, check your PC&apos;s firewall settings.</source>
+        <translation>Αυτό το δίκτυο δεν φαίνεται να εμποδίζει το Moonbeam. Αν εξακολουθείτε να αντιμετωπίζετε προβλήματα σύνδεσης, ελέγξτε τις ρυθμίσεις τείχους προστασίας του υπολογιστή σας.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="335"/>
@@ -292,8 +292,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="339"/>
-        <source>Your PC&apos;s current network connection seems to be blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>Η τρέχουσα σύνδεση δικτύου του υπολογιστή σας φαίνεται να εμποδίζει το Moonlight. Η ροή μέσω του Internet ενδέχεται να μην λειτουργεί ενώ είστε συνδεδεμένοι σε αυτό το δίκτυο.</translation>
+        <source>Your PC&apos;s current network connection seems to be blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
+        <translation>Η τρέχουσα σύνδεση δικτύου του υπολογιστή σας φαίνεται να εμποδίζει το Moonbeam. Η ροή μέσω του Internet ενδέχεται να μην λειτουργεί ενώ είστε συνδεδεμένοι σε αυτό το δίκτυο.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="339"/>
@@ -302,8 +302,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="331"/>
-        <source>The network test could not be performed because none of Moonlight&apos;s connection testing servers were reachable from this PC. Check your Internet connection or try again later.</source>
-        <translation>Η δοκιμή δικτύου δεν μπορούσε να πραγματοποιηθεί επειδή κανένας από τους διακομιστές δοκιμής σύνδεσης της Moonlight δεν ήταν προσβάσιμος από αυτόν τον υπολογιστή. Ελέγξτε τη σύνδεσή σας στο Internet ή δοκιμάστε ξανά αργότερα.</translation>
+        <source>The network test could not be performed because none of Moonbeam&apos;s connection testing servers were reachable from this PC. Check your Internet connection or try again later.</source>
+        <translation>Η δοκιμή δικτύου δεν μπορούσε να πραγματοποιηθεί επειδή κανένας από τους διακομιστές δοκιμής σύνδεσης της Moonbeam δεν ήταν προσβάσιμος από αυτόν τον υπολογιστή. Ελέγξτε τη σύνδεσή σας στο Internet ή δοκιμάστε ξανά αργότερα.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="170"/>
@@ -342,7 +342,7 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="324"/>
-        <source>Moonlight is testing your network connection to determine if any required ports are blocked.</source>
+        <source>Moonbeam is testing your network connection to determine if any required ports are blocked.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -404,8 +404,8 @@
     <message>
         <location filename="../cli/quitstream.cpp" line="88"/>
         <location filename="../cli/startstream.cpp" line="89"/>
-        <source>Computer %1 has not been paired. Please open Moonlight to pair before streaming.</source>
-        <translation>Ο υπολογιστής %1 δεν έχει συζευχθεί. Ανοίξτε το Moonlight για σύζευξη πριν από τη ροή.</translation>
+        <source>Computer %1 has not been paired. Please open Moonbeam to pair before streaming.</source>
+        <translation>Ο υπολογιστής %1 δεν έχει συζευχθεί. Ανοίξτε το Moonbeam για σύζευξη πριν από τη ροή.</translation>
     </message>
     <message>
         <location filename="../cli/quitstream.cpp" line="102"/>
@@ -420,7 +420,7 @@
     </message>
     <message>
         <location filename="../cli/listapps.cpp" line="108"/>
-        <source>Computer %1 has not been paired. Please open Moonlight to pair before retrieving games list.</source>
+        <source>Computer %1 has not been paired. Please open Moonbeam to pair before retrieving games list.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -509,8 +509,8 @@
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="958"/>
-        <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-        <translation>Η έκδοση του GeForce Experience στο %1 δεν υποστηρίζεται από αυτήν την έκδοση του Moonlight. Πρέπει να ενημερώσετε το Moonlight για ροή από το %1.</translation>
+        <source>The version of GeForce Experience on %1 is not supported by this build of Moonbeam. You must update Moonbeam to stream from %1.</source>
+        <translation>Η έκδοση του GeForce Experience στο %1 δεν υποστηρίζεται από αυτήν την έκδοση του Moonbeam. Πρέπει να ενημερώσετε το Moonbeam για ροή από το %1.</translation>
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="963"/>
@@ -640,8 +640,8 @@
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="1187"/>
-        <source>An attached gamepad has no mapping and won&apos;t be usable. Visit the Moonlight help to resolve this.</source>
-        <translation>Ένα συνδεδεμένο gamepad δεν έχει χαρτογράφηση και δεν μπορεί να χρησιμοποιηθεί. Επισκεφτείτε τη βοήθεια του Moonlight για να το επιλύσετε.</translation>
+        <source>An attached gamepad has no mapping and won&apos;t be usable. Visit the Moonbeam help to resolve this.</source>
+        <translation>Ένα συνδεδεμένο gamepad δεν έχει χαρτογράφηση και δεν μπορεί να χρησιμοποιηθεί. Επισκεφτείτε τη βοήθεια του Moonbeam για να το επιλύσετε.</translation>
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="1205"/>
@@ -840,13 +840,13 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="929"/>
-        <source>Mute audio stream when Moonlight is not the active window</source>
-        <translation>Σίγαση ροής ήχου όταν το Moonlight δεν είναι το ενεργό παράθυρο</translation>
+        <source>Mute audio stream when Moonbeam is not the active window</source>
+        <translation>Σίγαση ροής ήχου όταν το Moonbeam δεν είναι το ενεργό παράθυρο</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="940"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
-        <translation>Σιγεί τον ήχο του Moonlight όταν κάνετε Alt+Tab έξω από τη ροή ή κάνετε κλικ σε ένα διαφορετικό παράθυρο.</translation>
+        <source>Mutes Moonbeam&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
+        <translation>Σιγεί τον ήχο του Moonbeam όταν κάνετε Alt+Tab έξω από τη ροή ή κάνετε κλικ σε ένα διαφορετικό παράθυρο.</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="989"/>
@@ -865,8 +865,8 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1160"/>
-        <source>You must restart Moonlight for this change to take effect</source>
-        <translation>Πρέπει να επανεκκινήσετε το Moonlight για να τεθεί σε ισχύ αυτή η αλλαγή</translation>
+        <source>You must restart Moonbeam for this change to take effect</source>
+        <translation>Πρέπει να επανεκκινήσετε το Moonbeam για να τεθεί σε ισχύ αυτή η αλλαγή</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1177"/>
@@ -945,8 +945,8 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1340"/>
-        <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonlight.</source>
-        <translation>ΣΗΜΕΙΩΣΗ: Ορισμένες συντομεύσεις πληκτρολογίου, όπως Ctrl+Alt+Del στα Windows, δεν μπορούν να καταγραφούν από καμία εφαρμογή, συμπεριλαμβανομένου του Moonlight.</translation>
+        <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonbeam.</source>
+        <translation>ΣΗΜΕΙΩΣΗ: Ορισμένες συντομεύσεις πληκτρολογίου, όπως Ctrl+Alt+Del στα Windows, δεν μπορούν να καταγραφούν από καμία εφαρμογή, συμπεριλαμβανομένου του Moonbeam.</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1403"/>
@@ -1000,13 +1000,13 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1501"/>
-        <source>Process gamepad input when Moonlight is in the background</source>
+        <source>Process gamepad input when Moonbeam is in the background</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1512"/>
-        <source>Allows Moonlight to capture gamepad inputs even if it&apos;s not the current window in focus</source>
-        <translation>Επιτρέπει στο Moonlight να καταγράφει τις εισόδους του gamepad ακόμα κι αν δεν είναι το τρέχον εστιασμένο παράθυρο</translation>
+        <source>Allows Moonbeam to capture gamepad inputs even if it&apos;s not the current window in focus</source>
+        <translation>Επιτρέπει στο Moonbeam να καταγράφει τις εισόδους του gamepad ακόμα κι αν δεν είναι το τρέχον εστιασμένο παράθυρο</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="949"/>
@@ -1192,6 +1192,37 @@
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>Αυτόματος εντοπισμός αποκλεισμένων συνδέσεων (Συνιστάται)</translation>
     </message>
+    <message><source>Allows the stream to be viewed (but not controlled) while multitasking</source><translation>Επιτρέπει την προβολή της ροής (αλλά όχι τον έλεγχο) κατά την εκτέλεση πολλαπλών εργασιών</translation></message>
+    <message><source>Automatic gamepad presence detection</source><translation>Αυτόματη ανίχνευση παρουσίας gamepad</translation></message>
+    <message><source>Disable on-screen connection warning messages while streaming</source><translation>Απενεργοποίηση των προειδοποιητικών μηνυμάτων σύνδεσης στην οθόνη κατά τη ροή</translation></message>
+    <message><source>Disable warning messages</source><translation>Απενεργοποίηση προειδοποιητικών μηνυμάτων</translation></message>
+    <message><source>Display a latency information message after the stream ends</source><translation>Εμφάνιση ενός μηνύματος πληροφοριών καθυστέρησης μετά το τέλος της ροής</translation></message>
+    <message><source>Display real-time stream performance information while streaming</source><translation>Εμφάνιση πληροφοριών απόδοσης ροής σε πραγματικό χρόνο κατά τη ροή</translation></message>
+    <message><source>Enable 5.1 or 7.1 surround sound for home-theater systems</source><translation>Ενεργοποίηση ήχου surround 5.1 ή 7.1 για συστήματα οικιακού κινηματογράφου</translation></message>
+    <message><source>Enables a built-in USB driver for devices without native Xbox controller support</source><translation>Ενεργοποιεί ένα ενσωματωμένο πρόγραμμα οδήγησης USB για συσκευές χωρίς εγγενή υποστήριξη χειριστηρίου Xbox</translation></message>
+    <message><source>Enabling this option may break right clicking on some buggy devices</source><translation>Η ενεργοποίηση αυτής της επιλογής μπορεί να διακόψει το δεξί κλικ σε ορισμένες συσκευές με σφάλματα</translation></message>
+    <message><source>Hide all virtual buttons except L3 and R3</source><translation>Απόκρυψη όλων των εικονικών κουμπιών εκτός των L3 και R3</translation></message>
+    <message><source>If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</source><translation>Εάν είναι ενεργοποιημένη, η οθόνη αφής λειτουργεί σαν trackpad. Εάν είναι απενεργοποιημένη, η οθόνη αφής ελέγχει απευθείας τον κέρσορα του ποντικιού.</translation></message>
+    <message><source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source><translation>Αύξηση για πιο ομαλή ροή βίντεο. Μειώστε για καλύτερες επιδόσεις σε συσκευές χαμηλότερων προδιαγραφών.</translation></message>
+    <message><source>Increase for better image quality. Decrease to improve performance on slower connections.</source><translation>Αυξήστε για καλύτερη ποιότητα εικόνας. Μείωση για τη βελτίωση των επιδόσεων σε πιο αργές συνδέσεις.</translation></message>
+    <message><source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source><translation>Αυξήστε για να βελτιώσετε την ευκρίνεια της εικόνας. Μειώστε για καλύτερη απόδοση σε συσκευές χαμηλότερων επιδόσεων και σε πιο αργά δίκτυα.</translation></message>
+    <message><source>Language to use for Moonbeam</source><translation>Γλώσσα που χρησιμοποιείται για το Moonbeam</translation></message>
+    <message><source>Long pressing the Start button will switch the gamepad into mouse mode</source><translation>Με παρατεταμένο πάτημα του κουμπιού Έναρξη θα αλλάξει το gamepad σε λειτουργία ποντικιού</translation></message>
+    <message><source>Make the on-screen controls more/less transparent</source><translation>Κάντε τα στοιχεία ελέγχου στην οθόνη περισσότερο/λιγότερο διαφανή</translation></message>
+    <message><source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source><translation>Το HEVC μειώνει τις απαιτήσεις εύρους ζώνης βίντεο, αλλά απαιτεί μια νεότερη συσκευή</translation></message>
+    <message><source>On-screen Controls Settings</source><translation>Ρυθμίσεις στοιχείων ελέγχου στην οθόνη</translation></message>
+    <message><source>Play audio from the computer and this device</source><translation>Αναπαραγωγή ήχου από τον υπολογιστή και αυτή τη συσκευή</translation></message>
+    <message><source>Play audio on PC</source><translation>Αναπαραγωγή ήχου στον υπολογιστή</translation></message>
+    <message><source>Resets all on-screen controls to their default size and position</source><translation>Επαναφέρει όλα τα στοιχεία ελέγχου στην οθόνη στο προεπιλεγμένο μέγεθος και τη θέση τους</translation></message>
+    <message><source>Show virtual controller overlay on touchscreen</source><translation>Εμφάνιση επικάλυψης εικονικού ελεγκτή στην οθόνη αφής</translation></message>
+    <message><source>Smaller box art in the app grid allows more apps to be visible on screen</source><translation>Το μικρότερο box art στο πλέγμα εφαρμογών επιτρέπει σε περισσότερες εφαρμογές να είναι ορατές στην οθόνη</translation></message>
+    <message><source>Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</source><translation>Μεταδώστε HDR όταν το παιχνίδι και η GPU του υπολογιστή το υποστηρίζουν. Το HDR απαιτεί GPU της σειράς GTX 1000 ή νεότερη.</translation></message>
+    <message><source>Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can't support it</source><translation>Η ροή στα 90 ή 120 FPS μπορεί να μειώσει τον λανθάνοντα χρόνο σε συσκευές υψηλών προδιαγραφών, αλλά μπορεί να προκαλέσει καθυστέρηση ή αστάθεια σε συσκευές που δεν μπορούν να την υποστηρίξουν</translation></message>
+    <message><source>Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</source><translation>Αλλάζει τα κουμπιά πρόσοψης A/B και X/Y για τα gamepad και τα χειριστήρια στην οθόνη</translation></message>
+    <message><source>Unchecking this option forces a gamepad to always be present</source><translation>Η απενεργοποίηση αυτής της επιλογής αναγκάζει ένα gamepad να είναι πάντα παρόν</translation></message>
+    <message><source>Use Moonbeam's USB driver for all supported gamepads, even if native Xbox controller support is present</source><translation>Χρησιμοποιήστε το πρόγραμμα οδήγησης USB του Moonbeam για όλα τα υποστηριζόμενα gamepad, ακόμα και αν υπάρχει υποστήριξη εγγενούς ελεγκτή Xbox</translation></message>
+    <message><source>Vibrates your device to emulate rumble for the on-screen controls</source><translation>Δονεί τη συσκευή σας για να μιμηθεί το rumble για τα χειριστήρια στην οθόνη</translation></message>
+    <message><source>Vibrates your device to emulate rumble if your gamepad does not support it</source><translation>Δονεί τη συσκευή σας για να μιμηθεί το rumble αν το gamepad σας δεν το υποστηρίζει</translation></message>
 </context>
 <context>
     <name>StreamSegue</name>
@@ -1218,8 +1249,8 @@
     </message>
     <message>
         <location filename="../gui/StreamSegue.qml" line="65"/>
-        <source>This PC&apos;s Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>Η σύνδεση αυτού του υπολογιστή στο Διαδίκτυο εμποδίζει το Moonlight. Η ροή μέσω του Internet ενδέχεται να μην λειτουργεί ενώ είστε συνδεδεμένοι σε αυτό το δίκτυο.</translation>
+        <source>This PC&apos;s Internet connection is blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
+        <translation>Η σύνδεση αυτού του υπολογιστή στο Διαδίκτυο εμποδίζει το Moonbeam. Η ροή μέσω του Internet ενδέχεται να μην λειτουργεί ενώ είστε συνδεδεμένοι σε αυτό το δίκτυο.</translation>
     </message>
     <message>
         <location filename="../gui/StreamSegue.qml" line="168"/>
@@ -1266,8 +1297,8 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="366"/>
-        <source>Update available for Moonlight: Version %1</source>
-        <translation>Διαθέσιμη ενημέρωση για το Moonlight: Έκδοση %1</translation>
+        <source>Update available for Moonbeam: Version %1</source>
+        <translation>Διαθέσιμη ενημέρωση για το Moonbeam: Έκδοση %1</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="413"/>
@@ -1281,13 +1312,13 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="468"/>
-        <source>This version of Moonlight isn&apos;t optimized for your PC. Please download the &apos;%1&apos; version of Moonlight for the best streaming performance.</source>
-        <translation>Αυτή η έκδοση του Moonlight δεν είναι βελτιστοποιημένη για τον υπολογιστή σας. Παρακαλούμε κατεβάστε την έκδοση &apos;%1&apos; του Moonlight για την καλύτερη απόδοση ροής.</translation>
+        <source>This version of Moonbeam isn&apos;t optimized for your PC. Please download the &apos;%1&apos; version of Moonbeam for the best streaming performance.</source>
+        <translation>Αυτή η έκδοση του Moonbeam δεν είναι βελτιστοποιημένη για τον υπολογιστή σας. Παρακαλούμε κατεβάστε την έκδοση &apos;%1&apos; του Moonbeam για την καλύτερη απόδοση ροής.</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="477"/>
-        <source>Moonlight detected gamepads without a mapping:</source>
-        <translation>Το Moonlight εντόπισε gamepads χωρίς χαρτογράφηση:</translation>
+        <source>Moonbeam detected gamepads without a mapping:</source>
+        <translation>Το Moonbeam εντόπισε gamepads χωρίς χαρτογράφηση:</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="390"/>
@@ -1296,8 +1327,8 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="451"/>
-        <source>No functioning hardware accelerated video decoder was detected by Moonlight. Your streaming performance may be severely degraded in this configuration.</source>
-        <translation>Το Moonlight δεν εντόπισε κανένα λειτουργικό αποκωδικοποιητή βίντεο με επιτάχυνση υλικού. Η απόδοση της ροής σας μπορεί να υποβαθμιστεί σημαντικά σε αυτή τη διαμόρφωση.</translation>
+        <source>No functioning hardware accelerated video decoder was detected by Moonbeam. Your streaming performance may be severely degraded in this configuration.</source>
+        <translation>Το Moonbeam δεν εντόπισε κανένα λειτουργικό αποκωδικοποιητή βίντεο με επιτάχυνση υλικού. Η απόδοση της ροής σας μπορεί να υποβαθμιστεί σημαντικά σε αυτή τη διαμόρφωση.</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="453"/>

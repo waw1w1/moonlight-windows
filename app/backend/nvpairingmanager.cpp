@@ -11,9 +11,10 @@
 
 #define REQUEST_TIMEOUT_MS 5000
 
-NvPairingManager::NvPairingManager(NvComputer* computer) :
+NvPairingManager::NvPairingManager(NvComputer* computer, std::shared_ptr<std::atomic_bool> cancelled) :
     m_Http(computer)
 {
+    m_Http.setCancellationFlag(std::move(cancelled));
     QByteArray cert = IdentityManager::get()->getCertificate();
     BIO *bio = BIO_new_mem_buf(cert.data(), -1);
     THROW_BAD_ALLOC_IF_NULL(bio);

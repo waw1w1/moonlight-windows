@@ -6,6 +6,12 @@
 #include "utils.h"
 
 #include <QtMath>
+#include <limits>
+#ifdef Q_OS_WIN
+#include "devicevibration.h"
+#include "xboxusb.h"
+#include <SDL_syswm.h>
+#endif
 
 // How long the Start button must be pressed to toggle mouse emulation
 #define MOUSE_EMULATION_LONG_PRESS_TIME 750
@@ -52,17 +58,34 @@ SdlInputHandler::findStateForGamepad(SDL_JoystickID id)
     return nullptr;
 }
 
-void SdlInputHandler::releaseIslandInputs()
+void SdlInputHandler::cancelTouchContacts()
 {
-    raiseAllKeys();
     for (SDL_TimerID timer : {m_LongPressTimer, m_DragTimer, m_LeftButtonReleaseTimer, m_RightButtonReleaseTimer})
         if (timer) SDL_RemoveTimer(timer);
     m_DragTimer = m_LongPressTimer = m_LeftButtonReleaseTimer = m_RightButtonReleaseTimer = 0;
     m_DragButton = 0;
     m_NumFingersDown = 0;
+    SDL_zero(m_TouchDownEvent);
+    SDL_zero(m_LastTouchDownEvent);
+    SDL_zero(m_LastTouchUpEvent);
+    m_PadContacts.clear();
+    m_Coasting = false;
+    m_PadGesture = PadGesture::Pending;
+    m_SuppressPadTap = false;
     if (LiGetHostFeatureFlags() & LI_FF_PEN_TOUCH_EVENTS)
         LiSendTouchEvent(LI_TOUCH_EVENT_CANCEL_ALL, 0, 0, 0, 0, 0, 0, LI_ROT_UNKNOWN);
-    for (int button : {BUTTON_LEFT, BUTTON_MIDDLE, BUTTON_RIGHT, BUTTON_X1, BUTTON_X2})
+    for (int button : {BUTTON_LEFT, BUTTON_MIDDLE, BUTTON_RIGHT})
+        LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, button);
+}
+
+void SdlInputHandler::releaseIslandInputs()
+{
+    raiseAllKeys();
+#ifdef Q_OS_WIN
+    m_KeyboardTaps.clear();
+#endif
+    cancelTouchContacts();
+    for (int button : {BUTTON_X1, BUTTON_X2})
         LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, button);
     for (auto& pad : m_GamepadState) {
         if (!pad.controller) continue;
@@ -73,6 +96,9 @@ void SdlInputHandler::releaseIslandInputs()
         }
         pad.buttons = pad.lt = pad.rt = 0;
         pad.lsX = pad.lsY = pad.rsX = pad.rsY = 0;
+#ifdef Q_OS_WIN
+        SDL_zero(pad.rawStick);
+#endif
     }
     for (auto& pad : m_GamepadState)
         if (pad.controller) sendGamepadState(&pad);
@@ -84,8 +110,12 @@ void SdlInputHandler::sendGamepadState(GamepadState* state)
 
     // Handle Select+PS as the clickpad button on PS4/5 controllers without a clickpad mapping
     int buttons = state->buttons;
+    int clickpadChord = BACK_FLAG | SPECIAL_FLAG;
+#ifdef Q_OS_WIN
+    if (state->deviceMotionClickpad) clickpadChord = BACK_FLAG | LB_FLAG;
+#endif
     if (state->clickpadButtonEmulationEnabled) {
-        if (state->buttons == (BACK_FLAG | SPECIAL_FLAG)) {
+        if (state->buttons == clickpadChord) {
             buttons = MISC_FLAG;
             state->emulatedClickpadButtonDown = true;
         }
@@ -197,6 +227,16 @@ Uint32 SdlInputHandler::mouseEmulationTimerCallback(Uint32 interval, void *param
         rawY = -gamepad->rsY;
     }
 
+    int scrollStick = SDL_AtomicGet(&gamepad->scrollStick);
+    if (scrollStick != 0) {
+        bool right = scrollStick == 1;
+        int scrollX = right ? gamepad->rsX : gamepad->lsX;
+        int scrollY = right ? gamepad->rsY : gamepad->lsY;
+        if (qAbs(scrollY) > 8192) LiSendHighResScrollEvent(short(scrollY / 512));
+        if (qAbs(scrollX) > 8192) LiSendHighResHScrollEvent(short(scrollX / 512));
+        rawX = right ? gamepad->lsX : gamepad->rsX;
+        rawY = -(right ? gamepad->lsY : gamepad->rsY);
+    }
     float deltaX;
     float deltaY;
 
@@ -247,8 +287,30 @@ void SdlInputHandler::handleControllerAxisEvent(SDL_ControllerAxisEvent* event)
     SDL_Event nextEvent;
     bool dirty = false;
     for (;;) {
+#ifndef Q_OS_WIN
+        if (event->axis <= SDL_CONTROLLER_AXIS_RIGHTY && qAbs(int(event->value)) < 32767 * m_GamepadDeadzone / 100)
+            event->value = 0;
+#endif
         switch (event->axis)
         {
+#ifdef Q_OS_WIN
+            case SDL_CONTROLLER_AXIS_LEFTX:
+            case SDL_CONTROLLER_AXIS_LEFTY:
+            case SDL_CONTROLLER_AXIS_RIGHTX:
+            case SDL_CONTROLLER_AXIS_RIGHTY: {
+                state->rawStick[event->axis] = event->value;
+                const bool right = event->axis >= SDL_CONTROLLER_AXIS_RIGHTX;
+                const int offset = right ? SDL_CONTROLLER_AXIS_RIGHTX : SDL_CONTROLLER_AXIS_LEFTX;
+                auto normalize = [](short v) { return v / (v < 0 ? 32768.0 : 32767.0); };
+                const double x = normalize(state->rawStick[offset]);
+                const double y = normalize(state->rawStick[offset+1]);
+                const double radius = qMax(1, m_GamepadDeadzone) / 100.0;
+                const bool active = x*x + y*y > radius*radius;
+                updateAnalogStickAxis(right ? state->rsX : state->lsX, active ? short(x * 32766) : 0, dirty);
+                updateAnalogStickAxis(right ? state->rsY : state->lsY, active ? short(-y * 32766) : 0, dirty);
+                break;
+            }
+#else
             case SDL_CONTROLLER_AXIS_LEFTX:
                 updateAnalogStickAxis(state->lsX, event->value, dirty);
                 break;
@@ -266,6 +328,7 @@ void SdlInputHandler::handleControllerAxisEvent(SDL_ControllerAxisEvent* event)
             case SDL_CONTROLLER_AXIS_RIGHTY:
                 updateAnalogStickAxis(state->rsY, -qMax(event->value, (short)-32767), dirty);
                 break;
+#endif
             case SDL_CONTROLLER_AXIS_TRIGGERLEFT:
                 updateTriggerAxis(state->lt, (unsigned char)(event->value * 255UL / 32767), dirty);
                 break;
@@ -457,6 +520,9 @@ void SdlInputHandler::handleControllerButtonEvent(SDL_ControllerButtonEvent* eve
 
 void SdlInputHandler::handleControllerSensorEvent(SDL_ControllerSensorEvent* event)
 {
+#ifdef Q_OS_WIN
+    if (m_MotionSuspended || (m_MotionResumedAt && Sint32(event->timestamp - m_MotionResumedAt) < 0)) return;
+#endif
     GamepadState* state = findStateForGamepad(event->which);
     if (state == NULL) {
         return;
@@ -497,6 +563,16 @@ void SdlInputHandler::handleControllerTouchpadEvent(SDL_ControllerTouchpadEvent*
         return;
     }
 
+    if (m_GamepadPadMouse && event->finger == 0) {
+        if (event->type == SDL_CONTROLLERTOUCHPADMOTION && state->padContact) {
+            LiSendMouseMoveEvent(short((event->x - state->padX) * m_StreamWidth),
+                                 short((event->y - state->padY) * m_StreamHeight));
+        }
+        state->padContact = event->type != SDL_CONTROLLERTOUCHPADUP;
+        state->padX = event->x;
+        state->padY = event->y;
+        return;
+    }
     uint8_t eventType;
     switch (event->type) {
     case SDL_CONTROLLERTOUCHPADDOWN:
@@ -616,6 +692,7 @@ void SdlInputHandler::handleControllerDeviceEvent(SDL_ControllerDeviceEvent* eve
             state->index = 0;
         }
 
+        SDL_AtomicSet(&state->scrollStick, m_ScrollStick);
         state->controller = controller;
         state->jsId = SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(state->controller));
 
@@ -703,6 +780,12 @@ void SdlInputHandler::handleControllerDeviceEvent(SDL_ControllerDeviceEvent* eve
         }
 
         uint32_t capabilities = 0;
+#ifdef Q_OS_WIN
+        state->isTouchGamepad = SDL_JoystickIsVirtual(event->which) && name && SDL_strcmp(name, "Moonbeam Touch Gamepad") == 0;
+        state->nativeRumble = (hapticCaps & ML_HAPTIC_GC_RUMBLE) != 0;
+        // Advertise hardware capability independently of live preference switches.
+        if (state->index == 0 && DeviceVibration::available()) capabilities |= LI_CCAP_RUMBLE;
+#endif
         if (SDL_GameControllerGetBindForAxis(state->controller, SDL_CONTROLLER_AXIS_TRIGGERLEFT).bindType == SDL_CONTROLLER_BINDTYPE_AXIS ||
             SDL_GameControllerGetBindForAxis(state->controller, SDL_CONTROLLER_AXIS_TRIGGERRIGHT).bindType == SDL_CONTROLLER_BINDTYPE_AXIS) {
             // We assume these are analog triggers if the binding is to an axis rather than a button
@@ -714,16 +797,16 @@ void SdlInputHandler::handleControllerDeviceEvent(SDL_ControllerDeviceEvent* eve
         if (hapticCaps & ML_HAPTIC_GC_TRIGGER_RUMBLE) {
             capabilities |= LI_CCAP_TRIGGER_RUMBLE;
         }
-        if (SDL_GameControllerGetNumTouchpads(state->controller) > 0) {
+        if (!m_GamepadPadMouse && SDL_GameControllerGetNumTouchpads(state->controller) > 0) {
             capabilities |= LI_CCAP_TOUCHPAD;
             if (SDL_GameControllerGetNumTouchpads(state->controller) > 1) {
                 capabilities |= LI_CCAP_DUAL_TOUCHPAD;
             }
         }
-        if (SDL_GameControllerHasSensor(state->controller, SDL_SENSOR_ACCEL)) {
+        if (m_GamepadSensors && SDL_GameControllerHasSensor(state->controller, SDL_SENSOR_ACCEL)) {
             capabilities |= LI_CCAP_ACCEL;
         }
-        if (SDL_GameControllerHasSensor(state->controller, SDL_SENSOR_GYRO)) {
+        if (m_GamepadSensors && SDL_GameControllerHasSensor(state->controller, SDL_SENSOR_GYRO)) {
             capabilities |= LI_CCAP_GYRO;
         }
         if (powerLevel != SDL_JOYSTICK_POWER_UNKNOWN || SDL_VERSION_ATLEAST(2, 24, 0)) {
@@ -790,6 +873,18 @@ void SdlInputHandler::handleControllerDeviceEvent(SDL_ControllerDeviceEvent* eve
 #endif
             type == LI_CTYPE_PS;
 
+#ifdef Q_OS_WIN
+        if (state->index == 0 && m_DeviceMotion && !(capabilities & (LI_CCAP_ACCEL | LI_CCAP_GYRO))) {
+            const unsigned deviceCaps = m_DeviceMotion->capabilities();
+            capabilities |= deviceCaps;
+            if (deviceCaps && type != LI_CTYPE_PS) {
+                type = LI_CTYPE_UNKNOWN;
+                state->clickpadButtonEmulationEnabled = true;
+                state->deviceMotionClickpad = true;
+            }
+        }
+        updateDeviceMotionSource();
+#endif
         LiSendControllerArrivalEvent(state->index, m_GamepadMask, type, supportedButtonFlags, capabilities);
 #else
 
@@ -810,6 +905,12 @@ void SdlInputHandler::handleControllerDeviceEvent(SDL_ControllerDeviceEvent* eve
                 SDL_RemoveTimer(state->mouseEmulationTimer);
             }
 
+#ifdef Q_OS_WIN
+            if (state->index == 0) {
+                m_LocalRumble = LocalRumble::None;
+                updateLocalRumble();
+            }
+#endif
             SDL_GameControllerClose(state->controller);
 
 #if !SDL_VERSION_ATLEAST(2, 0, 9)
@@ -837,6 +938,9 @@ void SdlInputHandler::handleControllerDeviceEvent(SDL_ControllerDeviceEvent* eve
 
             // Clear all remaining state from this slot
             SDL_memset(state, 0, sizeof(*state));
+#ifdef Q_OS_WIN
+            updateDeviceMotionSource();
+#endif
         }
     }
 }
@@ -870,9 +974,106 @@ void SdlInputHandler::handleJoystickArrivalEvent(SDL_JoyDeviceEvent* event)
     }
 }
 
+#ifdef Q_OS_WIN
+void SdlInputHandler::updateDeviceMotionSource()
+{
+    if (!m_DeviceMotion) return;
+    bool connected = false, native = false;
+    for (const auto& pad : m_GamepadState) {
+        if (!pad.controller || pad.index != 0) continue;
+        connected = true;
+        if (m_GamepadSensors && (SDL_GameControllerHasSensor(pad.controller, SDL_SENSOR_ACCEL) ||
+                                SDL_GameControllerHasSensor(pad.controller, SDL_SENSOR_GYRO)))
+            native = true;
+    }
+    if (!connected) m_DeviceAccelHz = m_DeviceGyroHz = 0;
+    m_DeviceMotion->setRate(LI_MOTION_TYPE_ACCEL, native ? 0 : m_DeviceAccelHz);
+    m_DeviceMotion->setRate(LI_MOTION_TYPE_GYRO, native ? 0 : m_DeviceGyroHz);
+}
+
+void SdlInputHandler::suspendDeviceMotion(bool suspended)
+{
+    if (m_MotionSuspended == suspended) return;
+    m_MotionSuspended = suspended;
+    if (m_DeviceMotion) m_DeviceMotion->suspend(suspended);
+    if (!suspended) m_MotionResumedAt = SDL_GetTicks();
+    for (auto& pad : m_GamepadState) {
+        if (!pad.controller) continue;
+        if (pad.accelReportPeriodMs && SDL_GameControllerHasSensor(pad.controller, SDL_SENSOR_ACCEL)) {
+            SDL_GameControllerSetSensorEnabled(pad.controller, SDL_SENSOR_ACCEL, suspended ? SDL_FALSE : SDL_TRUE);
+            pad.lastAccelEventData[0] = std::numeric_limits<float>::quiet_NaN();
+        }
+        if (pad.gyroReportPeriodMs && SDL_GameControllerHasSensor(pad.controller, SDL_SENSOR_GYRO)) {
+            SDL_GameControllerSetSensorEnabled(pad.controller, SDL_SENSOR_GYRO, suspended ? SDL_FALSE : SDL_TRUE);
+            if (suspended) LiSendControllerMotionEvent(uint8_t(pad.index), LI_MOTION_TYPE_GYRO, 0, 0, 0);
+            pad.lastGyroEventData[0] = std::numeric_limits<float>::quiet_NaN();
+        }
+    }
+}
+
+void SdlInputHandler::updateDeviceRotation()
+{
+    if (!m_DeviceMotion || !m_Window) return;
+    SDL_SysWMinfo info{};
+    SDL_VERSION(&info.version);
+    if (!SDL_GetWindowWMInfo(m_Window, &info)) return;
+    MONITORINFOEXW monitor{};
+    monitor.cbSize = sizeof(monitor);
+    DEVMODEW mode{};
+    mode.dmSize = sizeof(mode);
+    if (GetMonitorInfoW(MonitorFromWindow(info.info.win.window, MONITOR_DEFAULTTONEAREST), &monitor) &&
+        EnumDisplaySettingsW(monitor.szDevice, ENUM_CURRENT_SETTINGS, &mode))
+        m_DeviceMotion->setRotation(mode.dmDisplayOrientation);
+}
+
+void SdlInputHandler::applyRumblePreferences(const StreamingPreferences& prefs)
+{
+    const int touch = prefs.touchGamepadEnabled && !prefs.onlyStickButtons && prefs.touchGamepadVibration ? 100 : 0;
+    const int fallback = prefs.deviceVibrationFallback ? prefs.deviceVibrationStrength : 0;
+    if (m_TouchStrength == touch && m_FallbackStrength == fallback) return;
+    m_TouchStrength = touch;
+    m_FallbackStrength = fallback;
+    updateLocalRumble();
+}
+
+void SdlInputHandler::updateLocalRumble()
+{
+    if (!DeviceVibration::available()) return;
+    const int strength = m_LocalRumble == LocalRumble::Touch ? m_TouchStrength :
+                         m_LocalRumble == LocalRumble::Fallback ? m_FallbackStrength : 0;
+    const Uint32 elapsed = SDL_GetTicks() - m_LocalRumbleStart;
+    const unsigned remaining = (m_LocalLow || m_LocalHigh) && elapsed < 60000 ? 60000 - elapsed : 0;
+    DeviceVibration::play(remaining ? DeviceVibration::amplitude(m_LocalLow, m_LocalHigh, strength) : 0, remaining);
+}
+#endif
+
 void SdlInputHandler::rumble(unsigned short controllerNumber, unsigned short lowFreqMotor, unsigned short highFreqMotor)
 {
-    // Make sure the controller number is within our supported count
+#ifdef Q_OS_WIN
+    bool physical = false, native = false, touch = false;
+    for (auto& pad : m_GamepadState) {
+        if (!pad.controller || pad.index != controllerNumber) continue;
+        if (pad.isTouchGamepad) {
+            touch = true;
+            continue;
+        }
+        physical = true;
+        if (pad.nativeRumble && SDL_GameControllerRumble(pad.controller,
+                uint16_t(lowFreqMotor * m_RumbleStrength / 100),
+                uint16_t(highFreqMotor * m_RumbleStrength / 100), 30000) == 0)
+            native = true;
+    }
+    if (controllerNumber == 0) {
+        m_LocalRumble = native ? LocalRumble::None : physical ? LocalRumble::Fallback :
+                        touch ? LocalRumble::Touch : LocalRumble::None;
+        m_LocalLow = lowFreqMotor;
+        m_LocalHigh = highFreqMotor;
+        m_LocalRumbleStart = SDL_GetTicks();
+        updateLocalRumble();
+    }
+#else
+    lowFreqMotor = uint16_t(lowFreqMotor * m_RumbleStrength / 100);
+    highFreqMotor = uint16_t(highFreqMotor * m_RumbleStrength / 100);
     if (controllerNumber >= MAX_GAMEPADS) {
         return;
     }
@@ -927,6 +1128,7 @@ void SdlInputHandler::rumble(unsigned short controllerNumber, unsigned short low
                              SDL_HAPTIC_INFINITY);
     }
 #endif
+#endif
 }
 
 void SdlInputHandler::rumbleTriggers(uint16_t controllerNumber, uint16_t leftTrigger, uint16_t rightTrigger)
@@ -938,7 +1140,9 @@ void SdlInputHandler::rumbleTriggers(uint16_t controllerNumber, uint16_t leftTri
 
 #if SDL_VERSION_ATLEAST(2, 0, 14)
     if (m_GamepadState[controllerNumber].controller != nullptr) {
-        SDL_GameControllerRumbleTriggers(m_GamepadState[controllerNumber].controller, leftTrigger, rightTrigger, 30000);
+        SDL_GameControllerRumbleTriggers(m_GamepadState[controllerNumber].controller,
+                                        uint16_t(leftTrigger * m_RumbleStrength / 100),
+                                        uint16_t(rightTrigger * m_RumbleStrength / 100), 30000);
     }
 #endif
 }
@@ -960,18 +1164,33 @@ void SdlInputHandler::setMotionEventState(uint16_t controllerNumber, uint8_t mot
     }
 
 #if SDL_VERSION_ATLEAST(2, 0, 14)
-    if (m_GamepadState[controllerNumber].controller != nullptr) {
+#ifdef Q_OS_WIN
+    if (controllerNumber == 0 && m_DeviceMotion) {
+        if (motionType == LI_MOTION_TYPE_ACCEL) m_DeviceAccelHz = reportRateHz;
+        if (motionType == LI_MOTION_TYPE_GYRO) m_DeviceGyroHz = reportRateHz;
+        updateDeviceMotionSource();
+    }
+#endif
+    if (!m_GamepadSensors) reportRateHz = 0;
+#ifdef Q_OS_WIN
+    reportRateHz = qMin<uint16_t>(200, reportRateHz);
+    const bool enableSensor = reportRateHz && !m_MotionSuspended;
+#else
+    const bool enableSensor = reportRateHz != 0;
+#endif
+    for (auto& pad : m_GamepadState) {
+        if (!pad.controller || pad.index != controllerNumber) continue;
         uint32_t reportPeriodMs = reportRateHz ? SDL_max(1000U / reportRateHz, 1U) : 0;
 
         switch (motionType) {
         case LI_MOTION_TYPE_ACCEL:
-            m_GamepadState[controllerNumber].accelReportPeriodMs = reportPeriodMs;
-            SDL_GameControllerSetSensorEnabled(m_GamepadState[controllerNumber].controller, SDL_SENSOR_ACCEL, reportRateHz ? SDL_TRUE : SDL_FALSE);
+            pad.accelReportPeriodMs = reportPeriodMs;
+            SDL_GameControllerSetSensorEnabled(pad.controller, SDL_SENSOR_ACCEL, enableSensor ? SDL_TRUE : SDL_FALSE);
             break;
 
         case LI_MOTION_TYPE_GYRO:
-            m_GamepadState[controllerNumber].gyroReportPeriodMs = reportPeriodMs;
-            SDL_GameControllerSetSensorEnabled(m_GamepadState[controllerNumber].controller, SDL_SENSOR_GYRO, reportRateHz ? SDL_TRUE : SDL_FALSE);
+            pad.gyroReportPeriodMs = reportPeriodMs;
+            SDL_GameControllerSetSensorEnabled(pad.controller, SDL_SENSOR_GYRO, enableSensor ? SDL_TRUE : SDL_FALSE);
             break;
         }
     }
@@ -1010,6 +1229,12 @@ void SdlInputHandler::setAdaptiveTriggers(uint16_t controllerNumber, DualSenseOu
 
 QString SdlInputHandler::getUnmappedGamepads()
 {
+#ifdef Q_OS_WIN
+    if (!SDL_WasInit(SDL_INIT_JOYSTICK)) {
+        const auto* prefs = StreamingPreferences::get();
+        XboxUsb::configure(prefs->xboxUsbDriver, prefs->xboxUsbClaimRecognized);
+    }
+#endif
     QString ret;
 
     if (SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER) != 0) {

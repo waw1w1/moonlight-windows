@@ -19,6 +19,12 @@
 
 IAudioRenderer* Session::createAudioRenderer(const POPUS_MULTISTREAM_CONFIGURATION opusConfig)
 {
+#ifdef Q_OS_WIN
+    // The Windows SDL2 compatibility runtime forwards these hints to SDL3 WASAPI.
+    // Both the capability probe and the real audio device must use the same path.
+    SDL_SetHint("SDL_AUDIO_DEVICE_STREAM_ROLE", "Game");
+    SDL_SetHint("SDL_AUDIO_DEVICE_RAW_STREAM", m_Preferences->allowSystemAudioEffects ? "0" : "1");
+#endif
     // Handle explicit ML_AUDIO setting and fail if the requested backend fails
     QString mlAudio = qgetenv("ML_AUDIO").toLower();
     if (mlAudio == "sdl") {

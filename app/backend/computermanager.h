@@ -231,7 +231,7 @@ public:
 
     QString generatePinString();
 
-    void pairHost(NvComputer* computer, QString pin);
+    void pairHost(NvComputer* computer, QString pin, std::shared_ptr<std::atomic_bool> cancelled = {});
 
     void quitRunningApp(NvComputer* computer, int expectedId = -1);
 

@@ -227,8 +227,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="66"/>
-        <source>This PC&apos;s Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>Bu bilgisayarın İnternet bağlantısı Moonlight&apos;ı engelliyor. İnternet üzerinden akış, bu ağa bağlıyken çalışmayabilir.</translation>
+        <source>This PC&apos;s Internet connection is blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
+        <translation>Bu bilgisayarın İnternet bağlantısı Moonbeam&apos;ı engelliyor. İnternet üzerinden akış, bu ağa bağlıyken çalışmayabilir.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="69"/>
@@ -272,8 +272,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="225"/>
-        <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-        <translation>%1&apos;deki olan GeForce Experience sürümü Moonlight&apos;ın bu derlemesi tarafından desteklenmiyor. %1&apos;den yayın sağlamak için Moonlight&apos;ı güncellemeniz gerekir.</translation>
+        <source>The version of GeForce Experience on %1 is not supported by this build of Moonbeam. You must update Moonbeam to stream from %1.</source>
+        <translation>%1&apos;deki olan GeForce Experience sürümü Moonbeam&apos;ın bu derlemesi tarafından desteklenmiyor. %1&apos;den yayın sağlamak için Moonbeam&apos;ı güncellemeniz gerekir.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="324"/>
@@ -282,8 +282,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="335"/>
-        <source>This network does not appear to be blocking Moonlight. If you still have trouble connecting, check your PC&apos;s firewall settings.</source>
-        <translation>Bu ağ Moonlight&apos;ı engellemiyor gibi görünüyor. Hala bağlantı sorunu yaşıyorsanız, bilgisayarınızın güvenlik duvarı ayarlarını kontrol edin.</translation>
+        <source>This network does not appear to be blocking Moonbeam. If you still have trouble connecting, check your PC&apos;s firewall settings.</source>
+        <translation>Bu ağ Moonbeam&apos;ı engellemiyor gibi görünüyor. Hala bağlantı sorunu yaşıyorsanız, bilgisayarınızın güvenlik duvarı ayarlarını kontrol edin.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="335"/>
@@ -292,8 +292,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="339"/>
-        <source>Your PC&apos;s current network connection seems to be blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>PC&apos;nizin mevcut ağ bağlantısı Moonlight&apos;ı engelliyor gibi görünüyor. İnternet üzerinden akış, bu ağa bağlıyken çalışmayabilir.</translation>
+        <source>Your PC&apos;s current network connection seems to be blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
+        <translation>PC&apos;nizin mevcut ağ bağlantısı Moonbeam&apos;ı engelliyor gibi görünüyor. İnternet üzerinden akış, bu ağa bağlıyken çalışmayabilir.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="339"/>
@@ -302,8 +302,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="331"/>
-        <source>The network test could not be performed because none of Moonlight&apos;s connection testing servers were reachable from this PC. Check your Internet connection or try again later.</source>
-        <translation>Moonlight&apos;ın bağlantı testi sunucularından hiçbirine bu bilgisayardan erişilemediği için ağ testi gerçekleştirilemedi. İnternet bağlantınızı kontrol edin veya daha sonra tekrar deneyin.</translation>
+        <source>The network test could not be performed because none of Moonbeam&apos;s connection testing servers were reachable from this PC. Check your Internet connection or try again later.</source>
+        <translation>Moonbeam&apos;ın bağlantı testi sunucularından hiçbirine bu bilgisayardan erişilemediği için ağ testi gerçekleştirilemedi. İnternet bağlantınızı kontrol edin veya daha sonra tekrar deneyin.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="170"/>
@@ -342,8 +342,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="324"/>
-        <source>Moonlight is testing your network connection to determine if any required ports are blocked.</source>
-        <translation>Moonlight, gerekli bağlantı noktalarının engellenip engellenmediğini belirlemek için ağ bağlantınızı test ediyor.</translation>
+        <source>Moonbeam is testing your network connection to determine if any required ports are blocked.</source>
+        <translation>Moonbeam, gerekli bağlantı noktalarının engellenip engellenmediğini belirlemek için ağ bağlantınızı test ediyor.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="351"/>
@@ -404,8 +404,8 @@
     <message>
         <location filename="../cli/quitstream.cpp" line="88"/>
         <location filename="../cli/startstream.cpp" line="89"/>
-        <source>Computer %1 has not been paired. Please open Moonlight to pair before streaming.</source>
-        <translation>%1 bilgisayarı eşleştirilmedi. Yayından önce eşleştirmek için lütfen Moonlight&apos;ı açın.</translation>
+        <source>Computer %1 has not been paired. Please open Moonbeam to pair before streaming.</source>
+        <translation>%1 bilgisayarı eşleştirilmedi. Yayından önce eşleştirmek için lütfen Moonbeam&apos;ı açın.</translation>
     </message>
     <message>
         <location filename="../cli/quitstream.cpp" line="102"/>
@@ -420,8 +420,8 @@
     </message>
     <message>
         <location filename="../cli/listapps.cpp" line="108"/>
-        <source>Computer %1 has not been paired. Please open Moonlight to pair before retrieving games list.</source>
-        <translation>%1 bilgisayarı eşleştirilmedi. Lütfen oyun listesini almadan önce eşleştirmek için Moonlight&apos;ı açın.</translation>
+        <source>Computer %1 has not been paired. Please open Moonbeam to pair before retrieving games list.</source>
+        <translation>%1 bilgisayarı eşleştirilmedi. Lütfen oyun listesini almadan önce eşleştirmek için Moonbeam&apos;ı açın.</translation>
     </message>
 </context>
 <context>
@@ -494,8 +494,8 @@
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="958"/>
-        <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-        <translation>%1 üzerindeki GeForce Experience sürümü, bu Moonlight yapısı tarafından desteklenmiyor. %1 kaynağından akış yapmak için Moonlight&apos;ı güncellemelisiniz.</translation>
+        <source>The version of GeForce Experience on %1 is not supported by this build of Moonbeam. You must update Moonbeam to stream from %1.</source>
+        <translation>%1 üzerindeki GeForce Experience sürümü, bu Moonbeam yapısı tarafından desteklenmiyor. %1 kaynağından akış yapmak için Moonbeam&apos;ı güncellemelisiniz.</translation>
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="963"/>
@@ -640,8 +640,8 @@
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="1187"/>
-        <source>An attached gamepad has no mapping and won&apos;t be usable. Visit the Moonlight help to resolve this.</source>
-        <translation>Takılı bir gamepad&apos;in haritalaması yoktur ve kullanılamayacaktır. Bunu çözmek için Moonlight yardımını ziyaret edin.</translation>
+        <source>An attached gamepad has no mapping and won&apos;t be usable. Visit the Moonbeam help to resolve this.</source>
+        <translation>Takılı bir gamepad&apos;in haritalaması yoktur ve kullanılamayacaktır. Bunu çözmek için Moonbeam yardımını ziyaret edin.</translation>
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="1205"/>
@@ -840,13 +840,13 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="929"/>
-        <source>Mute audio stream when Moonlight is not the active window</source>
-        <translation>Moonlight etkin pencere olmadığında ses akışını kapat</translation>
+        <source>Mute audio stream when Moonbeam is not the active window</source>
+        <translation>Moonbeam etkin pencere olmadığında ses akışını kapat</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="940"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
-        <translation>Yayından Alt+Tab ile çıktığınızda veya farklı bir pencereye tıkladığınızda Moonlight&apos;ın sesini kapatır.</translation>
+        <source>Mutes Moonbeam&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
+        <translation>Yayından Alt+Tab ile çıktığınızda veya farklı bir pencereye tıkladığınızda Moonbeam&apos;ın sesini kapatır.</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="989"/>
@@ -865,8 +865,8 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1160"/>
-        <source>You must restart Moonlight for this change to take effect</source>
-        <translation>Bu değişikliğin etkili olması için Moonlight&apos;ı yeniden başlatmanız gerekir</translation>
+        <source>You must restart Moonbeam for this change to take effect</source>
+        <translation>Bu değişikliğin etkili olması için Moonbeam&apos;ı yeniden başlatmanız gerekir</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1177"/>
@@ -945,8 +945,8 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1340"/>
-        <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonlight.</source>
-        <translation>NOT: Windows&apos;ta Ctrl+Alt+Del gibi belirli klavye kısayolları Moonlight dahil hiçbir uygulama tarafından engellenemez.</translation>
+        <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonbeam.</source>
+        <translation>NOT: Windows&apos;ta Ctrl+Alt+Del gibi belirli klavye kısayolları Moonbeam dahil hiçbir uygulama tarafından engellenemez.</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1403"/>
@@ -1000,13 +1000,13 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1501"/>
-        <source>Process gamepad input when Moonlight is in the background</source>
-        <translation>Moonlight arka plandayken gamepad verilerini işle</translation>
+        <source>Process gamepad input when Moonbeam is in the background</source>
+        <translation>Moonbeam arka plandayken gamepad verilerini işle</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1512"/>
-        <source>Allows Moonlight to capture gamepad inputs even if it&apos;s not the current window in focus</source>
-        <translation>Moonlight&apos;ın odaklanılan mevcut pencere olmasa bile gamepad verilerinin yakalamasını sağlar</translation>
+        <source>Allows Moonbeam to capture gamepad inputs even if it&apos;s not the current window in focus</source>
+        <translation>Moonbeam&apos;ın odaklanılan mevcut pencere olmasa bile gamepad verilerinin yakalamasını sağlar</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="949"/>
@@ -1192,6 +1192,47 @@
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>Engellenen bağlantıları otomatik olarak algıla (Önerilen)</translation>
     </message>
+    <message><source>Allows audio effects to function while streaming, but may increase audio latency</source><translation>Ses efektlerinin akış sırasında çalışmasına izin verir ancak ses gecikmesini artırabilir</translation></message>
+    <message><source>Allows the stream to be viewed (but not controlled) while multitasking</source><translation>Çoklu görev sırasında akışın görüntülenmesine (ancak kontrol edilmemesine) olanak tanır</translation></message>
+    <message><source>Amplify or reduce the vibration intensity on your device</source><translation>Cihazınızdaki titreşim yoğunluğunu artırın veya azaltın</translation></message>
+    <message><source>Automatic gamepad presence detection</source><translation>Oyun kumandası varlığını otomatik algıla</translation></message>
+    <message><source>Disable on-screen connection warning messages while streaming</source><translation>Akış sırasında ekrandaki bağlantı uyarı mesajlarını devre dışı bırakın</translation></message>
+    <message><source>Disable warning messages</source><translation>Uyarı mesajlarını devre dışı bırak</translation></message>
+    <message><source>Display a latency information message after the stream ends</source><translation>Akış sona erdikten sonra bir gecikme bilgi mesajı görüntüle</translation></message>
+    <message><source>Display real-time stream performance information while streaming</source><translation>Akış sırasında gerçek zamanlı akış performansı bilgilerini görüntüleyin</translation></message>
+    <message><source>Enable 5.1 or 7.1 surround sound for home-theater systems</source><translation>Ev-sinema sistemleri için 5.1 yada 7.1 surround sesi etkinleştir</translation></message>
+    <message><source>Enables a built-in USB driver for devices without native Xbox controller support</source><translation>Yerel Xbox oyun kumandası desteği olmayan cihazlar için yerleşik USB sürücüsünü etkinleştirir</translation></message>
+    <message><source>Enables supported hosts to request motion sensor data when emulating a gamepad with motion sensors. Disabling may slightly reduce power and network usage if motion sensors are not being used in game.</source><translation>Desteklenen ana bilgisayarların, hareket sensörlü bir oyun kumandasını taklit ederken hareket sensörü verilerini istemesine olanak tanır. Oyunda hareket sensörleri kullanılmıyorsa devre dışı bırakmak, güç ve ağ kullanımını bir miktar azaltabilir.</translation></message>
+    <message><source>Enabling this option may break right clicking on some buggy devices</source><translation>Bu seçeneği etkinleştirmek bazı hatalı cihazlarda sağ tıklamayı bozabilir</translation></message>
+    <message><source>Forces gamepad touchpad input to control the host mouse, even when emulating a gamepad with a touchpad.</source><translation>Dokunmatik yüzeyli bir oyun kumandasını taklit ederken bile, oyun kumandası dokunmatik yüzey girişini ana fareyi kontrol etmeye zorlar.</translation></message>
+    <message><source>Hide all virtual buttons except L3 and R3</source><translation>L3 ve R3 dışındaki tüm sanal düğmeleri gizle</translation></message>
+    <message><source>If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</source><translation>Etkinleştirilirse, dokunmatik ekran bir dokunmatik fare gibi davranır. Devre dışı bırakılırsa, dokunmatik ekran doğrudan fare imlecini kontrol eder.</translation></message>
+    <message><source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source><translation>Daha akıcı bir video akışı için artırın. Düşük uçlu cihazlarda daha iyi performans için azaltın.</translation></message>
+    <message><source>Increase for better image quality. Decrease to improve performance on slower connections.</source><translation>Daha iyi görüntü kalitesi için artırın. Daha yavaş bağlantılarda performansı artırmak için azaltın.</translation></message>
+    <message><source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source><translation>Görüntü netliğini artırmak için yükseltin. Düşük güçteki cihazlarda ve daha yavaş ağlarda daha iyi performans için azaltın.</translation></message>
+    <message><source>Language to use for Moonbeam</source><translation>Moonbeam için kullanılacak olan dil</translation></message>
+    <message><source>Long pressing the Start button will switch the gamepad into mouse mode</source><translation>Başlat düğmesine uzun süre basmak oyun kumandasını fare moduna geçirir</translation></message>
+    <message><source>Lower display refresh rates can save power at the expense of some additional video latency</source><translation>Daha düşük ekran yenileme hızları, bazı ek video gecikmeleri pahasına güç tasarrufu sağlayabilir</translation></message>
+    <message><source>Make the on-screen controls more/less transparent</source><translation>Ekrandaki kontrolleri daha fazla/daha az saydam hale getirin</translation></message>
+    <message><source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source><translation>Daha yeni çözücü bileşenleri, cihazınız destekliyorsa video bant genişliği gereksinimlerini azaltabilir. Ana yazılım veya GPU tarafından desteklenmiyorsa çözücü seçimleri göz ardı edilebilir.</translation></message>
+    <message><source>Note: Some games can enforce a larger deadzone than what Moonbeam is configured to use.</source><translation>Not: Bazı oyunlar Moonbeam'ın kullanmak üzere yapılandırıldığından daha büyük bir ölü bölge uygulayabilir.</translation></message>
+    <message><source>On-screen Controls Settings</source><translation>Ekran Kontrolleri Ayarları</translation></message>
+    <message><source>Play audio from the computer and this device</source><translation>Sesleri bilgisayardan ve bu cihazdan oynat</translation></message>
+    <message><source>Play audio on PC</source><translation>Sesleri bilgisayarda oynat</translation></message>
+    <message><source>Resets all on-screen controls to their default size and position</source><translation>Tüm ekran kontrollerini varsayılan boyutu ve pozisyonuna sıfırlar</translation></message>
+    <message><source>Select an analog stick to scroll when in mouse emulation mode</source><translation>Fare taklit etme kipindeyken kaydırmak için bir analog çubuk seçin</translation></message>
+    <message><source>Show virtual controller overlay on touchscreen</source><translation>Dokunmatik ekranda sanal denetleyici katmanını göster</translation></message>
+    <message><source>Smaller box art in the app grid allows more apps to be visible on screen</source><translation>Uygulama kılavuzunda küçük kutu resimleri, ekranda daha fazla uygulamanın görünmesini sağlar</translation></message>
+    <message><source>Specify how to balance video latency and smoothness</source><translation>Video gecikmesinin ve akıcılığının nasıl dengeleneceğini belirtin</translation></message>
+    <message><source>Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</source><translation>Oyun ve PC GPU desteklediğinde HDR akışı gerçekleştirin. HDR, HEVC Main 10 kodlama desteğine sahip bir GPU gerektirir.</translation></message>
+    <message><source>Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can't support it</source><translation>90 veya 120 FPS yayın yapmak ileri teknoloji cihazlarda gecikmeyi azaltabilir ancak bunu desteklemeyen cihazlarda gecikmeye veya kararsızlığa neden olabilir</translation></message>
+    <message><source>Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</source><translation>Oyun kumandaları ve ekran kontrolleri için A/B ve X/Y yüzey düğmelerini değiştirir</translation></message>
+    <message><source>This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</source><translation>Bu fare hızlandırmanın uzak masaüstü kullanımı için daha doğal davranmasını sağlayabilir, ancak birçok oyunla uyumsuzdur.</translation></message>
+    <message><source>This will cause loss of detail in light and dark areas if your device doesn't properly display full range video content.</source><translation>Cihazınız tam kapsamlı video içeriğini düzgün şekilde görüntülemiyorsa, bu durum aydınlık ve karanlık alanlarda ayrıntı kaybına neden olacaktır.</translation></message>
+    <message><source>Unchecking this option forces a gamepad to always be present</source><translation>Bu seçeneğin işaretini kaldırmak, oyun kumandasının her zaman mevcut olmasını sağlar</translation></message>
+    <message><source>Use Moonbeam's USB driver for all supported gamepads, even if native Xbox controller support is present</source><translation>Yerel Xbox oyun kumandası desteği mevcut olsa bile desteklenen tüm oyun kumandaları için Moonbeam'ın USB sürücüsünü kullan</translation></message>
+    <message><source>Vibrates your device to emulate rumble for the on-screen controls</source><translation>Ekrandaki kontrollerde gürültüyü taklit etmek için cihazınızı titretir</translation></message>
+    <message><source>Vibrates your device to emulate rumble if your gamepad does not support it</source><translation>Oyun kumandanız desteklemiyorsa, gürültüyü taklit etmek için cihazınızı titreştirir</translation></message>
 </context>
 <context>
     <name>StreamSegue</name>
@@ -1218,8 +1259,8 @@
     </message>
     <message>
         <location filename="../gui/StreamSegue.qml" line="65"/>
-        <source>This PC&apos;s Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>Bu bilgisayarın İnternet bağlantısı Moonlight&apos;ı engelliyor. Bu ağa bağlıyken İnternet üzerinden yayın akışı çalışmayabilir.</translation>
+        <source>This PC&apos;s Internet connection is blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
+        <translation>Bu bilgisayarın İnternet bağlantısı Moonbeam&apos;ı engelliyor. Bu ağa bağlıyken İnternet üzerinden yayın akışı çalışmayabilir.</translation>
     </message>
     <message>
         <location filename="../gui/StreamSegue.qml" line="168"/>
@@ -1266,8 +1307,8 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="366"/>
-        <source>Update available for Moonlight: Version %1</source>
-        <translation>Moonlight için güncelleme mevcut: Sürüm %1</translation>
+        <source>Update available for Moonbeam: Version %1</source>
+        <translation>Moonbeam için güncelleme mevcut: Sürüm %1</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="413"/>
@@ -1281,13 +1322,13 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="468"/>
-        <source>This version of Moonlight isn&apos;t optimized for your PC. Please download the &apos;%1&apos; version of Moonlight for the best streaming performance.</source>
-        <translation>Moonlight&apos;ın bu sürümü bilgisayarınız için optimize edilmemiştir. En iyi yayın performansı için lütfen Moonlight&apos;ın &apos;%1&apos; sürümünü indirin.</translation>
+        <source>This version of Moonbeam isn&apos;t optimized for your PC. Please download the &apos;%1&apos; version of Moonbeam for the best streaming performance.</source>
+        <translation>Moonbeam&apos;ın bu sürümü bilgisayarınız için optimize edilmemiştir. En iyi yayın performansı için lütfen Moonbeam&apos;ın &apos;%1&apos; sürümünü indirin.</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="477"/>
-        <source>Moonlight detected gamepads without a mapping:</source>
-        <translation>Moonlight haritalama olmayan oyun kumandalarını algıladı:</translation>
+        <source>Moonbeam detected gamepads without a mapping:</source>
+        <translation>Moonbeam haritalama olmayan oyun kumandalarını algıladı:</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="390"/>
@@ -1296,8 +1337,8 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="451"/>
-        <source>No functioning hardware accelerated video decoder was detected by Moonlight. Your streaming performance may be severely degraded in this configuration.</source>
-        <translation>Moonlight tarafından çalışan bir donanım hızlandırmalı video kod çözücü algılanmadı. Bu yapılandırmada yayın performansınız ciddi şekilde düşebilir.</translation>
+        <source>No functioning hardware accelerated video decoder was detected by Moonbeam. Your streaming performance may be severely degraded in this configuration.</source>
+        <translation>Moonbeam tarafından çalışan bir donanım hızlandırmalı video kod çözücü algılanmadı. Bu yapılandırmada yayın performansınız ciddi şekilde düşebilir.</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="453"/>

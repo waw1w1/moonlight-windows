@@ -1,4 +1,5 @@
 #include "session.h"
+#include "streamutils.h"
 #include <QPainter>
 #include <QPainterPath>
 #include <QPicture>
@@ -6,9 +7,15 @@
 #include <QEasingCurve>
 #include <cmath>
 #include <QSettings>
+#include <QProcess>
+#include <QDir>
 #include <chrono>
 
 #ifdef Q_OS_WIN
+#include "input/devicevibration.h"
+#include "input/windowspen.h"
+#include "input/xboxusb.h"
+#include <SDL_syswm.h>
 namespace
 {
 enum Action {
@@ -39,6 +46,8 @@ enum Action {
     DesktopWidth,
     DesktopHeight,
     DesktopHz,
+    ScreenPad, PadOpacity, PadLayout, SuperToggle, SideButtons, Stretch, CompactWindow, Keyboard, ScrollStick, Vibration,
+    SystemAudioEffects, TouchVibration, FallbackVibration, FallbackStrength, UnlockFps, VolumeKeys,
     FirstOption
 };
 const QColor Ink(242, 248, 255), Secondary(220, 232, 243), RowFill(255, 255, 255, 19);
@@ -121,6 +130,26 @@ void Session::applyLivePreference(const char* key, bool value)
         m_Preferences->setProperty(key, value);
 }
 
+void Session::addLatencyTotals(const VIDEO_STATS& stats)
+{
+    m_FinalStats.decodedFrames += stats.decodedFrames;
+    m_FinalStats.renderedFrames += stats.renderedFrames;
+    m_FinalStats.totalDecodeTimeUs += stats.totalDecodeTimeUs;
+    m_FinalStats.totalPacerTimeUs += stats.totalPacerTimeUs;
+    m_FinalStats.totalRenderTimeUs += stats.totalRenderTimeUs;
+}
+
+QString Session::latencySummary() const
+{
+    if (!m_Preferences->showLatencySummary || !m_FinalStats.decodedFrames || !m_FinalStats.renderedFrames) return {};
+    double decode = m_FinalStats.totalDecodeTimeUs / (1000. * m_FinalStats.decodedFrames);
+    double display = (m_FinalStats.totalPacerTimeUs + m_FinalStats.totalRenderTimeUs) / (1000. * m_FinalStats.renderedFrames);
+    QString codec = m_ActiveVideoFormat & VIDEO_FORMAT_MASK_AV1 ? "AV1" :
+                    m_ActiveVideoFormat & VIDEO_FORMAT_MASK_H265 ? "HEVC" : "H.264";
+    if (m_ActiveVideoFormat & VIDEO_FORMAT_MASK_10BIT) codec += " 10-bit";
+    return tr("Client latency %1 ms · Decode %2 ms [%3]").arg(number(decode + display), number(decode), codec);
+}
+
 void Session::togglePinnedStats()
 {
     m_Pinned = !m_Pinned;
@@ -152,7 +181,7 @@ void Session::drawConnectionCover(double opacity)
 
 void Session::drawMouseModeStatus()
 {
-    if (m_MouseEmulationRefCount == 0) {
+    if (m_Compact || m_MouseEmulationRefCount == 0) {
         m_OverlayManager.setGraphicSurface(Overlay::OverlayStatusUpdate, nullptr);
         return;
     }
@@ -175,7 +204,7 @@ void Session::drawPinnedStats()
 {
     if (!m_IslandReady)
         return;
-    if (!m_Pinned || !m_Sample.timeMs) {
+    if (m_Compact || !m_Pinned || !m_Sample.timeMs) {
         if (m_OverlayManager.isOverlayEnabled(Overlay::OverlayDebug))
             m_OverlayManager.setGraphicSurface(Overlay::OverlayDebug, nullptr);
         return;
@@ -229,6 +258,15 @@ void Session::refreshIslandSample()
 
 void Session::pollIsland()
 {
+    XboxUsb::refresh();
+    m_TouchGamepad.pollNavigation(m_LastWindowSize, SDL_GetTicks());
+    if (m_TouchGamepad.editing() && m_TouchGamepad.dirty) drawTouchGamepad();
+    if (m_KeyboardOpened.isValid() && m_KeyboardOpened.elapsed() >= (m_KeyboardSeen ? 400 : 2500)) {
+        if (FindWindowW(L"OSKMainClass", nullptr)) {
+            m_KeyboardSeen = true;
+            m_KeyboardOpened.restart();
+        } else stopStreamTextInput();
+    }
     if (!m_IslandReady)
         return;
     const auto now = m_SessionTime.elapsed();
@@ -258,8 +296,11 @@ void Session::pollIsland()
         settings.beginGroup("superScreen/" + m_Computer->uuid);
         m_SuperMode = settings.value("mode", m_SuperMode).toString();
         m_DesktopSize = settings.value("size", m_DesktopSize).toSize();
-        if (result.first)
-            m_DraftFps = m_DesktopHz = settings.value("hz", m_DraftDesktopHz).toInt();
+        if (result.first) {
+            m_SuperEnabled = settings.value("enabled").toBool();
+            m_DesktopHz = settings.value("hz", m_DraftDesktopHz).toInt();
+            m_DraftFps = m_SuperEnabled ? m_DesktopHz : m_Preferences->fps;
+        }
         drawIsland();
     }
     if (m_QuitTimer.isValid() && m_QuitTimer.elapsed() >= 4000) {
@@ -268,7 +309,7 @@ void Session::pollIsland()
     }
 }
 
-void Session::updateLiveDesktop()
+void Session::updateLiveDesktop(bool enabled)
 {
     if (m_DisplayUpdate.valid())
         return;
@@ -290,16 +331,17 @@ void Session::updateLiveDesktop()
                 || NvHTTP::getCurrentGame(info) != app
                 || NvHTTP::getXmlString(info, "SunshineSuperScreenVersion") != "1")
                 return { false, tr("Host or session changed") };
-            const auto query = QString(
+            const auto query = enabled ? QString(
                 "sunshineSuperScreen=1&superScreenMode=%1&superScreenWidth=%2&superScreenHeight=%3&superScreenHz=%4")
                                    .arg(mode)
                                    .arg(size.width())
                                    .arg(size.height())
-                                   .arg(hz);
+                                   .arg(hz) : QStringLiteral("sunshineSuperScreen=0");
             const auto response = http.openConnectionToString(http.m_BaseUrlHttps, "superscreen", query, 5000);
             NvHTTP::verifyResponseStatus(response);
             QSettings settings;
             settings.beginGroup("superScreen/" + uuid);
+            settings.setValue("enabled", enabled);
             settings.setValue("mode", mode);
             settings.setValue("size", size);
             settings.setValue("hz", hz);
@@ -375,6 +417,9 @@ void Session::setIslandOpen(bool open)
     if (open && m_CoverFade.isValid())
         drawConnectionCover(0);
     if (open) {
+        stopStreamTextInput();
+        if (m_PenInput) m_PenInput->cancel();
+        m_TouchGamepad.release();
         m_PreviousCapture = m_InputHandler->isCaptureActive();
         m_InputHandler->releaseIslandInputs();
         m_InputHandler->setCaptureActive(false);
@@ -386,6 +431,7 @@ void Session::setIslandOpen(bool open)
         m_NumberField = -1;
         m_ExpandedChoice = m_VisibleChoices = -1;
         m_PictureChanges.clear();
+        refreshDisplayFrameRates();
         m_NavAxes.clear();
         m_IslandMessage = m_AudioExitUnavailable ? tr("Exit mute unavailable on this host") : QString();
         m_Page = IslandPage::Status;
@@ -399,7 +445,11 @@ void Session::setIslandOpen(bool open)
         m_QuitTimer.invalidate();
     }
     m_TransitionFrom = m_Expansion;
+    m_DragSlider = -1;
     m_IslandOpen = open;
+    m_InputHandler->suspendDeviceMotion(open || m_Compact || m_TouchGamepad.editing());
+    m_TouchGamepad.dirty = true;
+    drawTouchGamepad();
     m_IslandTransition.start();
     m_IslandIdle.start();
     m_OrbDimmed = false;
@@ -417,7 +467,7 @@ void Session::changeIslandPage(int index)
     m_Scroll = 0;
     m_EditingPicture = false;
     m_ExpandedChoice = m_VisibleChoices = -1;
-    m_BitrateDrag = false;
+    m_DragSlider = -1;
     m_NumberField = -1;
     m_IslandMessage.clear();
     m_QuitTimer.invalidate();
@@ -463,6 +513,19 @@ QPicture Session::paintIslandPage(qreal inner, qreal dt, qreal& contentHeight)
         label(b, { 8, y, inner * .42 - 8, 23 }, name, 14, false, left, Secondary);
         label(b, { inner * .40, y, inner * .60 - 8, 23 }, value, 14, true, right);
         y += 25;
+    };
+    const auto sliderRow = [&](int id, const QString& title, const QString& amount, int value, int minimum, int maximum) {
+        QRectF slider(0, y, inner, 62);
+        m_Hits.append({ id, slider });
+        glass(b, slider, 18, RowFill);
+        label(b, { 14, y + 3, inner / 2, 27 }, title, 15, true);
+        label(
+            b, { inner / 2, y + 3, inner / 2 - 14, 27 }, amount, 14, true, right);
+        const qreal knob = 19 + (inner - 38) * qBound(0., (value - minimum) / double(maximum - minimum), 1.);
+        glass(b, { 18, y + 38, inner - 36, 9 }, 4.5, QColor(255, 255, 255, 40));
+        glass(b, { 18, y + 38, qMax(2., knob - 18), 9 }, 4.5, QColor(123, 211, 231, 135));
+        glass(b, { knob - 9, y + 33, 18, 19 }, 9, QColor(229, 246, 255, 200));
+        y += 68;
     };
     const auto button = [&](int id, const QString& name, const QString& value = {}, int checked = -1) {
         QRectF bounds(0, y, inner, 50);
@@ -607,8 +670,11 @@ QPicture Session::paintIslandPage(qreal inner, qreal dt, qreal& contentHeight)
             y += 6;
             button(EditPicture, tr("Adjust picture settings"), QStringLiteral("›"));
         } else if (m_Page == IslandPage::Picture) {
+            heading(tr("Applies immediately"));
+            button(Stretch, tr("Stretch video to fill window"), {}, m_Preferences->stretchVideo);
+            if (m_SupportsSuper)
+                button(SuperToggle, tr("Super Screen"), {}, m_SuperEnabled);
             if (m_SupportsSuper && m_SuperEnabled) {
-                heading(tr("Applies immediately"));
                 choice(SuperMode, tr("Desktop mode"));
                 const auto numeric = [&](int id, const QString& name, int value) {
                     button(id, name, m_NumberField == id ? m_NumberText + QStringLiteral("│") : QString::number(value));
@@ -624,26 +690,18 @@ QPicture Session::paintIslandPage(qreal inner, qreal dt, qreal& contentHeight)
             }
             heading(tr("Applies after reconnecting"));
             choice(Resolution, tr("Resolution"));
-            if (!m_SuperEnabled)
+            if (!m_SuperEnabled) {
+                button(UnlockFps, tr("Unlock additional frame rates"), {}, pref("unlockFrameRates").toBool());
                 choice(FrameRate, tr("Target frame rate"));
-            else
+            } else
                 metric(tr("Target frame rate"), QString::number(m_DraftFps) + " FPS");
-            QRectF slider(0, y, inner, 62);
-            m_Hits.append({ Bitrate, slider });
-            glass(b, slider, 18, RowFill);
-            label(b, { 14, y + 3, inner / 2, 27 }, tr("Bitrate"), 15, true);
-            label(
-                b, { inner / 2, y + 3, inner / 2 - 14, 27 }, number(m_DraftBitrate / 1000.) + " Mbps", 14, true, right);
-            const int maxRate = m_Preferences->unlockBitrate ? 500000 : qMax(150000, m_StreamConfig.bitrate);
-            const qreal knob = 19 + (inner - 38) * qBound(0., (m_DraftBitrate - 500.) / (maxRate - 500.), 1.);
-            glass(b, { 18, y + 38, inner - 36, 9 }, 4.5, QColor(255, 255, 255, 40));
-            glass(b, { 18, y + 38, qMax(2., knob - 18), 9 }, 4.5, QColor(123, 211, 231, 135));
-            glass(b, { knob - 9, y + 33, 18, 19 }, 9, QColor(229, 246, 255, 200));
-            y += 68;
+            sliderRow(Bitrate, tr("Bitrate"), number(m_DraftBitrate / 1000.) + " Mbps", m_DraftBitrate, 500,
+                      m_Preferences->unlockBitrate ? 500000 : qMax(150000, m_StreamConfig.bitrate));
             choice(Codec, tr("Video codec"));
-            button(Pacing, tr("Frame pacing"), {}, pref("framePacing").toBool());
+            choice(Pacing, tr("Frame pacing"));
             button(Hdr, QStringLiteral("HDR"), {}, pref("enableHdr").toBool());
             choice(Audio, tr("Audio channels"));
+            button(SystemAudioEffects, tr("Allow system audio effects"), {}, pref("allowSystemAudioEffects").toBool());
             button(Optimize, tr("Optimize host game settings"), {}, pref("gameOptimizations").toBool());
             button(HostAudio, tr("Play audio on host"), {}, pref("playAudioOnHost").toBool());
             if (m_SupportsExitMute)
@@ -652,13 +710,33 @@ QPicture Session::paintIslandPage(qreal inner, qreal dt, qreal& contentHeight)
                 || !m_PictureChanges.isEmpty())
                 button(Reconnect, tr("Apply and reconnect"));
         } else if (m_Page == IslandPage::Input) {
+            button(VolumeKeys, tr("Send keyboard volume keys to the host"), {}, m_Preferences->volumeKeysToHost);
+            button(Keyboard, tr("On-screen keyboard"));
             heading(tr("Mouse"));
+            button(SideButtons, tr("Forward mouse side buttons"), {}, m_Preferences->mouseSideButtons);
             button(MouseMode, tr("Remote desktop mouse mode"), {}, m_InputHandler->absoluteMouseMode());
             button(SwapMouse, tr("Swap mouse buttons"), {}, m_Preferences->swapMouseButtons);
             if (SDL_GetNumTouchDevices() > 0)
                 button(TouchMode, tr("Direct touch"), {}, m_Preferences->absoluteTouchMode);
             heading(tr("Gamepad"));
+            button(ScreenPad, tr("On-screen gamepad"), {}, m_TouchGamepad.enabled());
+            if (m_TouchGamepad.enabled()) {
+                const int opacity = m_DragSlider == PadOpacity ? m_SliderPreview : m_TouchGamepad.opacity;
+                sliderRow(PadOpacity, tr("Opacity"), QString::number(opacity) + "%", opacity, 0, 100);
+                button(PadLayout, tr("Edit gamepad layout"));
+            }
+            if (DeviceVibration::available()) {
+                if (m_TouchGamepad.enabled() && !m_Preferences->onlyStickButtons)
+                    button(TouchVibration, tr("Game vibration on the on-screen gamepad"), {}, m_Preferences->touchGamepadVibration);
+                button(FallbackVibration, tr("Vibrate this device when the gamepad cannot"), {}, m_Preferences->deviceVibrationFallback);
+                if (m_Preferences->deviceVibrationFallback) {
+                    const int strength = m_DragSlider == FallbackStrength ? m_SliderPreview : m_Preferences->deviceVibrationStrength;
+                    sliderRow(FallbackStrength, tr("Device vibration strength"), QString::number(strength) + "%", strength, 0, 200);
+                }
+            }
             button(SwapFace, tr("Swap A/B and X/Y"), {}, m_Preferences->swapFaceButtons);
+            button(ScrollStick, tr("Analog stick scrolling"), QStringList{tr("Off"), tr("Right stick"), tr("Left stick")}.at(m_Preferences->scrollStick));
+            button(Vibration, tr("Gamepad vibration strength"), QString::number(m_Preferences->rumbleStrength) + "%");
             button(GamepadMouse, tr("Gamepad mouse emulation"), {}, m_Preferences->gamepadMouse);
         } else {
             heading(m_App.name);
@@ -670,6 +748,7 @@ QPicture Session::paintIslandPage(qreal inner, qreal dt, qreal& contentHeight)
                     .arg(seconds % 60, 2, 10, QChar('0')),
                 14, false, left, Secondary);
             y += 34;
+            button(CompactWindow, tr("Picture in picture"), {}, m_Compact);
             button(Restart, tr("Reconnect"));
             button(Disconnect, tr("Disconnect and keep application running"));
             button(Quit,
@@ -686,9 +765,169 @@ QPicture Session::paintIslandPage(qreal inner, qreal dt, qreal& contentHeight)
     return body;
 }
 
+void Session::toggleStreamKeyboard()
+{
+    if (HWND keyboard = FindWindowW(L"OSKMainClass", nullptr)) {
+        stopStreamTextInput();
+        PostMessageW(keyboard, WM_CLOSE, 0, 0);
+        return;
+    }
+    m_InputHandler->setCaptureActive(false);
+    if (!QProcess::startDetached(QDir(qEnvironmentVariable("SystemRoot")).filePath(QStringLiteral("System32/osk.exe")), QStringList{})) {
+        setIslandOpen(true);
+        changeIslandPage(int(IslandPage::Input));
+        m_IslandMessage = tr("Could not open the Windows on-screen keyboard.");
+    } else {
+        m_KeyboardOpened.start();
+        m_KeyboardSeen = false;
+        m_InputHandler->raiseAllKeys();
+        SDL_StartTextInput();
+    }
+}
+
+void Session::stopStreamTextInput()
+{
+    if (!m_KeyboardOpened.isValid()) return;
+    SDL_StopTextInput();
+    m_KeyboardOpened.invalidate();
+    m_ImeComposing = m_KeyboardSeen = false;
+}
+
+bool Session::handleStreamTextInput(const SDL_Event& event)
+{
+    if (event.type == SDL_KEYUP && m_TextKeys.remove(event.key.keysym.scancode)) return true;
+#if SDL_VERSION_ATLEAST(2, 0, 22)
+    if (event.type == SDL_TEXTEDITING_EXT) {
+        if (m_KeyboardOpened.isValid()) m_ImeComposing = event.editExt.text && event.editExt.text[0];
+        SDL_free(event.editExt.text);
+        return true;
+    }
+#endif
+    if (!m_KeyboardOpened.isValid()) return false;
+    if (event.type == SDL_TEXTEDITING) {
+        m_ImeComposing = event.edit.text[0] != 0;
+        return true;
+    }
+    if (event.type == SDL_TEXTINPUT) {
+        m_ImeComposing = false;
+        if (m_IslandReady && !m_Compact && !m_IslandOpen && !m_TouchGamepad.editing() &&
+            SDL_GetKeyboardFocus() == m_Window && event.text.text[0])
+            LiSendUtf8TextEvent(event.text.text, unsigned(SDL_strlen(event.text.text)));
+        return true;
+    }
+    if (event.type != SDL_KEYDOWN) return false;
+    const auto sym = event.key.keysym.sym;
+    const auto mod = event.key.keysym.mod;
+    const bool shortcut = (mod & (KMOD_CTRL | KMOD_ALT | KMOD_GUI)) &&
+                          !(mod & KMOD_MODE) && !((mod & KMOD_RALT) && (mod & KMOD_LCTRL));
+    if (m_ImeComposing || (!shortcut && ((sym >= SDLK_SPACE && sym < SDLK_DELETE) ||
+        (sym >= 0xa0 && sym < SDLK_SCANCODE_MASK) || (sym >= SDLK_KP_1 && sym <= SDLK_KP_PERIOD)))) {
+        m_TextKeys.insert(event.key.keysym.scancode);
+        return true;
+    }
+    return false;
+}
+
+void Session::refreshDisplayFrameRates()
+{
+    QString device;
+    SDL_SysWMinfo info{};
+    SDL_VERSION(&info.version);
+    MONITORINFOEXW monitor{};
+    monitor.cbSize = sizeof(monitor);
+    if (SDL_GetWindowWMInfo(m_Window, &info) &&
+        GetMonitorInfoW(MonitorFromWindow(info.info.win.window, MONITOR_DEFAULTTONEAREST), &monitor))
+        device = QString::fromWCharArray(monitor.szDevice);
+    m_DisplayFrameRates = m_Preferences->frameRateChoices(device, m_PictureChanges.value("unlockFrameRates", m_Preferences->unlockFrameRates).toBool());
+}
+
+void Session::enterCompactAfterFocusLoss()
+{
+    // Wait for the foreground handoff before distinguishing an app switch
+    // from a transient loss of focus during a window-mode change.
+    if (!m_CompactFocusLoss.isValid() || m_CompactFocusLoss.elapsed() < 120) return;
+    HWND foreground = GetForegroundWindow();
+    if (!foreground && m_CompactFocusLoss.elapsed() < 1000) return;
+    m_CompactFocusLoss.invalidate();
+    if (!foreground || m_Compact || !m_IslandReady || reconnectRequested() ||
+        m_Cancelled.load() || m_TouchGamepad.editing()) return;
+    DWORD process = 0;
+    GetWindowThreadProcessId(foreground, &process);
+    if (!process || process == GetCurrentProcessId()) return;
+    wchar_t className[128]{};
+    GetClassNameW(foreground, className, 128);
+    if (!_wcsicmp(className, L"OSKMainClass") || !_wcsicmp(className, L"IPTip_Main_Window")) return;
+
+    SDL_SysWMinfo info{};
+    SDL_VERSION(&info.version);
+    if (!SDL_GetWindowWMInfo(m_Window, &info)) return;
+    if (IsIconic(info.info.win.window)) ShowWindow(info.info.win.window, SW_SHOWNOACTIVATE);
+    toggleCompactWindow();
+    // SDL may activate the stream while changing a restored window's z-order.
+    // Hand focus back only if our window actually took it.
+    if (GetForegroundWindow() == info.info.win.window && IsWindow(foreground))
+        SetForegroundWindow(foreground);
+}
+
+void Session::toggleCompactWindow()
+{
+    if (!m_Compact) {
+        m_CaptureBeforeCompact = m_IslandOpen ? m_PreviousCapture : m_InputHandler->isCaptureActive();
+        m_PreCompactFullscreen = SDL_GetWindowFlags(m_Window) & SDL_WINDOW_FULLSCREEN;
+        if (m_PreCompactFullscreen) toggleFullscreen();
+        SDL_GetWindowPosition(m_Window, &m_PreCompactWindow.x, &m_PreCompactWindow.y);
+        SDL_GetWindowSize(m_Window, &m_PreCompactWindow.w, &m_PreCompactWindow.h);
+        SDL_Rect bounds{};
+        if (SDL_GetDisplayUsableBounds(SDL_GetWindowDisplayIndex(m_Window), &bounds) != 0) {
+            if (m_PreCompactFullscreen) toggleFullscreen();
+            return;
+        }
+        int width = qBound(240, bounds.w / 4, 480);
+        int height = qMin(bounds.h / 2, width * m_StreamConfig.height / qMax(1, m_StreamConfig.width));
+        SDL_SetWindowAlwaysOnTop(m_Window, SDL_TRUE);
+        SDL_SetWindowSize(m_Window, width, height);
+        SDL_SetWindowPosition(m_Window, bounds.x + bounds.w - width - 24, bounds.y + bounds.h - height - 48);
+    } else {
+        SDL_SetWindowAlwaysOnTop(m_Window, SDL_FALSE);
+        SDL_SetWindowSize(m_Window, m_PreCompactWindow.w, m_PreCompactWindow.h);
+        SDL_SetWindowPosition(m_Window, m_PreCompactWindow.x, m_PreCompactWindow.y);
+        if (m_PreCompactFullscreen) toggleFullscreen();
+    }
+    m_Compact = !m_Compact;
+    setIslandOpen(false);
+    m_InputHandler->suspendDeviceMotion(m_Compact);
+    m_TouchGamepad.dirty = true;
+    if (m_Compact) {
+        stopStreamTextInput();
+        if (m_PenInput) m_PenInput->cancel();
+        m_TouchGamepad.release();
+        m_InputHandler->releaseIslandInputs();
+        m_InputHandler->setCaptureActive(false);
+        m_OverlayManager.setGraphicSurface(Overlay::OverlayControlIsland, nullptr);
+    } else {
+        snapshotIslandInputs();
+        m_InputHandler->setCaptureActive(m_CaptureBeforeCompact);
+        drawIsland();
+    }
+    drawTouchGamepad();
+    drawPinnedStats();
+    drawMouseModeStatus();
+}
+
+void Session::drawTouchGamepad()
+{
+    if (!m_TouchGamepad.dirty || m_LastWindowSize.isEmpty()) return;
+    m_TouchGamepad.dirty = false;
+    m_TouchGamepad.swapFaceButtons = m_Preferences->swapFaceButtons;
+    SDL_Surface* surface = nullptr;
+    if (m_TouchGamepad.enabled() && !m_IslandOpen && !m_Compact)
+        surface = toSurface(m_TouchGamepad.paint(m_LastWindowSize));
+    m_OverlayManager.setGraphicSurface(Overlay::OverlayTouchGamepad, surface);
+}
+
 void Session::drawIsland()
 {
-    if (!m_IslandReady || (m_CoverFade.isValid() && !m_IslandOpen))
+    if (m_Compact || !m_IslandReady || (m_CoverFade.isValid() && !m_IslandOpen))
         return;
     int ww, wh;
     SDL_GetWindowSize(m_Window, &ww, &wh);
@@ -696,7 +935,10 @@ void Session::drawIsland()
         return;
     if (!m_IslandIdle.isValid())
         m_IslandIdle.start();
+    m_TouchGamepad.pixelRatio = qMax(1., double(m_QtWindow->devicePixelRatio()));
+    if (m_LastWindowSize != QSize(ww, wh)) m_TouchGamepad.dirty = true;
     m_LastWindowSize = QSize(ww, wh);
+    drawTouchGamepad();
     m_IslandScale = qMin(qMax(1., double(m_QtWindow->devicePixelRatio())), qMin(ww / 330., wh / 260.));
     const int margin = qMin(qRound(24 * m_IslandScale), qMin(ww, wh) / 8);
     const qreal w = qMin(qreal(PanelWidth), (ww - 2 * margin) / m_IslandScale);
@@ -868,6 +1110,8 @@ QVariant Session::islandChoiceValue(int row) const
         return m_DraftFps;
     case Codec:
         return pref("videoCodecConfig");
+    case Pacing:
+        return pref("pacingMode");
     case Audio:
         return pref("audioConfig");
     default:
@@ -887,10 +1131,13 @@ QVariantList Session::islandChoices(int row) const
             QSize(3840, 2160) };
         break;
     case FrameRate:
-        values = { 24, 30, 45, 60, 75, 90, 120, 144, 165, 240, 360, 480, 1000 };
+        values = m_DisplayFrameRates;
         break;
     case Codec:
         values = { 0, 1, 2, 4 };
+        break;
+    case Pacing:
+        values = { 0, 1, 2, 3 };
         break;
     case Audio:
         values = { 0, 1, 2 };
@@ -917,6 +1164,8 @@ QString Session::islandChoiceLabel(int row, const QVariant& value) const
         return QStringLiteral("%1 %2").arg(value.toInt()).arg(m_SuperEnabled ? "Hz" : "FPS");
     case Codec:
         return QStringList { tr("Automatic"), "H.264", "HEVC", "HEVC", "AV1" }.value(value.toInt());
+    case Pacing:
+        return QStringList { tr("Lowest latency"), tr("Balanced"), tr("Cap FPS"), tr("Smoothest video") }.value(value.toInt());
     case Audio:
         return QStringList { tr("Stereo"), "5.1", "7.1" }.value(value.toInt());
     default:
@@ -935,6 +1184,8 @@ void Session::selectIslandChoice(int row, const QVariant& value)
     switch (row) {
     case SuperMode:
         m_DraftSuperMode = value.toString();
+        if (m_DraftSuperMode != "custom" && m_DraftSuperMode != m_SuperMode && m_DraftDesktopHz == m_DesktopHz)
+            updateLiveDesktop(true);
         break;
     case Resolution:
         set("width", value.toSize().width());
@@ -946,19 +1197,39 @@ void Session::selectIslandChoice(int row, const QVariant& value)
     case Codec:
         set("videoCodecConfig", value.toInt());
         break;
+    case Pacing:
+        set("pacingMode", value.toInt());
+        break;
     case Audio:
         set("audioConfig", value.toInt());
         break;
     }
 }
 
-void Session::moveBitrateSlider(qreal localX)
+void Session::moveIslandSlider(qreal localX, bool commit)
 {
     const qreal x = localX - m_ContentClip.left();
     const auto maxRate = m_Preferences->unlockBitrate ? 500000 : qMax(150000, m_StreamConfig.bitrate);
     const auto fraction = qBound(0., (x - 19) / (m_ContentClip.width() - 38), 1.);
-    m_DraftBitrate = qBound(500, qRound((500 + fraction * (maxRate - 500)) / 500.) * 500, maxRate);
+    if (m_DragSlider == Bitrate)
+        m_DraftBitrate = qBound(500, qRound((500 + fraction * (maxRate - 500)) / 500.) * 500, maxRate);
+    else {
+        m_SliderPreview = qRound(fraction * (m_DragSlider == PadOpacity ? 100 : 200));
+        if (commit) setInputSlider(m_DragSlider, m_SliderPreview);
+    }
     drawIsland();
+}
+
+void Session::setInputSlider(int row, int value)
+{
+    const char* key = row == PadOpacity ? "touchGamepadOpacity" : "deviceVibrationStrength";
+    if (m_Preferences->property(key).toInt() == value) return;
+    (m_SharedPreferences ? m_SharedPreferences : m_Preferences)->saveIslandChanges({{QString::fromLatin1(key), value}});
+    m_Preferences->setProperty(key, value);
+    if (row == PadOpacity) {
+        m_TouchGamepad.opacity = value;
+        m_TouchGamepad.dirty = true;
+    } else m_InputHandler->applyIslandPreferences(*m_Preferences);
 }
 
 void Session::activateIslandRow(int row, int dir)
@@ -1012,6 +1283,17 @@ void Session::activateIslandRow(int row, int dir)
     case Pin:
         togglePinnedStats();
         break;
+    case UnlockFps:
+        flip("unlockFrameRates");
+        refreshDisplayFrameRates();
+        if (!current("unlockFrameRates").toBool() && !m_DisplayFrameRates.contains(m_DraftFps)) {
+            int limited = m_DisplayFrameRates.first().toInt();
+            for (const auto& rate : m_DisplayFrameRates)
+                if (rate.toInt() <= m_DraftFps) limited = rate.toInt();
+            m_DraftFps = limited;
+        }
+        break;
+    case VolumeKeys: live("volumeKeysToHost", m_Preferences->volumeKeysToHost); break;
     case EditPicture:
         m_EditingPicture = true;
         m_IslandRow = Tabs;
@@ -1036,13 +1318,10 @@ void Session::activateIslandRow(int row, int dir)
             handleIslandNumber(SDLK_RETURN);
         break;
     case ApplyDesktop:
-        updateLiveDesktop();
+        updateLiveDesktop(true);
         break;
     case Hdr:
         flip("enableHdr");
-        break;
-    case Pacing:
-        flip("framePacing");
         break;
     case HostAudio:
         flip("playAudioOnHost");
@@ -1067,6 +1346,67 @@ void Session::activateIslandRow(int row, int dir)
         break;
     case GamepadMouse:
         live("gamepadMouse", m_Preferences->gamepadMouse);
+        break;
+    case SuperToggle:
+        updateLiveDesktop(!m_SuperEnabled);
+        break;
+    case Stretch: {
+        bool enabled = !m_Preferences->stretchVideo;
+        applyLivePreference("stretchVideo", enabled);
+        StreamUtils::setStretchVideo(enabled);
+        SDL_Event reset{};
+        reset.type = SDL_RENDER_DEVICE_RESET;
+        SDL_PushEvent(&reset);
+        break;
+    }
+    case ScrollStick:
+    case Vibration: {
+        const bool scroll = row == ScrollStick;
+        const char* property = scroll ? "scrollStick" : "rumbleStrength";
+        int value = scroll ? (m_Preferences->scrollStick + (dir < 0 ? 2 : 1)) % 3
+                           : (m_Preferences->rumbleStrength + (dir < 0 ? 100 : 10)) % 110;
+        (m_SharedPreferences ? m_SharedPreferences : m_Preferences)->saveIslandChanges({{QString::fromLatin1(property), value}});
+        m_Preferences->setProperty(property, value);
+        m_InputHandler->applyIslandPreferences(*m_Preferences);
+        break;
+    }
+    case SystemAudioEffects:
+        flip("allowSystemAudioEffects");
+        break;
+    case TouchVibration:
+        live("touchGamepadVibration", m_Preferences->touchGamepadVibration);
+        break;
+    case FallbackVibration:
+        live("deviceVibrationFallback", m_Preferences->deviceVibrationFallback);
+        break;
+    case FallbackStrength:
+        setInputSlider(row, qBound(0, m_Preferences->deviceVibrationStrength + (dir < 0 ? -1 : 1), 200));
+        break;
+    case SideButtons:
+        live("mouseSideButtons", m_Preferences->mouseSideButtons);
+        break;
+    case ScreenPad:
+        if (m_TouchGamepad.enabled()) m_TouchGamepad.disable();
+        else if (!m_TouchGamepad.enable()) m_IslandMessage = QString::fromUtf8(SDL_GetError());
+        applyLivePreference("touchGamepadEnabled", m_TouchGamepad.enabled());
+        m_InputHandler->applyIslandPreferences(*m_Preferences);
+        break;
+    case PadOpacity:
+        setInputSlider(row, qBound(0, m_TouchGamepad.opacity + (dir < 0 ? -1 : 1), 100));
+        break;
+    case PadLayout:
+        setIslandOpen(false);
+        m_InputHandler->setCaptureActive(false);
+        m_TouchGamepad.beginEdit();
+        m_InputHandler->suspendDeviceMotion(true);
+        drawTouchGamepad();
+        break;
+    case Keyboard:
+        setIslandOpen(false);
+        toggleStreamKeyboard();
+        break;
+    case CompactWindow:
+        toggleCompactWindow();
         break;
     case Restart:
         m_PictureChanges.clear();
@@ -1140,7 +1480,7 @@ bool Session::handleIslandNumber(SDL_Keycode key)
 
 bool Session::handleIslandEvent(const SDL_Event& e)
 {
-    if (!m_IslandReady) {
+    if (!m_IslandReady && !m_Compact) {
         // A close before the first frame cannot display a confirmation. Keep the host app running.
         if (e.type == SDL_QUIT)
             m_KeepHostApp = true;
@@ -1148,6 +1488,7 @@ bool Session::handleIslandEvent(const SDL_Event& e)
     }
     if (e.type == SDL_QUIT && !m_UnexpectedTermination && (m_Preferences->quitAppAfter || m_ExitOnQuitConfirmation)
         && !m_ShouldExit && !m_Cancelled && !m_ConfirmQuit && !m_KeepHostApp && !reconnectRequested()) {
+        if (m_Compact) toggleCompactWindow();
         setIslandOpen(true);
         changeIslandPage(int(IslandPage::End));
         m_IslandRow = Quit;
@@ -1157,7 +1498,20 @@ bool Session::handleIslandEvent(const SDL_Event& e)
         return true;
     }
 
-    constexpr Uint32 chord = (1u << SDL_CONTROLLER_BUTTON_BACK) | (1u << SDL_CONTROLLER_BUTTON_LEFTSHOULDER)
+    if (m_TouchGamepad.editing()) {
+        m_TouchGamepad.handle(e, m_LastWindowSize);
+        if (!m_TouchGamepad.editing()) {
+            m_InputHandler->setCaptureActive(m_PreviousCapture);
+            setIslandOpen(true);
+            changeIslandPage(int(IslandPage::Input));
+        }
+        drawTouchGamepad();
+        if (e.type == SDL_KEYDOWN || e.type == SDL_KEYUP || (e.type >= SDL_MOUSEMOTION && e.type <= SDL_MOUSEWHEEL)
+                || (e.type >= SDL_FINGERDOWN && e.type <= SDL_FINGERMOTION)
+                || (e.type >= SDL_CONTROLLERAXISMOTION && e.type <= SDL_CONTROLLERBUTTONUP)) return true;
+    }
+    if (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_FOCUS_LOST) m_TouchGamepad.release();
+    const Uint32 chord = (1u << (m_Preferences->islandChord ? SDL_CONTROLLER_BUTTON_START : SDL_CONTROLLER_BUTTON_BACK)) | (1u << SDL_CONTROLLER_BUTTON_LEFTSHOULDER)
         | (1u << SDL_CONTROLLER_BUTTON_RIGHTSHOULDER);
     if (e.type == SDL_CONTROLLERDEVICEREMOVED)
         m_IslandChordButtons.remove(e.cdevice.which);
@@ -1170,8 +1524,8 @@ bool Session::handleIslandEvent(const SDL_Event& e)
     const bool key = e.type == SDL_KEYDOWN && !e.key.repeat;
     const bool pad = e.type == SDL_CONTROLLERBUTTONDOWN;
     SDL_Keycode action = key ? e.key.keysym.sym : SDLK_UNKNOWN;
-    bool toggle = key && action == SDLK_m && (e.key.keysym.mod & KMOD_CTRL) && (e.key.keysym.mod & KMOD_ALT)
-        && (e.key.keysym.mod & KMOD_SHIFT);
+    bool toggle = key && (m_Preferences->islandKey ? action == SDLK_F8 : (action == SDLK_m && (e.key.keysym.mod & KMOD_CTRL) && (e.key.keysym.mod & KMOD_ALT)
+        && (e.key.keysym.mod & KMOD_SHIFT)));
     if (pad) {
         const auto id = e.cbutton.button;
         // SDL may queue several edges before the UI thread runs. Reconstruct the chord from
@@ -1209,6 +1563,22 @@ bool Session::handleIslandEvent(const SDL_Event& e)
             break;
         }
     }
+    if (m_Compact) {
+        // Restore on release so the activating click or key cannot reach the host.
+        const bool restore = (e.type == SDL_MOUSEBUTTONUP && e.button.button == SDL_BUTTON_LEFT) ||
+                e.type == SDL_FINGERUP || (e.type == SDL_KEYUP && e.key.keysym.sym == SDLK_RETURN);
+        if (restore || toggle) {
+            toggleCompactWindow();
+            if (toggle) setIslandOpen(true);
+            return true;
+        }
+        if ((e.type >= SDL_KEYDOWN && e.type <= SDL_TEXTINPUT) ||
+            (e.type >= SDL_MOUSEMOTION && e.type <= SDL_MOUSEWHEEL) ||
+            (e.type >= SDL_FINGERDOWN && e.type <= SDL_FINGERMOTION) ||
+            (e.type >= SDL_CONTROLLERAXISMOTION && e.type <= SDL_CONTROLLERBUTTONUP) ||
+            (e.type >= SDL_CONTROLLERTOUCHPADDOWN && e.type <= SDL_CONTROLLERSENSORUPDATE))
+            return true;
+    }
     if (toggle) {
         m_ShowFocus = true;
         setIslandOpen(!m_IslandOpen);
@@ -1228,15 +1598,20 @@ bool Session::handleIslandEvent(const SDL_Event& e)
                      : QPoint(e.button.x, e.button.y);
         const QPointF local = QPointF(pos - m_IslandOrigin) / m_IslandScale;
         const bool inside = QRect(m_IslandOrigin, m_IslandExtent).contains(pos);
+        if (touch && !m_IslandOpen && (!press || !inside) && m_IslandFinger != e.tfinger.fingerId
+                && m_TouchGamepad.handle(e, m_LastWindowSize)) {
+            drawTouchGamepad();
+            return true;
+        }
         const bool localPointer = touch || SDL_GetRelativeMouseMode() == SDL_FALSE;
         if (touch && !press && e.tfinger.fingerId != m_IslandFinger)
             return m_IslandOpen;
         if (touch && press && m_IslandFinger != -1)
             return m_IslandOpen;
-        if (m_BitrateDrag) {
-            moveBitrateSlider(local.x());
+        if (m_DragSlider >= 0) {
+            moveIslandSlider(local.x(), release);
             if (release) {
-                m_BitrateDrag = false;
+                m_DragSlider = -1;
                 m_IslandFinger = -1;
             }
             return true;
@@ -1244,12 +1619,11 @@ bool Session::handleIslandEvent(const SDL_Event& e)
         if (press && m_IslandOpen && m_ContentClip.contains(local)) {
             const auto pt = local - m_ContentClip.topLeft() + QPointF(0, m_Scroll);
             for (const auto& hit : m_Hits)
-                if (hit.action == Bitrate && hit.rect.contains(pt)) {
-                    m_BitrateDrag = true;
-                    m_IslandRow = Bitrate;
+                if ((hit.action == Bitrate || hit.action == PadOpacity || hit.action == FallbackStrength) && hit.rect.contains(pt)) {
+                    m_DragSlider = m_IslandRow = hit.action;
                     if (touch)
                         m_IslandFinger = e.tfinger.fingerId;
-                    moveBitrateSlider(local.x());
+                    moveIslandSlider(local.x(), false);
                     return true;
                 }
         }
@@ -1294,7 +1668,7 @@ bool Session::handleIslandEvent(const SDL_Event& e)
         }
         if (m_IslandDragging && !press) {
             const QPoint delta = pos - m_DragStart;
-            if (delta.manhattanLength() > 4 * m_IslandScale)
+            if (std::hypot(delta.x(), delta.y()) > 8 * m_IslandScale)
                 m_DragMoved = true;
             if (m_DragMoved) {
                 const auto ms = qMax<qint64>(1, m_DragClock.restart());
@@ -1399,7 +1773,7 @@ bool Session::handleIslandEvent(const SDL_Event& e)
             break;
         case SDLK_LEFT:
         case SDLK_RIGHT:
-            if (m_IslandRow == Tabs || m_IslandRow == Bitrate || islandChoiceValue(m_IslandRow).isValid())
+            if (m_IslandRow == Tabs || m_IslandRow == Bitrate || m_IslandRow == ScrollStick || m_IslandRow == Vibration || m_IslandRow == FallbackStrength || m_IslandRow == PadOpacity || islandChoiceValue(m_IslandRow).isValid())
                 activateIslandRow(m_IslandRow, action == SDLK_LEFT ? -1 : 1);
             break;
         case SDLK_RETURN:

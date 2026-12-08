@@ -5,6 +5,9 @@
 #include <QWindow>
 
 #include "settings/mappingmanager.h"
+#ifdef Q_OS_WIN
+#include "streaming/input/xboxusb.h"
+#endif
 
 #define AXIS_NAVIGATION_REPEAT_DELAY 150
 
@@ -37,6 +40,9 @@ void SdlGamepadKeyNavigation::enable()
     // arrival events. Additionally, there's a race condition between
     // our QML objects being destroyed and SDL being deinitialized that
     // this solves too.
+#ifdef Q_OS_WIN
+    XboxUsb::configure(m_Prefs->xboxUsbDriver, m_Prefs->xboxUsbClaimRecognized);
+#endif
     if (SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER) != 0) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                      "SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER) failed: %s",
@@ -97,6 +103,9 @@ void SdlGamepadKeyNavigation::notifyWindowFocus(bool hasFocus)
 
 void SdlGamepadKeyNavigation::onPollingTimerFired()
 {
+#ifdef Q_OS_WIN
+    XboxUsb::refresh();
+#endif
     SDL_Event event;
 
     // Pump all gamepad events before processing

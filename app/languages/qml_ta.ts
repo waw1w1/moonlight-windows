@@ -227,7 +227,7 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="66"/>
-        <source>This PC&apos;s Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
+        <source>This PC&apos;s Internet connection is blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
         <translation>இந்த கணினியின் இணைய இணைப்பு நிலவொளியைத் தடுக்கிறது. இந்த பிணையத்துடன் இணைக்கப்படும்போது இணையத்தில் ச்ட்ரீமிங் வேலை செய்யாது.</translation>
     </message>
     <message>
@@ -272,7 +272,7 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="225"/>
-        <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
+        <source>The version of GeForce Experience on %1 is not supported by this build of Moonbeam. You must update Moonbeam to stream from %1.</source>
         <translation>%1 இல் உள்ள சியிபோர்ச் அனுபவத்தின் பதிப்பு இந்த நிலவொளியால் ஆதரிக்கப்படவில்லை. %1 இலிருந்து ச்ட்ரீம் செய்ய நீங்கள் நிலவொளியைப் புதுப்பிக்க வேண்டும்.</translation>
     </message>
     <message>
@@ -282,7 +282,7 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="335"/>
-        <source>This network does not appear to be blocking Moonlight. If you still have trouble connecting, check your PC&apos;s firewall settings.</source>
+        <source>This network does not appear to be blocking Moonbeam. If you still have trouble connecting, check your PC&apos;s firewall settings.</source>
         <translation>இந்த பிணையம் நிலவொளியைத் தடுப்பதாகத் தெரியவில்லை. இணைப்பதில் உங்களுக்கு இன்னும் சிக்கல் இருந்தால், உங்கள் கணினியின் ஃபயர்வால் அமைப்புகளை சரிபார்க்கவும்.</translation>
     </message>
     <message>
@@ -292,7 +292,7 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="339"/>
-        <source>Your PC&apos;s current network connection seems to be blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
+        <source>Your PC&apos;s current network connection seems to be blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
         <translation>உங்கள் கணினியின் தற்போதைய பிணைய இணைப்பு நிலவொளியைத் தடுப்பதாகத் தெரிகிறது. இந்த பிணையத்துடன் இணைக்கப்படும்போது இணையத்தில் ச்ட்ரீமிங் வேலை செய்யாது.</translation>
     </message>
     <message>
@@ -302,7 +302,7 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="331"/>
-        <source>The network test could not be performed because none of Moonlight&apos;s connection testing servers were reachable from this PC. Check your Internet connection or try again later.</source>
+        <source>The network test could not be performed because none of Moonbeam&apos;s connection testing servers were reachable from this PC. Check your Internet connection or try again later.</source>
         <translation>இந்த கணினியிலிருந்து மூன்லைட்டின் இணைப்பு சோதனை சேவையகங்கள் எதுவும் அடைய முடியாததால் பிணைய சோதனையை செய்ய முடியவில்லை. உங்கள் இணைய இணைப்பைச் சரிபார்க்கவும் அல்லது பின்னர் மீண்டும் முயற்சிக்கவும்.</translation>
     </message>
     <message>
@@ -342,7 +342,7 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="324"/>
-        <source>Moonlight is testing your network connection to determine if any required ports are blocked.</source>
+        <source>Moonbeam is testing your network connection to determine if any required ports are blocked.</source>
         <translation>தேவையான துறைமுகங்கள் தடுக்கப்பட்டுள்ளதா என்பதை தீர்மானிக்க மூன்லைட் உங்கள் பிணைய இணைப்பை சோதிக்கிறது.</translation>
     </message>
     <message>
@@ -404,7 +404,7 @@
     <message>
         <location filename="../cli/quitstream.cpp" line="88"/>
         <location filename="../cli/startstream.cpp" line="89"/>
-        <source>Computer %1 has not been paired. Please open Moonlight to pair before streaming.</source>
+        <source>Computer %1 has not been paired. Please open Moonbeam to pair before streaming.</source>
         <translation>கணினி %1 சோடியாக இல்லை. ச்ட்ரீமிங்கிற்கு முன் இணைக்க நிலவொளியைத் திறக்கவும்.</translation>
     </message>
     <message>
@@ -420,7 +420,7 @@
     </message>
     <message>
         <location filename="../cli/listapps.cpp" line="108"/>
-        <source>Computer %1 has not been paired. Please open Moonlight to pair before retrieving games list.</source>
+        <source>Computer %1 has not been paired. Please open Moonbeam to pair before retrieving games list.</source>
         <translation>கணினி %1 சோடியாக இல்லை. விளையாட்டு பட்டியலை மீட்டெடுப்பதற்கு முன் இணைக்க மூன்லைட்டைத் திறக்கவும்.</translation>
     </message>
 </context>
@@ -509,7 +509,7 @@
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="958"/>
-        <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
+        <source>The version of GeForce Experience on %1 is not supported by this build of Moonbeam. You must update Moonbeam to stream from %1.</source>
         <translation>%1 இல் உள்ள சியிபோர்ச் அனுபவத்தின் பதிப்பு இந்த நிலவொளியால் ஆதரிக்கப்படவில்லை. %1 இலிருந்து ச்ட்ரீம் செய்ய நீங்கள் நிலவொளியைப் புதுப்பிக்க வேண்டும்.</translation>
     </message>
     <message>
@@ -640,7 +640,7 @@
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="1187"/>
-        <source>An attached gamepad has no mapping and won&apos;t be usable. Visit the Moonlight help to resolve this.</source>
+        <source>An attached gamepad has no mapping and won&apos;t be usable. Visit the Moonbeam help to resolve this.</source>
         <translation>இணைக்கப்பட்ட கேம்பேடிற்கு மேப்பிங் இல்லை, பயன்படுத்தக்கூடியதாக இருக்காது. இதைத் தீர்க்க மூன்லைட் உதவியைப் பார்வையிடவும்.</translation>
     </message>
     <message>
@@ -840,12 +840,12 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="929"/>
-        <source>Mute audio stream when Moonlight is not the active window</source>
+        <source>Mute audio stream when Moonbeam is not the active window</source>
         <translation>முடக்கு ஆடியோ ச்ட்ரீம் நிலவொளி செயலில் சாளரமாக இல்லாதபோது</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="940"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
+        <source>Mutes Moonbeam&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
         <translation>நீங்கள் ச்ட்ரீமில் இருந்து+தாவல் அல்லது வேறு சாளரத்தில் சொடுக்கு செய்யும் போது மூன்லைட் ஆடியோவை முடக்குகிறது.</translation>
     </message>
     <message>
@@ -865,7 +865,7 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1160"/>
-        <source>You must restart Moonlight for this change to take effect</source>
+        <source>You must restart Moonbeam for this change to take effect</source>
         <translation>இந்த மாற்றம் நடைமுறைக்கு வர நீங்கள் நிலவொளியை மறுதொடக்கம் செய்ய வேண்டும்</translation>
     </message>
     <message>
@@ -945,7 +945,7 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1340"/>
-        <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonlight.</source>
+        <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonbeam.</source>
         <translation>குறிப்பு: சாளரங்களில் உள்ள Ctrl+Alt+DEL போன்ற சில விசைப்பலகை குறுக்குவழிகளை மூன்லைட் உட்பட எந்தவொரு பயன்பாட்டினாலும் தடுக்க முடியாது.</translation>
     </message>
     <message>
@@ -1000,12 +1000,12 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1501"/>
-        <source>Process gamepad input when Moonlight is in the background</source>
+        <source>Process gamepad input when Moonbeam is in the background</source>
         <translation>மூன்லைட் பின்னணியில் இருக்கும்போது கேம்பேட் உள்ளீட்டை செயலாக்குங்கள்</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1512"/>
-        <source>Allows Moonlight to capture gamepad inputs even if it&apos;s not the current window in focus</source>
+        <source>Allows Moonbeam to capture gamepad inputs even if it&apos;s not the current window in focus</source>
         <translation>கேம்பேட் உள்ளீடுகளை மையமாக இல்லாவிட்டாலும் கூட மூன்லைட் அனுமதிக்கிறது</translation>
     </message>
     <message>
@@ -1192,6 +1192,47 @@
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>தடுக்கப்பட்ட இணைப்புகளை தானாக கண்டறியவும் (பரிந்துரைக்கப்படுகிறது)</translation>
     </message>
+    <message><source>Allows audio effects to function while streaming, but may increase audio latency</source><translation>ச்ட்ரீமிங்கின் போது ஆடியோ விளைவுகளை செயல்படுத்த அனுமதிக்கிறது, ஆனால் ஆடியோ தாமதத்தை அதிகரிக்கக்கூடும்</translation></message>
+    <message><source>Allows the stream to be viewed (but not controlled) while multitasking</source><translation>பல்பணி செய்யும் போது ச்ட்ரீமை பார்க்க அனுமதிக்கிறது (ஆனால் கட்டுப்படுத்தப்படவில்லை)</translation></message>
+    <message><source>Amplify or reduce the vibration intensity on your device</source><translation>உங்கள் சாதனத்தில் அதிர்வு தீவிரத்தை பெருக்கவும் அல்லது குறைக்கவும்</translation></message>
+    <message><source>Automatic gamepad presence detection</source><translation>தானியங்கி கேம்பேட் இருப்பு கண்டறிதல்</translation></message>
+    <message><source>Disable on-screen connection warning messages while streaming</source><translation>ச்ட்ரீமிங் செய்யும் போது திரை இணைப்பு எச்சரிக்கை செய்திகளை முடக்கு</translation></message>
+    <message><source>Disable warning messages</source><translation>எச்சரிக்கை செய்திகளை முடக்கு</translation></message>
+    <message><source>Display a latency information message after the stream ends</source><translation>ச்ட்ரீம் முடிந்ததும் ஒரு தாமத செய்தி செய்தியைக் காண்பி</translation></message>
+    <message><source>Display real-time stream performance information while streaming</source><translation>ச்ட்ரீமிங் செய்யும் போது நிகழ்நேர ச்ட்ரீம் செயல்திறன் தகவலைக் காண்பி</translation></message>
+    <message><source>Enable 5.1 or 7.1 surround sound for home-theater systems</source><translation>வீட்டு-தியேட்டர் அமைப்புகளுக்கு 5.1 அல்லது 7.1 சரவுண்ட் ஒலியை இயக்கவும்</translation></message>
+    <message><source>Enables a built-in USB driver for devices without native Xbox controller support</source><translation>சொந்த எக்ச்பாக்ச் கட்டுப்படுத்தி உதவி இல்லாத சாதனங்களுக்கான உள்ளமைக்கப்பட்ட யூ.எச்.பி டிரைவரை இயக்குகிறது</translation></message>
+    <message><source>Enables supported hosts to request motion sensor data when emulating a gamepad with motion sensors. Disabling may slightly reduce power and network usage if motion sensors are not being used in game.</source><translation>இயக்க சென்சார்களுடன் ஒரு கேம்பேட்டை பின்பற்றும்போது இயக்க சென்சார் தரவைக் கோர உதவி ஓச்ட்களை இயக்குகிறது. இயக்க சென்சார்கள் விளையாட்டில் பயன்படுத்தப்படாவிட்டால், முடக்குவது ஆற்றல் மற்றும் பிணைய பயன்பாட்டை சற்று குறைக்கலாம்.</translation></message>
+    <message><source>Enabling this option may break right clicking on some buggy devices</source><translation>இந்த விருப்பத்தை இயக்குவது சில தரமற்ற சாதனங்களில் வலது சொடுக்கு செய்வதை உடைக்கக்கூடும்</translation></message>
+    <message><source>Forces gamepad touchpad input to control the host mouse, even when emulating a gamepad with a touchpad.</source><translation>ஒரு கேம்பேட்டை ஒரு டச்பேட் மூலம் பின்பற்றும்போது கூட, புரவலன் சுட்டியைக் கட்டுப்படுத்த கேம்பேட் டச்பேட் உள்ளீட்டை கட்டாயப்படுத்துகிறது.</translation></message>
+    <message><source>Hide all virtual buttons except L3 and R3</source><translation>L3 மற்றும் R3 தவிர அனைத்து மெய்நிகர் பொத்தான்களையும் மறைக்கவும்</translation></message>
+    <message><source>If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</source><translation>இயக்கப்பட்டால், தொடுதிரை டிராக்பேட் போல செயல்படுகிறது. முடக்கப்பட்டால், தொடுதிரை மவுச் கர்சரை நேரடியாக கட்டுப்படுத்துகிறது.</translation></message>
+    <message><source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source><translation>மென்மையான வீடியோ ச்ட்ரீமுக்கு அதிகரிப்பு. கீழ் இறுதியில் சாதனங்களில் சிறந்த செயல்திறனைக் குறைத்தல்.</translation></message>
+    <message><source>Increase for better image quality. Decrease to improve performance on slower connections.</source><translation>சிறந்த பட தரத்திற்கு அதிகரிக்கவும். மெதுவான இணைப்புகளில் செயல்திறனை மேம்படுத்த குறைவு.</translation></message>
+    <message><source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source><translation>பட தெளிவை மேம்படுத்த அதிகரிக்கவும். குறைந்த இறுதி சாதனங்கள் மற்றும் மெதுவான நெட்வொர்க்குகளில் சிறந்த செயல்திறனுக்கான குறைவு.</translation></message>
+    <message><source>Language to use for Moonbeam</source><translation>நிலவொளிக்கு பயன்படுத்த மொழி</translation></message>
+    <message><source>Long pressing the Start button will switch the gamepad into mouse mode</source><translation>தொடக்க பொத்தானை நீண்ட நேரம் அழுத்துவது கேம்பேட்டை சுட்டி பயன்முறையில் மாற்றும்</translation></message>
+    <message><source>Lower display refresh rates can save power at the expense of some additional video latency</source><translation>குறைந்த காட்சி புதுப்பிப்பு விகிதங்கள் சில கூடுதல் வீடியோ தாமதத்தின் இழப்பில் சக்தியை மிச்சப்படுத்தும்</translation></message>
+    <message><source>Make the on-screen controls more/less transparent</source><translation>ஆன்-ச்கிரீன் கட்டுப்பாடுகளை மேலும்/குறைவாக வெளிப்படையானதாக ஆக்குங்கள்</translation></message>
+    <message><source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source><translation>உங்கள் சாதனம் ஆதரித்தால் புதிய கோடெக்குகள் வீடியோ அலைவரிசை தேவைகளை குறைக்கலாம். புரவலன் மென்பொருள் அல்லது சி.பீ.யால் ஆதரிக்கப்படாவிட்டால் கோடெக் தேர்வுகள் புறக்கணிக்கப்படலாம்.</translation></message>
+    <message><source>Note: Some games can enforce a larger deadzone than what Moonbeam is configured to use.</source><translation>குறிப்பு: சில விளையாட்டுகள் மூன்லைட் பயன்படுத்த கட்டமைக்கப்பட்டதை விட பெரிய டெட் சோனை செயல்படுத்த முடியும்.</translation></message>
+    <message><source>On-screen Controls Settings</source><translation>ஆன்-ச்கிரீன் அமைப்புகளை கட்டுப்படுத்துகிறது</translation></message>
+    <message><source>Play audio from the computer and this device</source><translation>கணினி மற்றும் இந்த சாதனத்திலிருந்து ஆடியோவை இயக்கவும்</translation></message>
+    <message><source>Play audio on PC</source><translation>கணினியில் ஆடியோ இயக்கவும்</translation></message>
+    <message><source>Resets all on-screen controls to their default size and position</source><translation>அனைத்து திரை கட்டுப்பாடுகளையும் அவற்றின் இயல்புநிலை அளவு மற்றும் நிலைக்கு மீட்டமைக்கிறது</translation></message>
+    <message><source>Select an analog stick to scroll when in mouse emulation mode</source><translation>சுட்டி எமுலேசன் பயன்முறையில் இருக்கும்போது உருட்ட ஒரு அனலாக் குச்சியைத் தேர்ந்தெடுக்கவும்</translation></message>
+    <message><source>Show virtual controller overlay on touchscreen</source><translation>தொடுதிரையில் மெய்நிகர் கட்டுப்படுத்தி மேலடுக்கைக் காட்டு</translation></message>
+    <message><source>Smaller box art in the app grid allows more apps to be visible on screen</source><translation>பயன்பாட்டு கட்டத்தில் உள்ள சிறிய பெட்டி கலை மேலும் பயன்பாடுகள் திரையில் காண அனுமதிக்கிறது</translation></message>
+    <message><source>Specify how to balance video latency and smoothness</source><translation>வீடியோ நேரந்தவறுகை மற்றும் மென்மையை எவ்வாறு சமநிலைப்படுத்துவது என்பதைக் குறிப்பிடவும்</translation></message>
+    <message><source>Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</source><translation>விளையாட்டு மற்றும் பிசி சி.பீ.யூ அதை ஆதரிக்கும் போது ச்ட்ரீம் எச்டிஆர். எச்.டி.ஆருக்கு எச்.வி.சி முதன்மையான 10 குறியாக்க ஆதரவுடன் சி.பீ.யூ தேவைப்படுகிறது.</translation></message>
+    <message><source>Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can't support it</source><translation>90 அல்லது 120 FPS இல் ச்ட்ரீமிங் செய்வது உயர்நிலை சாதனங்களில் தாமதத்தைக் குறைக்கலாம், ஆனால் அதை ஆதரிக்க முடியாத சாதனங்களில் பின்னடைவு அல்லது உறுதியற்ற தன்மையை ஏற்படுத்தும்</translation></message>
+    <message><source>Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</source><translation>கேம்பேடுகள் மற்றும் திரையில் கட்டுப்பாடுகளுக்கு முக பொத்தான்கள் A/B மற்றும் X/y ஐ மாற்றுகின்றன</translation></message>
+    <message><source>This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</source><translation>இது தொலைநிலை டெச்க்டாப் பயன்பாட்டிற்கு சுட்டி முடுக்கம் இயற்கையாகவே செயல்படக்கூடும், ஆனால் இது பல விளையாட்டுகளுடன் பொருந்தாது.</translation></message>
+    <message><source>This will cause loss of detail in light and dark areas if your device doesn't properly display full range video content.</source><translation>உங்கள் சாதனம் முழு அளவிலான வீடியோ உள்ளடக்கத்தை சரியாகக் காட்டாவிட்டால் இது ஒளி மற்றும் இருண்ட பகுதிகளில் விவரங்களை இழக்க நேரிடும்.</translation></message>
+    <message><source>Unchecking this option forces a gamepad to always be present</source><translation>இந்த விருப்பத்தைத் தேர்வுசெய்வது ஒரு கேம்பேட் எப்போதும் இருக்கும்படி கட்டாயப்படுத்துகிறது</translation></message>
+    <message><source>Use Moonbeam's USB driver for all supported gamepads, even if native Xbox controller support is present</source><translation>சொந்த எக்ச்பாக்ச் கட்டுப்படுத்தி உதவி இருந்தாலும், அனைத்து ஆதரிக்கப்பட்ட கேம்பேட்களுக்கும் மூன்லைட்டின் யூ.எச்.பி டிரைவரைப் பயன்படுத்தவும்</translation></message>
+    <message><source>Vibrates your device to emulate rumble for the on-screen controls</source><translation>திரையில் கட்டுப்பாடுகளுக்கு ரம்பிளைப் பின்பற்ற உங்கள் சாதனத்தை அதிர்வுறும்</translation></message>
+    <message><source>Vibrates your device to emulate rumble if your gamepad does not support it</source><translation>உங்கள் கேம்பேட் அதை ஆதரிக்கவில்லை என்றால் ரம்பிளைப் பின்பற்ற உங்கள் சாதனத்தை அதிர்வுறும்</translation></message>
 </context>
 <context>
     <name>StreamSegue</name>
@@ -1218,7 +1259,7 @@
     </message>
     <message>
         <location filename="../gui/StreamSegue.qml" line="65"/>
-        <source>This PC&apos;s Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
+        <source>This PC&apos;s Internet connection is blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
         <translation>இந்த கணினியின் இணைய இணைப்பு நிலவொளியைத் தடுக்கிறது. இந்த பிணையத்துடன் இணைக்கப்படும்போது இணையத்தில் ச்ட்ரீமிங் வேலை செய்யாது.</translation>
     </message>
     <message>
@@ -1266,7 +1307,7 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="366"/>
-        <source>Update available for Moonlight: Version %1</source>
+        <source>Update available for Moonbeam: Version %1</source>
         <translation>நிலவொளிக்கு புதுப்பிப்பு கிடைக்கிறது: பதிப்பு %1</translation>
     </message>
     <message>
@@ -1281,12 +1322,12 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="468"/>
-        <source>This version of Moonlight isn&apos;t optimized for your PC. Please download the &apos;%1&apos; version of Moonlight for the best streaming performance.</source>
+        <source>This version of Moonbeam isn&apos;t optimized for your PC. Please download the &apos;%1&apos; version of Moonbeam for the best streaming performance.</source>
         <translation>மூன்லைட்டின் இந்த பதிப்பு உங்கள் கணினிக்கு உகந்ததாக இல்லை. சிறந்த ச்ட்ரீமிங் செயல்திறனுக்காக மூன்லைட்டின் &apos;%1&apos; பதிப்பைப் பதிவிறக்கவும்.</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="477"/>
-        <source>Moonlight detected gamepads without a mapping:</source>
+        <source>Moonbeam detected gamepads without a mapping:</source>
         <translation>மேப்பிங் இல்லாமல் மூன்லைட் கேம்பேடுகளைக் கண்டறிந்தது:</translation>
     </message>
     <message>
@@ -1296,7 +1337,7 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="451"/>
-        <source>No functioning hardware accelerated video decoder was detected by Moonlight. Your streaming performance may be severely degraded in this configuration.</source>
+        <source>No functioning hardware accelerated video decoder was detected by Moonbeam. Your streaming performance may be severely degraded in this configuration.</source>
         <translation>செயல்படும் வன்பொருள் முடுக்கப்பட்ட வீடியோ டிகோடர் மூன்லைட் மூலம் கண்டறியப்படவில்லை. இந்த உள்ளமைவில் உங்கள் ச்ட்ரீமிங் செயல்திறன் கடுமையாக சிதைக்கப்படலாம்.</translation>
     </message>
     <message>

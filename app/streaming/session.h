@@ -8,6 +8,8 @@
 #ifdef Q_OS_WIN
 #include <QPicture>
 #include "islandmotion.h"
+#include "touchgamepad.h"
+class WindowsPenInput;
 #endif
 
 #include <Limelight.h>
@@ -101,6 +103,10 @@ class Session : public QObject
     Q_OBJECT
 
     friend class SdlInputHandler;
+#ifdef Q_OS_WIN
+    friend class WindowsPenInput;
+    std::unique_ptr<WindowsPenInput> m_PenInput;
+#endif
     friend class DeferredSessionCleanupTask;
     friend class AsyncConnectionStartThread;
 
@@ -111,6 +117,8 @@ public:
     Q_INVOKABLE bool initialize(QQuickWindow* qtWindow);
     Q_INVOKABLE void start();
 #ifdef Q_OS_WIN
+    void addLatencyTotals(const VIDEO_STATS& stats);
+    Q_INVOKABLE QString latencySummary() const;
     Q_INVOKABLE void setConnectionCover(const QImage& image) {
         if (!m_ReturnToControls && !m_ReducedMotion) m_ConnectionCover=image.convertToFormat(QImage::Format_ARGB32);
     }
@@ -181,13 +189,19 @@ private:
 
     int getAudioRendererCapabilities(int audioConfiguration);
 
-    void getWindowDimensions(int& x, int& y,
+    int getWindowDimensions(int& x, int& y,
                              int& width, int& height);
 
     void toggleFullscreen();
 
     void notifyMouseEmulationMode(bool enabled);
+#ifdef Q_OS_WIN
+    void toggleStreamKeyboard();
+    void stopStreamTextInput();
+    bool handleStreamTextInput(const SDL_Event& event);
+#endif
 
+    SDL_DisplayMode optimalDisplayMode(int displayIndex, int videoWidth, int videoHeight) const;
     void updateOptimalWindowDisplayMode();
 
     enum class DecoderAvailability {
@@ -207,7 +221,7 @@ private:
                        SDL_Window* window, int videoFormat, int width, int height,
                        int frameRate, bool enableVsync, bool enableFramePacing,
                        bool testOnly,
-                       IVideoDecoder*& chosenDecoder);
+                       IVideoDecoder*& chosenDecoder, bool preserveFrameQueue = false);
 
     static
     void clStageStarting(int stage);
@@ -267,6 +281,7 @@ private:
     bool m_IsFullScreen;
     SupportedVideoFormatList m_SupportedVideoFormats; // Sorted in order of descending priority
     STREAM_CONFIGURATION m_StreamConfig;
+    FramePacing::Plan m_PacingPlan{FramePacing::MinimumLatency, 0};
     DECODER_RENDERER_CALLBACKS m_VideoCallbacks;
     AUDIO_RENDERER_CALLBACKS m_AudioCallbacks;
     NvComputer* m_Computer;
@@ -294,7 +309,7 @@ private:
     bool m_SupportsSuper = false;
     QString m_IslandMessage;
     std::future<std::pair<bool, QString>> m_DisplayUpdate;
-    void updateLiveDesktop();
+    void updateLiveDesktop(bool enabled);
     void pollIsland();
 #ifdef Q_OS_WIN
     enum class IslandPage { Status, Picture, Input, End };
@@ -312,7 +327,7 @@ private:
     IslandSpring m_ChoiceReveal;
     QHash<int, IslandSpring> m_SwitchPositions;
     QPicture paintIslandPage(qreal width, qreal dt, qreal& contentHeight);
-    bool m_BitrateDrag = false;
+    int m_DragSlider = -1, m_SliderPreview = 0;
     QString m_DraftSuperMode;
     int m_DesktopHz = 60;
     int m_DraftDesktopHz = 60;
@@ -323,7 +338,8 @@ private:
     QVariantList islandChoices(int row) const;
     QString islandChoiceLabel(int row, const QVariant& value) const;
     void selectIslandChoice(int row, const QVariant& value);
-    void moveBitrateSlider(qreal localX);
+    void moveIslandSlider(qreal localX, bool commit);
+    void setInputSlider(int row, int value);
     bool m_IslandReady = false;
     bool m_ReducedMotion = false;
     QImage m_ConnectionCover;
@@ -386,6 +402,22 @@ private:
     QElapsedTimer m_QuitTimer;
     bool handleIslandEvent(const SDL_Event& event);
     void drawIsland();
+#ifdef Q_OS_WIN
+    void drawTouchGamepad();
+    VIDEO_STATS m_FinalStats{};
+    TouchGamepad m_TouchGamepad;
+    bool m_Compact = false, m_PreCompactFullscreen = false;
+    SDL_Rect m_PreCompactWindow{};
+    QElapsedTimer m_KeyboardOpened;
+    QSet<SDL_Scancode> m_TextKeys;
+    bool m_ImeComposing = false, m_KeyboardSeen = false;
+    bool m_CaptureBeforeCompact = false;
+    QVariantList m_DisplayFrameRates;
+    void refreshDisplayFrameRates();
+    QElapsedTimer m_CompactFocusLoss;
+    void enterCompactAfterFocusLoss();
+    void toggleCompactWindow();
+#endif
     QPoint m_IslandOrigin{24, 24};
     QPoint m_DragStart;
     QPoint m_DragOrigin;

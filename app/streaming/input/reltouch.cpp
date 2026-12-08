@@ -4,6 +4,8 @@
 #include "SDL_compat.h"
 
 #include <QtMath>
+#include <QLineF>
+#include <cmath>
 
 // How long the mouse button will be pressed for a tap to click gesture
 #define TAP_BUTTON_RELEASE_DELAY 100
@@ -42,6 +44,108 @@ Uint32 SdlInputHandler::dragTimerCallback(Uint32, void *param)
     LiSendMouseButtonEvent(BUTTON_ACTION_PRESS, me->m_DragButton);
 
     return 0;
+}
+
+void SdlInputHandler::sendTouchScroll(double delta)
+{
+    m_WheelFraction += delta;
+    short amount = short(qBound(-32767, int(m_WheelFraction), 32767));
+    m_WheelFraction -= amount;
+    if (amount && m_WheelVertical) LiSendHighResScrollEvent(amount);
+    if (amount && !m_WheelVertical) LiSendHighResHScrollEvent(amount);
+}
+
+bool SdlInputHandler::advanceTouchScroll()
+{
+    if (!m_Coasting) return false;
+    if (SDL_GetModState() & (KMOD_CTRL | KMOD_SHIFT | KMOD_ALT | KMOD_GUI)) {
+        m_Coasting = false;
+        return false;
+    }
+    Uint32 now = SDL_GetTicks();
+    Uint32 elapsed = now - m_WheelFrame;
+    if (elapsed >= 8) {
+        m_WheelFrame = now;
+        double decay = std::exp(-double(qMin(elapsed, Uint32(32))) / 115.);
+        sendTouchScroll(m_WheelVelocity * 115. * (1. - decay));
+        m_WheelVelocity *= decay;
+        m_Coasting = qAbs(m_WheelVelocity) > .08;
+    }
+    return m_Coasting;
+}
+
+bool SdlInputHandler::handleTwoFingerGesture(const SDL_TouchFingerEvent& event)
+{
+    if (event.type == SDL_FINGERDOWN) {
+        m_Coasting = false;
+        m_WheelVelocity = 0;
+        if (m_PadContacts.isEmpty()) m_SuppressPadTap = false;
+    }
+    if (event.type == SDL_FINGERUP) {
+        if ((m_PadGesture == PadGesture::Vertical || m_PadGesture == PadGesture::Horizontal) &&
+                event.timestamp - m_WheelSample <= 65 && qAbs(m_WheelVelocity) >= .9) {
+            m_Coasting = true;
+            m_WheelFrame = SDL_GetTicks();
+        }
+        m_PadContacts.remove(event.fingerId);
+        if (m_PadContacts.size() < 2) m_PadGesture = PadGesture::Pending;
+        return m_SuppressPadTap;
+    }
+    if (event.type != SDL_FINGERDOWN && !m_PadContacts.contains(event.fingerId)) return false;
+    m_PadContacts[event.fingerId] = QPointF(event.x, event.y);
+    if (m_PadContacts.size() != 2) return m_SuppressPadTap;
+    auto it = m_PadContacts.constBegin();
+    const QPointF first = it.value(), second = (++it).value();
+    const QPointF center = (first + second) / 2;
+    const double span = QLineF(first, second).length();
+    if (event.type == SDL_FINGERDOWN) {
+        m_PadCenter = center;
+        m_PadSpan = span;
+        m_WheelFraction = 0;
+        m_WheelSample = event.timestamp;
+        return false;
+    }
+    if (m_DragButton) return false;
+    const auto delta = center - m_PadCenter;
+    double travel = qMax(qAbs(delta.x()), qAbs(delta.y()));
+    double spread = span - m_PadSpan;
+    if (m_PadGesture == PadGesture::Pending) {
+        if (qAbs(spread) > 1.5 * travel && qAbs(spread) > .012) {
+            if (qAbs(spread) < .055) return true;
+            m_PadGesture = PadGesture::Pinch;
+        } else if (travel > .012) {
+            m_PadGesture = qAbs(delta.y()) >= qAbs(delta.x()) ? PadGesture::Vertical : PadGesture::Horizontal;
+        } else return true;
+        SDL_RemoveTimer(m_DragTimer);
+        m_DragTimer = 0;
+        m_SuppressPadTap = true;
+    }
+    if (m_PadGesture == PadGesture::Pinch) {
+        int steps = int(spread / .055);
+        if (steps) {
+            bool ctrl = SDL_GetModState() & KMOD_CTRL;
+            if (!ctrl) LiSendKeyboardEvent2(short(0x80a2), KEY_ACTION_DOWN, MODIFIER_CTRL, 0);
+            LiSendScrollEvent(static_cast<signed char>(qBound(-3, steps, 3)));
+            if (!ctrl) LiSendKeyboardEvent2(short(0x80a2), KEY_ACTION_UP, 0, 0);
+            m_PadSpan += steps * .055;
+        }
+    } else {
+        m_WheelVertical = m_PadGesture == PadGesture::Vertical;
+        double movement = (m_WheelVertical ? delta.y() : delta.x()) * 1440;
+        if (movement != 0) {
+            auto elapsed = event.timestamp - m_WheelSample;
+            if (elapsed > 100) m_WheelVelocity = 0;
+            else if (elapsed > 0) {
+                double speed = qBound(-4., movement / elapsed, 4.);
+                if (m_WheelVelocity * speed <= 0) m_WheelVelocity = speed;
+                else m_WheelVelocity += -std::expm1(-double(elapsed) / 18.) * (speed - m_WheelVelocity);
+            }
+            m_WheelSample = event.timestamp;
+            sendTouchScroll(movement);
+        }
+        m_PadCenter = center;
+    }
+    return true;
 }
 
 void SdlInputHandler::handleRelativeFingerEvent(SDL_TouchFingerEvent* event)
@@ -90,7 +194,8 @@ void SdlInputHandler::handleRelativeFingerEvent(SDL_TouchFingerEvent* event)
 
     // Handle cursor motion based on the position of the
     // primary finger on screen
-    if (fingerIndex == 0) {
+    const bool gesture = handleTwoFingerGesture(*event);
+    if (fingerIndex == 0 && !gesture) {
         // The event x and y values are relative to our window width
         // and height. However, we want to scale them to be relative
         // to the host resolution. Fortunately this is easy since we
@@ -137,7 +242,7 @@ void SdlInputHandler::handleRelativeFingerEvent(SDL_TouchFingerEvent* event)
             m_DragButton = 0;
         }
         // 2 finger tap
-        else if (event->timestamp - m_TouchDownEvent[1].timestamp < 250) {
+        else if (!gesture && event->timestamp - m_TouchDownEvent[1].timestamp < 250) {
             // Zero timestamp of the primary finger to ensure we won't
             // generate a left click if the primary finger comes up soon.
             m_TouchDownEvent[0].timestamp = 0;
@@ -152,7 +257,7 @@ void SdlInputHandler::handleRelativeFingerEvent(SDL_TouchFingerEvent* event)
                                                      nullptr);
         }
         // 1 finger tap
-        else if (event->timestamp - m_TouchDownEvent[0].timestamp < 250) {
+        else if (!gesture && event->timestamp - m_TouchDownEvent[0].timestamp < 250) {
             // Press down the left mouse button
             LiSendMouseButtonEvent(BUTTON_ACTION_PRESS, BUTTON_LEFT);
 

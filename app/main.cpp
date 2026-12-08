@@ -427,7 +427,11 @@ int main(int argc, char *argv[])
     SDL_SetMainReady();
 
     // Set the app version for the QCommandLineParser's showVersion() command
-    QCoreApplication::setApplicationVersion(VERSION_STR);
+    QFile versionFile(QStringLiteral(":/version.txt"));
+    if (!versionFile.open(QIODevice::ReadOnly)) {
+        qFatal("Missing embedded client version");
+    }
+    QCoreApplication::setApplicationVersion(QString::fromLatin1(versionFile.readAll().trimmed()));
 
     // Set these here to allow us to use the default QSettings constructor.
     // These also ensure that our cache directory is named correctly. As such,
@@ -728,8 +732,8 @@ int main(int argc, char *argv[])
     // Set our app name for SDL to use with PulseAudio and PipeWire. This matches what we
     // provide as our app name to libsoundio too. On SDL 2.0.18+, SDL_APP_NAME is also used
     // for screensaver inhibitor reporting.
-    SDL_SetHint(SDL_HINT_AUDIO_DEVICE_APP_NAME, "Moonlight");
-    SDL_SetHint(SDL_HINT_APP_NAME, "Moonlight");
+    SDL_SetHint(SDL_HINT_AUDIO_DEVICE_APP_NAME, "Moonbeam");
+    SDL_SetHint(SDL_HINT_APP_NAME, "Moonbeam");
 
     // SDL will try to lock the mouse cursor on Wayland if it's not visible in order to
     // support applications that assume they can warp the cursor (which isn't possible
@@ -767,6 +771,7 @@ int main(int argc, char *argv[])
     }
 
     QGuiApplication app(argc, argv);
+    app.setApplicationDisplayName(QStringLiteral("Moonbeam"));
 
 #ifdef Q_OS_DARWIN
     // macOS defaults "Keyboard navigation" to text fields and lists only, which
@@ -931,7 +936,7 @@ int main(int argc, char *argv[])
 #ifndef Q_OS_DARWIN
     // Set the window icon except on macOS where we want to keep the
     // modified macOS 11 style rounded corner icon.
-    app.setWindowIcon(QIcon(":/res/moonlight.svg"));
+    app.setWindowIcon(QIcon(":/res/moonbeam.png"));
 #endif
 
     // This is necessary to show our icon correctly on Wayland

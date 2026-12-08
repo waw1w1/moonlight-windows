@@ -517,6 +517,8 @@ NvHTTP::openConnection(QUrl baseUrl,
     request.setAttribute(QNetworkRequest::ConnectionCacheExpiryTimeoutSecondsAttribute, 0);
 #endif
 
+    if (m_Cancelled && m_Cancelled->load())
+        throw QtNetworkReplyException(QNetworkReply::OperationCanceledError, tr("Cancelled"));
     auto sslErrorsConnection = connect(m_Nam, &QNetworkAccessManager::sslErrors, this, &NvHTTP::handleSslErrors);
     QNetworkReply* reply = m_Nam->get(request);
     QEventLoop loop;
@@ -524,6 +526,14 @@ NvHTTP::openConnection(QUrl baseUrl,
     // Connect the quit signals
     connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
     connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, &loop, &QEventLoop::quit);
+
+    QTimer cancelTimer;
+    if (m_Cancelled) {
+        connect(&cancelTimer, &QTimer::timeout, reply, [this, reply]() {
+            if (m_Cancelled->load() && !reply->isFinished()) reply->abort();
+        });
+        cancelTimer.start(75);
+    }
 
     // Enforce a transfer timeout if requested
     if (timeoutMs) {

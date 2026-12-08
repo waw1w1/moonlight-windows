@@ -1,3 +1,4 @@
+#include <QCoreApplication>
 #include "systemproperties.h"
 #include "utils.h"
 
@@ -10,6 +11,8 @@
 #ifdef Q_OS_WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <Windows.h>
+#include "streaming/input/devicevibration.h"
+#include "streaming/input/devicemotion.h"
 #endif
 
 bool SystemProperties::reducedMotion()
@@ -41,6 +44,14 @@ private:
 
         Session::getDecoderInfo(m_Properties->testWindow, hasHardwareAcceleration, rendererAlwaysFullScreen, supportsHdr, maximumResolution);
 
+#ifdef Q_OS_WIN
+        bool vibration = DeviceVibration::probe();
+        const bool motion = DeviceMotion::probe() != 0;
+        QMetaObject::invokeMethod(m_Properties, [properties=m_Properties, vibration, motion] {
+            properties->setProperty("supportsDeviceMotion", motion);
+            properties->setProperty("supportsDeviceVibration", vibration);
+        }, Qt::QueuedConnection);
+#endif
         // Propagate the decoder properties to the SystemProperties singleton and emit any change signals on the main thread
         QMetaObject::invokeMethod(m_Properties, "updateDecoderProperties",
                                   Qt::QueuedConnection,
@@ -56,7 +67,7 @@ private:
 
 SystemProperties::SystemProperties()
 {
-    versionString = QString(VERSION_STR);
+    versionString = QCoreApplication::applicationVersion();
     hasDesktopEnvironment = WMUtils::isRunningDesktopEnvironment();
     isRunningWayland = WMUtils::isRunningWayland();
     isRunningXWayland = isRunningWayland && QGuiApplication::platformName() == "xcb";

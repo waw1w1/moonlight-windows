@@ -1,8 +1,20 @@
 import QtQuick 2.0
 import QtQuick.Controls 2.2
 import QtQuick.Layouts 1.3
+import QtQuick.Window 2.2
 
 ToolButton {
+    id: control
+    readonly property real corner: height / 2
+    function updateLens() {
+        var win = control.Window.window
+        if (!win || !win.showGlassFocus) return
+        if (visible && (hovered || visualFocus)) win.showGlassFocus(control)
+        else win.releaseGlassFocus(control)
+    }
+    onVisibleChanged: updateLens()
+    onHoveredChanged: updateLens()
+    onVisualFocusChanged: updateLens()
     property string iconSource
 
     activeFocusOnTab: true
@@ -21,7 +33,7 @@ ToolButton {
 
     // This determines the size of the Material highlight. We increase it
     // from the default because we use larger than normal icons for TV readability.
-    Layout.preferredHeight: 46
+    Layout.preferredHeight: 48
 
     Keys.onReturnPressed: {
         clicked()

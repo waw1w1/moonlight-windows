@@ -227,8 +227,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="66"/>
-        <source>This PC&apos;s Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>Internetové připojení tohoto počítače blokuje Moonlight. Streamování přes internet nemusí fungovat, dokud jste připojeni k této síti.</translation>
+        <source>This PC&apos;s Internet connection is blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
+        <translation>Internetové připojení tohoto počítače blokuje Moonbeam. Streamování přes internet nemusí fungovat, dokud jste připojeni k této síti.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="69"/>
@@ -272,8 +272,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="225"/>
-        <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-        <translation>Verze GeForce Experience na %1 není touto verzí Moonlightu podporována. Abyste mohli streamovat z %1, musíte aktualizovat Moonlight na novější verzi.</translation>
+        <source>The version of GeForce Experience on %1 is not supported by this build of Moonbeam. You must update Moonbeam to stream from %1.</source>
+        <translation>Verze GeForce Experience na %1 není touto verzí Moonbeamu podporována. Abyste mohli streamovat z %1, musíte aktualizovat Moonbeam na novější verzi.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="324"/>
@@ -282,8 +282,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="335"/>
-        <source>This network does not appear to be blocking Moonlight. If you still have trouble connecting, check your PC&apos;s firewall settings.</source>
-        <translation>Nevypadá to, že by vaše síť blokovala Moonlight. Pokud máte pořád potíže s připojením, zkontrolujte nastavení firewallu vašeho počítače.</translation>
+        <source>This network does not appear to be blocking Moonbeam. If you still have trouble connecting, check your PC&apos;s firewall settings.</source>
+        <translation>Nevypadá to, že by vaše síť blokovala Moonbeam. Pokud máte pořád potíže s připojením, zkontrolujte nastavení firewallu vašeho počítače.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="335"/>
@@ -292,8 +292,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="339"/>
-        <source>Your PC&apos;s current network connection seems to be blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>Vypadá to, že vaše současná síť blokuje Moonlight. Streamování přes internet nemusí fungovat, zatímco jste k této síti připojeni.</translation>
+        <source>Your PC&apos;s current network connection seems to be blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
+        <translation>Vypadá to, že vaše současná síť blokuje Moonbeam. Streamování přes internet nemusí fungovat, zatímco jste k této síti připojeni.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="339"/>
@@ -302,8 +302,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="331"/>
-        <source>The network test could not be performed because none of Moonlight&apos;s connection testing servers were reachable from this PC. Check your Internet connection or try again later.</source>
-        <translation>Test sítě se nemohl provést, protože Moonlight se nemůže připojit k žádnému z testovacích serverů. Zkontrolujte, že jste připojeni k internetu a zkuste to znovu.</translation>
+        <source>The network test could not be performed because none of Moonbeam&apos;s connection testing servers were reachable from this PC. Check your Internet connection or try again later.</source>
+        <translation>Test sítě se nemohl provést, protože Moonbeam se nemůže připojit k žádnému z testovacích serverů. Zkontrolujte, že jste připojeni k internetu a zkuste to znovu.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="170"/>
@@ -342,8 +342,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="324"/>
-        <source>Moonlight is testing your network connection to determine if any required ports are blocked.</source>
-        <translation>Moonlight testuje vaše síťové spojení aby otestoval, jestli jsou některé potřebné porty blokovány.</translation>
+        <source>Moonbeam is testing your network connection to determine if any required ports are blocked.</source>
+        <translation>Moonbeam testuje vaše síťové spojení aby otestoval, jestli jsou některé potřebné porty blokovány.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="351"/>
@@ -404,8 +404,8 @@
     <message>
         <location filename="../cli/quitstream.cpp" line="88"/>
         <location filename="../cli/startstream.cpp" line="89"/>
-        <source>Computer %1 has not been paired. Please open Moonlight to pair before streaming.</source>
-        <translation>Počítač %1 nebyl spárován. Prosím otevřete Moonlight a spárujte jej, než budete streamovat.</translation>
+        <source>Computer %1 has not been paired. Please open Moonbeam to pair before streaming.</source>
+        <translation>Počítač %1 nebyl spárován. Prosím otevřete Moonbeam a spárujte jej, než budete streamovat.</translation>
     </message>
     <message>
         <location filename="../cli/quitstream.cpp" line="102"/>
@@ -420,8 +420,8 @@
     </message>
     <message>
         <location filename="../cli/listapps.cpp" line="108"/>
-        <source>Computer %1 has not been paired. Please open Moonlight to pair before retrieving games list.</source>
-        <translation>Počítač %1 nebyl spárován. Prosím otevřete Moonlight pro spárování, než si zobrazíte seznam her.</translation>
+        <source>Computer %1 has not been paired. Please open Moonbeam to pair before retrieving games list.</source>
+        <translation>Počítač %1 nebyl spárován. Prosím otevřete Moonbeam pro spárování, než si zobrazíte seznam her.</translation>
     </message>
 </context>
 <context>
@@ -509,8 +509,8 @@
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="958"/>
-        <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-        <translation>Verze GeForce Experience na %1 není touto verzí Moonlightu podporována. Abyste mohli streamovat z %1, musíte aktualizovat Moonlight na novější verzi.</translation>
+        <source>The version of GeForce Experience on %1 is not supported by this build of Moonbeam. You must update Moonbeam to stream from %1.</source>
+        <translation>Verze GeForce Experience na %1 není touto verzí Moonbeamu podporována. Abyste mohli streamovat z %1, musíte aktualizovat Moonbeam na novější verzi.</translation>
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="963"/>
@@ -640,8 +640,8 @@
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="1187"/>
-        <source>An attached gamepad has no mapping and won&apos;t be usable. Visit the Moonlight help to resolve this.</source>
-        <translation>Připojený gamepad nemá žádné mapování a není použitelný. Navštivte nápovědu Moonlightu pro pomoc s řešením.</translation>
+        <source>An attached gamepad has no mapping and won&apos;t be usable. Visit the Moonbeam help to resolve this.</source>
+        <translation>Připojený gamepad nemá žádné mapování a není použitelný. Navštivte nápovědu Moonbeamu pro pomoc s řešením.</translation>
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="1205"/>
@@ -835,13 +835,13 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="929"/>
-        <source>Mute audio stream when Moonlight is not the active window</source>
-        <translation>Vypnout zvuk streamování, když Moonlight není aktivním oknem</translation>
+        <source>Mute audio stream when Moonbeam is not the active window</source>
+        <translation>Vypnout zvuk streamování, když Moonbeam není aktivním oknem</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="940"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
-        <translation>Vypne zvuk Moonlightu, když se přepnete ze streamování pomocí Alt+Tab nebo kliknete na jiné okno.</translation>
+        <source>Mutes Moonbeam&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
+        <translation>Vypne zvuk Moonbeamu, když se přepnete ze streamování pomocí Alt+Tab nebo kliknete na jiné okno.</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="989"/>
@@ -860,8 +860,8 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1160"/>
-        <source>You must restart Moonlight for this change to take effect</source>
-        <translation>Aby se toto nastavení projevilo, musíte restartovat Moonlight</translation>
+        <source>You must restart Moonbeam for this change to take effect</source>
+        <translation>Aby se toto nastavení projevilo, musíte restartovat Moonbeam</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1177"/>
@@ -940,8 +940,8 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1340"/>
-        <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonlight.</source>
-        <translation>Poznámka: Některé zkratky, jako například Ctrl+Alt+Del na Windowsu, nelze zachytit žádnou aplikací, ani Moonlightem.</translation>
+        <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonbeam.</source>
+        <translation>Poznámka: Některé zkratky, jako například Ctrl+Alt+Del na Windowsu, nelze zachytit žádnou aplikací, ani Moonbeamem.</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1403"/>
@@ -995,13 +995,13 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1501"/>
-        <source>Process gamepad input when Moonlight is in the background</source>
-        <translation>Zachytávat tlačítka gamepadu, když je Moonlight na pozadí</translation>
+        <source>Process gamepad input when Moonbeam is in the background</source>
+        <translation>Zachytávat tlačítka gamepadu, když je Moonbeam na pozadí</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1512"/>
-        <source>Allows Moonlight to capture gamepad inputs even if it&apos;s not the current window in focus</source>
-        <translation>Umožňuje Moonlightu zachytávat stisknutí tlačítek na gamepadu i když není aktivním oknem</translation>
+        <source>Allows Moonbeam to capture gamepad inputs even if it&apos;s not the current window in focus</source>
+        <translation>Umožňuje Moonbeamu zachytávat stisknutí tlačítek na gamepadu i když není aktivním oknem</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="949"/>
@@ -1192,6 +1192,42 @@
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>Automaticky detekovat zablokovaná připojení (doporučeno)</translation>
     </message>
+    <message><source>Allows audio effects to function while streaming, but may increase audio latency</source><translation>Umožňuje fungování zvukových efektů během streamování, ale může zvýšit zpoždění zvuku</translation></message>
+    <message><source>Allows the stream to be viewed (but not controlled) while multitasking</source><translation>Umožní, aby byl stream sledován (ale ne ovládá) během multitaskingu</translation></message>
+    <message><source>Automatic gamepad presence detection</source><translation>Automatická detekce připojení herního ovladače</translation></message>
+    <message><source>Disable on-screen connection warning messages while streaming</source><translation>Zakáže varování o pomalém připojení během streamování</translation></message>
+    <message><source>Disable warning messages</source><translation>Zakázat varovací zprávy</translation></message>
+    <message><source>Display a latency information message after the stream ends</source><translation>Zobrazit informace o zpoždění po skončení streamování</translation></message>
+    <message><source>Display real-time stream performance information while streaming</source><translation>Zobrazit realtime informace o výkonu streamu během streamování</translation></message>
+    <message><source>Enable 5.1 or 7.1 surround sound for home-theater systems</source><translation>Povolit 5.1 nebo 7.1 prostorový zvuk pro systémy domácího kina</translation></message>
+    <message><source>Enables a built-in USB driver for devices without native Xbox controller support</source><translation>Povolí zabudovaný USB ovladač pro zařízení bez nativní podpory pro Xbox ovladač</translation></message>
+    <message><source>Enabling this option may break right clicking on some buggy devices</source><translation>Povolení této možnosti může na některých pochybných zařízeních rozbít klikání pravým tlačítkem</translation></message>
+    <message><source>Hide all virtual buttons except L3 and R3</source><translation>Skryje veškerá virtuální tlačítka kromě L3 a R3</translation></message>
+    <message><source>If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</source><translation>Pokud je povoleno, dotykový displej funguje jako trackpad. Pokud je zakázáno, dotykový displej ovládá kurzor myši přímo.</translation></message>
+    <message><source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source><translation>Zvyšte pro plynulejší video stream. Snižte pro lepší výkon na levnějších zařízeních.</translation></message>
+    <message><source>Increase for better image quality. Decrease to improve performance on slower connections.</source><translation>Zvyšte pro lepší kvalitu obrazu. Snižte pro zlepšení výkonu u pomalých připojení.</translation></message>
+    <message><source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source><translation>Zvyšte přo zlepšení ostrosti obrazu. Snižte pro lepší výkon na levnějších zařízeních nebo pomalejších sítích.</translation></message>
+    <message><source>Language to use for Moonbeam</source><translation>Jazyk, který bude Moonbeam používat</translation></message>
+    <message><source>Long pressing the Start button will switch the gamepad into mouse mode</source><translation>Dlouhým podržením tlačítka Start přepnete herní ovladač do režimu myši</translation></message>
+    <message><source>Lower display refresh rates can save power at the expense of some additional video latency</source><translation>Menší obnovovací frekvence displeje může šetřit energii výměnou za zvýšení zpoždění videa</translation></message>
+    <message><source>Make the on-screen controls more/less transparent</source><translation>Zmenšete či zvětšete průhlednost ovladače na obrazovce</translation></message>
+    <message><source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source><translation>HEVC sníží datový přenos, ale vyžaduje novější zařízení</translation></message>
+    <message><source>Note: Some games can enforce a larger deadzone than what Moonbeam is configured to use.</source><translation>Poznámka: Některé hry mohou vynutit větší deadzone, než jaká je nastavena v Moonbeamu.</translation></message>
+    <message><source>On-screen Controls Settings</source><translation>Nastavení ovládání na obrazovce</translation></message>
+    <message><source>Play audio from the computer and this device</source><translation>Přehraje zvuk z počítače a tohoto zařízení</translation></message>
+    <message><source>Play audio on PC</source><translation>Přehrávat zvuk na PC</translation></message>
+    <message><source>Resets all on-screen controls to their default size and position</source><translation>Resetuje všechna nastavení ovladače na obrazovce na jejich výchozí velikost a pozici</translation></message>
+    <message><source>Show virtual controller overlay on touchscreen</source><translation>Zobrazit překrytí virtuálního ovladače na dotykovém displeji</translation></message>
+    <message><source>Smaller box art in the app grid allows more apps to be visible on screen</source><translation>Díky menšímu box artu v seznamu aplikací uvidíte na obrazovce více aplikací naráz</translation></message>
+    <message><source>Specify how to balance video latency and smoothness</source><translation>Zvolte, jak vyvážit zpoždění videa a jeho plynulost</translation></message>
+    <message><source>Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</source><translation>Streamovat v HDR, pokud jej hra a GPU počítače podporují. HDR vyžaduje GPU GTX 1000 nebo novější.</translation></message>
+    <message><source>Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can't support it</source><translation>Streamování v 90 nebo 120 FPS může snížit zpoždění na dražších zařízeních, ale může způsobit zasekávání nebo nestabilitu na zařízeních, které je nepodporují</translation></message>
+    <message><source>Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</source><translation>Přehodí tlačítka A/B a X/Y na herním ovladači a instrukcích na obrazovce</translation></message>
+    <message><source>This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</source><translation>Tímto zapnete přirozenější zrychlování myši pro použití ve vzdálené ploše, ale možnost je nekompatibilní se spoustou her.</translation></message>
+    <message><source>Unchecking this option forces a gamepad to always be present</source><translation>Odškrtnutí této možnosti vynutí, aby byl herní ovladač vždy připojen</translation></message>
+    <message><source>Use Moonbeam's USB driver for all supported gamepads, even if native Xbox controller support is present</source><translation>Použít USB ovladač Moonbeamu pro všechny podporované gamepady, i když existuje nativní podpora pro Xbox ovladač</translation></message>
+    <message><source>Vibrates your device to emulate rumble for the on-screen controls</source><translation>Vibruje vašim zařízením pro emulaci vibrací ovladače při použití ovladače na obrazovce</translation></message>
+    <message><source>Vibrates your device to emulate rumble if your gamepad does not support it</source><translation>Rozvibruje vaše zařízení pro emulaci vibrací ovladače, pokud je váš herní ovladač nepodporuje</translation></message>
 </context>
 <context>
     <name>StreamSegue</name>
@@ -1218,8 +1254,8 @@
     </message>
     <message>
         <location filename="../gui/StreamSegue.qml" line="65"/>
-        <source>This PC&apos;s Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>Internetové připojení tohoto počítače blokuje Moonlight. Streamování přes internet nemusí fungovat, dokud jste připojeni k této síti.</translation>
+        <source>This PC&apos;s Internet connection is blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
+        <translation>Internetové připojení tohoto počítače blokuje Moonbeam. Streamování přes internet nemusí fungovat, dokud jste připojeni k této síti.</translation>
     </message>
     <message>
         <location filename="../gui/StreamSegue.qml" line="168"/>
@@ -1266,8 +1302,8 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="366"/>
-        <source>Update available for Moonlight: Version %1</source>
-        <translation>K dispozici je aktualizace pro Moonlight: Verze %1</translation>
+        <source>Update available for Moonbeam: Version %1</source>
+        <translation>K dispozici je aktualizace pro Moonbeam: Verze %1</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="413"/>
@@ -1281,13 +1317,13 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="468"/>
-        <source>This version of Moonlight isn&apos;t optimized for your PC. Please download the &apos;%1&apos; version of Moonlight for the best streaming performance.</source>
-        <translation>Tato verze Moonlightu není optimalizována pro váš počítač. Prosím stáhěnte Moonlight verze &apos;%1&apos; pro nejlepší výkon při streamování.</translation>
+        <source>This version of Moonbeam isn&apos;t optimized for your PC. Please download the &apos;%1&apos; version of Moonbeam for the best streaming performance.</source>
+        <translation>Tato verze Moonbeamu není optimalizována pro váš počítač. Prosím stáhěnte Moonbeam verze &apos;%1&apos; pro nejlepší výkon při streamování.</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="477"/>
-        <source>Moonlight detected gamepads without a mapping:</source>
-        <translation>Moonlight detekoval gamepady bez mapování:</translation>
+        <source>Moonbeam detected gamepads without a mapping:</source>
+        <translation>Moonbeam detekoval gamepady bez mapování:</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="390"/>
@@ -1296,8 +1332,8 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="451"/>
-        <source>No functioning hardware accelerated video decoder was detected by Moonlight. Your streaming performance may be severely degraded in this configuration.</source>
-        <translation>Moonlight nedetekoval žádný dekodér videa s podporou hardwaru. Výkon vašeho streamování může být v této konfiguraci výrazně zhoršen.</translation>
+        <source>No functioning hardware accelerated video decoder was detected by Moonbeam. Your streaming performance may be severely degraded in this configuration.</source>
+        <translation>Moonbeam nedetekoval žádný dekodér videa s podporou hardwaru. Výkon vašeho streamování může být v této konfiguraci výrazně zhoršen.</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="453"/>

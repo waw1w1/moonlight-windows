@@ -227,8 +227,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="66"/>
-        <source>This PC&apos;s Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>Ennek a számítógépnek az internetkapcsolata blokkolja a Moonlightot. Lehetséges, hogy az internetes streamelés nem fog működni ezen a hálózaton.</translation>
+        <source>This PC&apos;s Internet connection is blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
+        <translation>Ennek a számítógépnek az internetkapcsolata blokkolja a Moonbeamot. Lehetséges, hogy az internetes streamelés nem fog működni ezen a hálózaton.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="69"/>
@@ -272,8 +272,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="225"/>
-        <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-        <translation>A(z) %1 számítógépen futó GeForce Experience verzióját a Moonlight jelenlegi verziója nem támogatja. A streameléshez frissítened kell a Moonlightot.</translation>
+        <source>The version of GeForce Experience on %1 is not supported by this build of Moonbeam. You must update Moonbeam to stream from %1.</source>
+        <translation>A(z) %1 számítógépen futó GeForce Experience verzióját a Moonbeam jelenlegi verziója nem támogatja. A streameléshez frissítened kell a Moonbeamot.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="324"/>
@@ -282,8 +282,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="335"/>
-        <source>This network does not appear to be blocking Moonlight. If you still have trouble connecting, check your PC&apos;s firewall settings.</source>
-        <translation>Úgy tűnik, ez a hálózat nem blokkolja a Moonlightot. Ha továbbra sem sikerül a csatlakozás, ellenőrizd a számítógép tűzfalbeállításait.</translation>
+        <source>This network does not appear to be blocking Moonbeam. If you still have trouble connecting, check your PC&apos;s firewall settings.</source>
+        <translation>Úgy tűnik, ez a hálózat nem blokkolja a Moonbeamot. Ha továbbra sem sikerül a csatlakozás, ellenőrizd a számítógép tűzfalbeállításait.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="335"/>
@@ -292,8 +292,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="339"/>
-        <source>Your PC&apos;s current network connection seems to be blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>Úgy tűnik, a számítógép jelenlegi hálózati kapcsolata blokkolja a Moonlightot. Lehetséges, hogy az internetes streamelés nem fog működni ezen a hálózaton.</translation>
+        <source>Your PC&apos;s current network connection seems to be blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
+        <translation>Úgy tűnik, a számítógép jelenlegi hálózati kapcsolata blokkolja a Moonbeamot. Lehetséges, hogy az internetes streamelés nem fog működni ezen a hálózaton.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="339"/>
@@ -302,8 +302,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="331"/>
-        <source>The network test could not be performed because none of Moonlight&apos;s connection testing servers were reachable from this PC. Check your Internet connection or try again later.</source>
-        <translation>A hálózati teszt nem hajtható végre, mert a Moonlight egyik kapcsolat-tesztelő szervere sem érhető el erről a számítógépről. Ellenőrizd az internetkapcsolatot, vagy próbáld meg később újra.</translation>
+        <source>The network test could not be performed because none of Moonbeam&apos;s connection testing servers were reachable from this PC. Check your Internet connection or try again later.</source>
+        <translation>A hálózati teszt nem hajtható végre, mert a Moonbeam egyik kapcsolat-tesztelő szervere sem érhető el erről a számítógépről. Ellenőrizd az internetkapcsolatot, vagy próbáld meg később újra.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="170"/>
@@ -342,8 +342,8 @@
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="324"/>
-        <source>Moonlight is testing your network connection to determine if any required ports are blocked.</source>
-        <translation>A Moonlight teszteli a hálózati kapcsolatot, hogy megállapítsa, nincs-e blokkolva valamelyik szükséges port.</translation>
+        <source>Moonbeam is testing your network connection to determine if any required ports are blocked.</source>
+        <translation>A Moonbeam teszteli a hálózati kapcsolatot, hogy megállapítsa, nincs-e blokkolva valamelyik szükséges port.</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="351"/>
@@ -404,8 +404,8 @@
     <message>
         <location filename="../cli/quitstream.cpp" line="88"/>
         <location filename="../cli/startstream.cpp" line="89"/>
-        <source>Computer %1 has not been paired. Please open Moonlight to pair before streaming.</source>
-        <translation>A(z) %1 számítógép még nincs párosítva. Indítsd el a Moonlightot a párosításhoz, mielőtt streamelnél.</translation>
+        <source>Computer %1 has not been paired. Please open Moonbeam to pair before streaming.</source>
+        <translation>A(z) %1 számítógép még nincs párosítva. Indítsd el a Moonbeamot a párosításhoz, mielőtt streamelnél.</translation>
     </message>
     <message>
         <location filename="../cli/quitstream.cpp" line="102"/>
@@ -420,8 +420,8 @@
     </message>
     <message>
         <location filename="../cli/listapps.cpp" line="108"/>
-        <source>Computer %1 has not been paired. Please open Moonlight to pair before retrieving games list.</source>
-        <translation>A(z) %1 számítógép még nincs párosítva. Indítsd el a Moonlightot a párosításhoz, mielőtt lekérnéd a játéklistát.</translation>
+        <source>Computer %1 has not been paired. Please open Moonbeam to pair before retrieving games list.</source>
+        <translation>A(z) %1 számítógép még nincs párosítva. Indítsd el a Moonbeamot a párosításhoz, mielőtt lekérnéd a játéklistát.</translation>
     </message>
 </context>
 <context>
@@ -494,8 +494,8 @@
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="958"/>
-        <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-        <translation>A(z) %1 számítógépen futó GeForce Experience verzióját a Moonlight jelenlegi verziója nem támogatja. A streameléshez frissítened kell a Moonlightot.</translation>
+        <source>The version of GeForce Experience on %1 is not supported by this build of Moonbeam. You must update Moonbeam to stream from %1.</source>
+        <translation>A(z) %1 számítógépen futó GeForce Experience verzióját a Moonbeam jelenlegi verziója nem támogatja. A streameléshez frissítened kell a Moonbeamot.</translation>
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="963"/>
@@ -640,8 +640,8 @@
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="1187"/>
-        <source>An attached gamepad has no mapping and won&apos;t be usable. Visit the Moonlight help to resolve this.</source>
-        <translation>A csatlakoztatott gamepad nincs konfigurálva, így nem használható. A megoldáshoz keresd fel a Moonlight súgót.</translation>
+        <source>An attached gamepad has no mapping and won&apos;t be usable. Visit the Moonbeam help to resolve this.</source>
+        <translation>A csatlakoztatott gamepad nincs konfigurálva, így nem használható. A megoldáshoz keresd fel a Moonbeam súgót.</translation>
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="1205"/>
@@ -840,13 +840,13 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="929"/>
-        <source>Mute audio stream when Moonlight is not the active window</source>
-        <translation>A hang elnémítása, ha nem a Moonlight az aktív ablak</translation>
+        <source>Mute audio stream when Moonbeam is not the active window</source>
+        <translation>A hang elnémítása, ha nem a Moonbeam az aktív ablak</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="940"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
-        <translation>Elnémítja a Moonlight hangját, amikor Alt+Tabbal kilépsz a streamből, vagy egy másik ablakra váltasz.</translation>
+        <source>Mutes Moonbeam&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
+        <translation>Elnémítja a Moonbeam hangját, amikor Alt+Tabbal kilépsz a streamből, vagy egy másik ablakra váltasz.</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="989"/>
@@ -865,8 +865,8 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1160"/>
-        <source>You must restart Moonlight for this change to take effect</source>
-        <translation>A módosítás érvénybe lépéséhez újra kell indítanod a Moonlightot</translation>
+        <source>You must restart Moonbeam for this change to take effect</source>
+        <translation>A módosítás érvénybe lépéséhez újra kell indítanod a Moonbeamot</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1177"/>
@@ -945,8 +945,8 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1340"/>
-        <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonlight.</source>
-        <translation>MEGJEGYZÉS: Bizonyos billentyűparancsokat, például a Ctrl+Alt+Del billentyűkombinációkat Windowson semmilyen alkalmazás nem tudja elfogni, beleértve a Moonlightot is.</translation>
+        <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonbeam.</source>
+        <translation>MEGJEGYZÉS: Bizonyos billentyűparancsokat, például a Ctrl+Alt+Del billentyűkombinációkat Windowson semmilyen alkalmazás nem tudja elfogni, beleértve a Moonbeamot is.</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1403"/>
@@ -1000,13 +1000,13 @@
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1501"/>
-        <source>Process gamepad input when Moonlight is in the background</source>
-        <translation>Gamepad bemenet feldolgozása, amikor a Moonlight a háttérben van</translation>
+        <source>Process gamepad input when Moonbeam is in the background</source>
+        <translation>Gamepad bemenet feldolgozása, amikor a Moonbeam a háttérben van</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1512"/>
-        <source>Allows Moonlight to capture gamepad inputs even if it&apos;s not the current window in focus</source>
-        <translation>Lehetővé teszi a Moonlight számára, hogy akkor is rögzítse a gamepad bemeneteket, ha nem az aktuális ablak van fókuszban</translation>
+        <source>Allows Moonbeam to capture gamepad inputs even if it&apos;s not the current window in focus</source>
+        <translation>Lehetővé teszi a Moonbeam számára, hogy akkor is rögzítse a gamepad bemeneteket, ha nem az aktuális ablak van fókuszban</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="949"/>
@@ -1192,6 +1192,47 @@
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>Automatikusan észleli a blokkolt kapcsolatokat (Ajánlott)</translation>
     </message>
+    <message><source>Allows audio effects to function while streaming, but may increase audio latency</source><translation>Lehetővé teszi az audioeffektek működését streamelés közben, de növelheti a hang késleltetését</translation></message>
+    <message><source>Allows the stream to be viewed (but not controlled) while multitasking</source><translation>Lehetővé teszi a stream megtekintését (de nem vezérlését) miközben mást csinálsz</translation></message>
+    <message><source>Amplify or reduce the vibration intensity on your device</source><translation>Fel tudod tekerni vagy lejjebb veheted a rezgés erősségét</translation></message>
+    <message><source>Automatic gamepad presence detection</source><translation>Automatikus gamepad jelenlét-észlelés</translation></message>
+    <message><source>Disable on-screen connection warning messages while streaming</source><translation>Streamelés közben a képernyőn megjelenő csatlakozási figyelmeztető üzenetek kikapcsolása</translation></message>
+    <message><source>Disable warning messages</source><translation>Figyelmeztető üzenetek kikapcsolása</translation></message>
+    <message><source>Display a latency information message after the stream ends</source><translation>Késleltetési információs üzenet megjelenítése a stream végén</translation></message>
+    <message><source>Display real-time stream performance information while streaming</source><translation>Valós idejű stream teljesítmény adatok mutatása streamelés közben</translation></message>
+    <message><source>Enable 5.1 or 7.1 surround sound for home-theater systems</source><translation>Engedélyezze az 5.1 vagy 7.1 térhatású hangot házimozi rendszerekhez</translation></message>
+    <message><source>Enables a built-in USB driver for devices without native Xbox controller support</source><translation>Beépített USB-illesztőprogramot engedélyez natív Xbox-vezérlő támogatás nélküli eszközökhöz</translation></message>
+    <message><source>Enables supported hosts to request motion sensor data when emulating a gamepad with motion sensors. Disabling may slightly reduce power and network usage if motion sensors are not being used in game.</source><translation>Lehetővé teszi a támogatott gazdagépek számára, hogy mozgásérzékelős adatokat kérjenek, amikor mozgásérzékelőkkel ellátott gamepadot emulálnak. A letiltás némileg csökkentheti az energia- és hálózathasználatot, ha a játékban nem használnak mozgásérzékelőket.</translation></message>
+    <message><source>Enabling this option may break right clicking on some buggy devices</source><translation>Ha ezt bekapcsolod, lehet, hogy a jobb egérgombbal való kattintás nem fog működni néhány hibás eszközön</translation></message>
+    <message><source>Forces gamepad touchpad input to control the host mouse, even when emulating a gamepad with a touchpad.</source><translation>Kényszeríti a gamepad touchpad bevitelét a gazdagép egér vezérlésére, még akkor is, ha egy touchpaddal ellátott gamepadot emulál.</translation></message>
+    <message><source>Hide all virtual buttons except L3 and R3</source><translation>Az összes virtuális gomb elrejtése az L3 és az R3 kivételével</translation></message>
+    <message><source>If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</source><translation>Ha be van kapcsolva, az érintőképernyő úgy működik, mint egy trackpad. Ha ki van kapcsolva, az érintőképernyő közvetlenül vezérli az egér kurzort.</translation></message>
+    <message><source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source><translation>Növeld a gördülékenyebb videofolyamért, csökkentsd a jobb teljesítményért az alsó kategóriás eszközökön.</translation></message>
+    <message><source>Increase for better image quality. Decrease to improve performance on slower connections.</source><translation>Növeld a jobb képminőséghez, csökkentsd a lassabb kapcsolatok teljesítményének javításához.</translation></message>
+    <message><source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source><translation>Növeld a jobb képélességhez, csökkentsd a jobb teljesítményhez az alsóbb kategóriás eszközökön és a lassabb hálózatokon.</translation></message>
+    <message><source>Language to use for Moonbeam</source><translation>A Moonbeam-hoz használt nyelv</translation></message>
+    <message><source>Long pressing the Start button will switch the gamepad into mouse mode</source><translation>A Start gomb hosszan tartó megnyomásával egér üzemmódba kapcsol a gamepad</translation></message>
+    <message><source>Lower display refresh rates can save power at the expense of some additional video latency</source><translation>Az alacsonyabb kijelzőfrissítési frekvencia energiát takaríthat meg további videókésleltetés árán</translation></message>
+    <message><source>Make the on-screen controls more/less transparent</source><translation>A képernyőn megjelenő vezérlők átláthatóbbá vagy kevésbé átláthatóvá tétele</translation></message>
+    <message><source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source><translation>Az újabb kodekek csökkenthetik a videó sávszélességigényét, ha a készülék támogatja őket. A codec-kiválasztások figyelmen kívül hagyhatók, ha a gazdaszoftver vagy a GPU nem támogatja őket.</translation></message>
+    <message><source>Note: Some games can enforce a larger deadzone than what Moonbeam is configured to use.</source><translation>Megjegyzés: Egyes játékok nagyobb holtteret kényszeríthetnek ki, mint amire a Moonbeam be van állítva.</translation></message>
+    <message><source>On-screen Controls Settings</source><translation>A képernyőn megjelenő vezérlők beállításai</translation></message>
+    <message><source>Play audio from the computer and this device</source><translation>Hang lejátszása a számítógépről és erről az eszközről</translation></message>
+    <message><source>Play audio on PC</source><translation>Hang lejátszása számítógépen</translation></message>
+    <message><source>Resets all on-screen controls to their default size and position</source><translation>Az összes képernyőn megjelenő vezérlő visszaállítása az alapértelmezett méretre és helyzetre</translation></message>
+    <message><source>Select an analog stick to scroll when in mouse emulation mode</source><translation>Válaszd ki, melyik analóg karral szeretnél görgetni egéremulációs módban</translation></message>
+    <message><source>Show virtual controller overlay on touchscreen</source><translation>Mutassa a virtuális kontroller overlayt az érintőképernyőn</translation></message>
+    <message><source>Smaller box art in the app grid allows more apps to be visible on screen</source><translation>Az alkalmazásrács kisebbik rajza lehetővé teszi, hogy több alkalmazás is látható legyen a képernyőn</translation></message>
+    <message><source>Specify how to balance video latency and smoothness</source><translation>Add meg a videók késleltetésének és simaságának egyensúlyát</translation></message>
+    <message><source>Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</source><translation>HDR streamelés, ha a játék és a számítógép GPU-ja támogatja. A HDR-hez HEVC Main 10 kódolási támogatással rendelkező GPU szükséges.</translation></message>
+    <message><source>Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can't support it</source><translation>A 90 vagy 120 FPS-en történő streamelés csökkentheti a csúcskategóriás eszközök késleltetését, de akadozást vagy instabilitást okozhat azokon az eszközökön, amelyek ezt nem támogatják</translation></message>
+    <message><source>Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</source><translation>Átkapcsolja az A/B és X/Y arcgombokat a gamepadekhez és a képernyőn megjelenő vezérlőkhöz</translation></message>
+    <message><source>This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</source><translation>Ez természetesebbé teheti az egérgyorsítást távoli asztalhoz, viszont sok játékkal nem kompatibilis.</translation></message>
+    <message><source>This will cause loss of detail in light and dark areas if your device doesn't properly display full range video content.</source><translation>Ez részletvesztést okoz a világos és sötét területeken, ha a készülék nem jeleníti meg megfelelően a teljes színtartományú videotartalmat.</translation></message>
+    <message><source>Unchecking this option forces a gamepad to always be present</source><translation>Ennek az opciónak a kikapcsolása arra kényszeríti a gamepadot, hogy mindig csatlakoztatva legyen</translation></message>
+    <message><source>Use Moonbeam's USB driver for all supported gamepads, even if native Xbox controller support is present</source><translation>A Moonbeam USB-illesztőprogramjának használata az összes támogatott játékvezérlőhöz, még akkor is, ha natív Xbox-vezérlő támogatás van jelen</translation></message>
+    <message><source>Vibrates your device to emulate rumble for the on-screen controls</source><translation>A kijelzőn megjelenő vezérlőhöz rezgést használ, hogy utánozza a rázkódást</translation></message>
+    <message><source>Vibrates your device to emulate rumble if your gamepad does not support it</source><translation>A készüléked rezgésével utánozza a kontroller rázkódását, ha az nem támogatja azt</translation></message>
 </context>
 <context>
     <name>StreamSegue</name>
@@ -1218,8 +1259,8 @@
     </message>
     <message>
         <location filename="../gui/StreamSegue.qml" line="65"/>
-        <source>This PC&apos;s Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>Ennek a számítógépnek az internetkapcsolata blokkolja a Moonlightot. Előfordulhat, hogy az interneten keresztüli streamelés nem működik, amíg ehhez a hálózathoz csatlakozik.</translation>
+        <source>This PC&apos;s Internet connection is blocking Moonbeam. Streaming over the Internet may not work while connected to this network.</source>
+        <translation>Ennek a számítógépnek az internetkapcsolata blokkolja a Moonbeamot. Előfordulhat, hogy az interneten keresztüli streamelés nem működik, amíg ehhez a hálózathoz csatlakozik.</translation>
     </message>
     <message>
         <location filename="../gui/StreamSegue.qml" line="168"/>
@@ -1266,8 +1307,8 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="366"/>
-        <source>Update available for Moonlight: Version %1</source>
-        <translation>Frissítés érhető el a Moonlighthoz: Verzió %1</translation>
+        <source>Update available for Moonbeam: Version %1</source>
+        <translation>Frissítés érhető el a Moonbeamhoz: Verzió %1</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="413"/>
@@ -1281,13 +1322,13 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="468"/>
-        <source>This version of Moonlight isn&apos;t optimized for your PC. Please download the &apos;%1&apos; version of Moonlight for the best streaming performance.</source>
-        <translation>A Moonlight ezen verziója nincs optimalizálva a számítógépedre. Töltsd le a Moonlight &apos;%1&apos; verzióját a legjobb streamelési teljesítmény eléréséhez.</translation>
+        <source>This version of Moonbeam isn&apos;t optimized for your PC. Please download the &apos;%1&apos; version of Moonbeam for the best streaming performance.</source>
+        <translation>A Moonbeam ezen verziója nincs optimalizálva a számítógépedre. Töltsd le a Moonbeam &apos;%1&apos; verzióját a legjobb streamelési teljesítmény eléréséhez.</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="477"/>
-        <source>Moonlight detected gamepads without a mapping:</source>
-        <translation>A Moonlight hozzárendelés nélkül érzékelte ezeket a gamepadokat:</translation>
+        <source>Moonbeam detected gamepads without a mapping:</source>
+        <translation>A Moonbeam hozzárendelés nélkül érzékelte ezeket a gamepadokat:</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="517"/>
@@ -1301,8 +1342,8 @@
     </message>
     <message>
         <location filename="../gui/main.qml" line="451"/>
-        <source>No functioning hardware accelerated video decoder was detected by Moonlight. Your streaming performance may be severely degraded in this configuration.</source>
-        <translation>A Moonlight nem észlelt működő hardveres gyorsított videó dekódert. A streamelés teljesítménye jelentősen csökkenhet ebben a konfigurációban.</translation>
+        <source>No functioning hardware accelerated video decoder was detected by Moonbeam. Your streaming performance may be severely degraded in this configuration.</source>
+        <translation>A Moonbeam nem észlelt működő hardveres gyorsított videó dekódert. A streamelés teljesítménye jelentősen csökkenhet ebben a konfigurációban.</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="453"/>

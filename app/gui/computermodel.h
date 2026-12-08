@@ -13,11 +13,11 @@ class ComputerModel : public QAbstractListModel
         OnlineRole,
         PairedRole,
         BusyRole,
-        WakeableRole,
+        WakeableRole, WakeStateRole,
         StatusUnknownRole,
         ServerSupportedRole,
         UuidRole, RunningIdRole, DesktopIdRole, RunningNameRole,
-        DetailsRole
+        SuperScreenRole, DetailsRole
     };
 
 public:
@@ -41,6 +41,10 @@ public:
     Q_INVOKABLE void selectHost(const QString& uuid);
     Q_INVOKABLE QString generatePinString();
 
+    enum HostAction { QuitApplication, UnpairHost };
+    Q_ENUM(HostAction)
+    Q_INVOKABLE void runHostAction(const QString& uuid, HostAction action, int confirmedAppId);
+    Q_INVOKABLE void cancelPairing();
     Q_INVOKABLE void pairComputer(int computerIndex, QString pin);
 
     Q_INVOKABLE void testConnectionForComputer(int computerIndex);
@@ -53,6 +57,8 @@ public:
 
 signals:
     void pairingCompleted(QVariant error);
+    void hostActionFinished(QString uuid, QString message);
+    void wakeFinished(QString uuid, QString message);
     void connectionTestCompleted(int result, QString blockedPorts);
 
 private slots:
@@ -61,6 +67,13 @@ private slots:
     void handlePairingCompleted(NvComputer* computer, QString error);
 
 private:
+    std::shared_ptr<std::atomic_bool> m_PairCancelled;
+    NvComputer* m_PairHost = nullptr;
+    struct WakeAttempt { quint64 serial; bool waiting; };
+    QHash<QString,WakeAttempt> m_Wakes;
+    quint64 m_WakeSerial = 0;
+    void finishWake(const QString& uuid, quint64 serial, const QString& message);
+    void notifyWake(const QString& uuid);
     QVector<NvComputer*> m_Computers;
     ComputerManager* m_ComputerManager;
 };

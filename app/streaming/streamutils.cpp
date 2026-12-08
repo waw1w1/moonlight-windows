@@ -1,3 +1,4 @@
+#include <atomic>
 #include "streamutils.h"
 
 #include <Qt>
@@ -128,8 +129,16 @@ SDL_Window* StreamUtils::createTestWindow()
     return testWindow;
 }
 
+static std::atomic_bool stretchVideo{false};
+
+void StreamUtils::setStretchVideo(bool enabled)
+{
+    stretchVideo.store(enabled, std::memory_order_relaxed);
+}
+
 void StreamUtils::scaleSourceToDestinationSurface(SDL_Rect* src, SDL_Rect* dst)
 {
+    if (stretchVideo.load(std::memory_order_relaxed)) return;
     int dstH = SDL_ceilf((float)dst->w * src->h / src->w);
     int dstW = SDL_ceilf((float)dst->h * src->w / src->h);
 

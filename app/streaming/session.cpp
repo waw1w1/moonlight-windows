@@ -1,6 +1,10 @@
 #include "session.h"
 #ifdef Q_OS_WIN
+#include "../../moonlight-common-c/sunbeam/extensions.h"
+#endif
+#ifdef Q_OS_WIN
 #include "backend/systemproperties.h"
+#include "input/windowspen.h"
 #endif
 #include "settings/streamingpreferences.h"
 #include "streaming/streamutils.h"
@@ -37,10 +41,9 @@
 #include <QtEndian>
 #include <QCoreApplication>
 #include <QThreadPool>
-#include <QSvgRenderer>
-#include "startpolicy.h"
-#include <QPainter>
 #include <QImage>
+#include "startpolicy.h"
+#include <QSettings>
 #include <QGuiApplication>
 #include <QCursor>
 #include <QScreen>
@@ -296,7 +299,7 @@ void Session::clSetAdaptiveTriggers(uint16_t controllerNumber, uint8_t eventFlag
 bool Session::chooseDecoder(StreamingPreferences::VideoDecoderSelection vds,
                             StreamingPreferences::RendererSelection renderer,
                             SDL_Window* window, int videoFormat, int width, int height,
-                            int frameRate, bool enableVsync, bool enableFramePacing, bool testOnly, IVideoDecoder*& chosenDecoder)
+                            int frameRate, bool enableVsync, bool enableFramePacing, bool testOnly, IVideoDecoder*& chosenDecoder, bool preserveFrameQueue)
 {
     DECODER_PARAMETERS params;
 
@@ -312,6 +315,7 @@ bool Session::chooseDecoder(StreamingPreferences::VideoDecoderSelection vds,
     params.window = window;
     params.enableVsync = enableVsync;
     params.enableFramePacing = enableFramePacing;
+    params.preserveFrameQueue = preserveFrameQueue;
     params.testOnly = testOnly;
     params.vds = vds;
     params.renderer = renderer;
@@ -570,7 +574,7 @@ bool Session::populateDecoderProperties(SDL_Window* window)
                     m_StreamConfig.colorRange);
     }
     else {
-        m_StreamConfig.colorRange = decoder->getDecoderColorRange();
+        m_StreamConfig.colorRange = m_Preferences->fullRangeVideo ? COLOR_RANGE_FULL : decoder->getDecoderColorRange();
     }
 
     if (decoder->isAlwaysFullScreen()) {
@@ -678,7 +682,7 @@ bool Session::initialize(QQuickWindow* qtWindow)
     m_StreamConfig.height = m_Preferences->height;
 
     int x, y, width, height;
-    getWindowDimensions(x, y, width, height);
+    const int initialDisplay = getWindowDimensions(x, y, width, height);
 
     // Create a hidden window to use for decoder initialization tests
     SDL_Window* testWindow = StreamUtils::createTestWindow();
@@ -702,6 +706,7 @@ bool Session::initialize(QQuickWindow* qtWindow)
         m_IslandAnchor = settings.value("controlIslandAnchor").toPointF();
     else if (settings.contains("controlIslandPosition"))
         m_LegacyIslandPosition = settings.value("controlIslandPosition").toPoint();
+    StreamUtils::setStretchVideo(m_Preferences->stretchVideo);
     m_Pinned = m_Preferences->showPerformanceOverlay;
     m_ReducedMotion = SystemProperties::reducedMotion();
 #endif
@@ -725,6 +730,8 @@ bool Session::initialize(QQuickWindow* qtWindow)
     m_StreamConfig.fps = m_RequestedFps ? m_RequestedFps :
             (m_SuperEnabled ? qBound(1, settings.value("hz", 60).toInt(), 1000) : m_Preferences->fps);
     settings.endGroup();
+    const int displayHz = qtWindow->screen() ? qRound(qtWindow->screen()->refreshRate()) : 0;
+    m_PacingPlan = FramePacing::forDisplay(FramePacing::Mode(m_Preferences->pacingMode()), m_StreamConfig.fps, displayHz);
     m_MuteOnExit = m_Preferences->muteHostAudioOnExit;
     m_StreamConfig.bitrate = m_RequestedBitrate ? m_RequestedBitrate : m_Preferences->bitrateKbps;
 
@@ -983,6 +990,13 @@ bool Session::initialize(QQuickWindow* qtWindow)
     }
 #endif
 
+    if (m_IsFullScreen && m_FullScreenFlag == SDL_WINDOW_FULLSCREEN &&
+            m_Preferences->pacingMode() == FramePacing::CapFps) {
+        const auto mode = optimalDisplayMode(initialDisplay, m_StreamConfig.width, m_StreamConfig.height);
+        if (mode.refresh_rate > 0)
+            m_PacingPlan = FramePacing::forDisplay(FramePacing::CapFps, m_StreamConfig.fps, mode.refresh_rate);
+    }
+
     // Check for validation errors/warnings and emit
     // signals for them, if appropriate
     bool ret = validateLaunch(testWindow);
@@ -1018,7 +1032,7 @@ void Session::emitLaunchWarning(QString text)
 bool Session::validateLaunch(SDL_Window* testWindow)
 {
     if (!m_Computer->isSupportedServerVersion) {
-        emit displayLaunchError(tr("The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.").arg(m_Computer->name));
+        emit displayLaunchError(tr("The version of GeForce Experience on %1 is not supported by this build of Moonbeam. You must update Moonbeam to stream from %1.").arg(m_Computer->name));
         return false;
     }
 
@@ -1247,7 +1261,7 @@ bool Session::validateLaunch(SDL_Window* testWindow)
 
     // Check for unmapped gamepads
     if (!SdlInputHandler::getUnmappedGamepads().isEmpty()) {
-        emitLaunchWarning(tr("An attached gamepad has no mapping and won't be usable. Visit the Moonlight help to resolve this."));
+        emitLaunchWarning(tr("An attached gamepad has no mapping and won't be usable. Visit the Moonbeam help to resolve this."));
     }
 
     // If we removed all codecs with the checks above, use H.264 as the codec of last resort.
@@ -1370,7 +1384,7 @@ private:
     Session* m_Session;
 };
 
-void Session::getWindowDimensions(int& x, int& y,
+int Session::getWindowDimensions(int& x, int& y,
                                   int& width, int& height)
 {
     int displayIndex = 0;
@@ -1465,22 +1479,22 @@ void Session::getWindowDimensions(int& x, int& y,
     }
 
     x = y = SDL_WINDOWPOS_CENTERED_DISPLAY(displayIndex);
+    return displayIndex;
 }
 
-void Session::updateOptimalWindowDisplayMode()
+SDL_DisplayMode Session::optimalDisplayMode(int displayIndex, int videoWidth, int videoHeight) const
 {
     SDL_DisplayMode desktopMode, bestMode, mode;
-    int displayIndex = SDL_GetWindowDisplayIndex(m_Window);
 
     // Try the current display mode first. On macOS, this will be the normal
     // scaled desktop resolution setting.
     if (SDL_GetDesktopDisplayMode(displayIndex, &desktopMode) == 0) {
         // If this doesn't fit the selected resolution, use the native
         // resolution of the panel (unscaled).
-        if (desktopMode.w < m_ActiveVideoWidth || desktopMode.h < m_ActiveVideoHeight) {
+        if (desktopMode.w < videoWidth || desktopMode.h < videoHeight) {
             SDL_Rect safeArea;
             if (!StreamUtils::getNativeDesktopMode(displayIndex, &desktopMode, &safeArea)) {
-                return;
+                return {};
             }
         }
     }
@@ -1488,7 +1502,7 @@ void Session::updateOptimalWindowDisplayMode()
         SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
                     "SDL_GetDesktopDisplayMode() failed: %s",
                     SDL_GetError());
-        return;
+        return {};
     }
 
     // On devices with slow GPUs, we will try to match the display mode
@@ -1530,12 +1544,12 @@ void Session::updateOptimalWindowDisplayMode()
     // aspect ratio closest to the video stream.
     if (bestMode.refresh_rate == 0) {
         float bestModeAspectRatio = 0;
-        float videoAspectRatio = (float)m_ActiveVideoWidth / (float)m_ActiveVideoHeight;
+        float videoAspectRatio = (float)videoWidth / (float)videoHeight;
         int numDisplayModes = SDL_GetNumDisplayModes(displayIndex);
         for (int i = 0; i < numDisplayModes; i++) {
             if (SDL_GetDisplayMode(displayIndex, i, &mode) == 0) {
                 float modeAspectRatio = (float)mode.w / (float)mode.h;
-                if (mode.w >= m_ActiveVideoWidth && mode.h >= m_ActiveVideoHeight &&
+                if (mode.w >= videoWidth && mode.h >= videoHeight &&
                         mode.refresh_rate % m_StreamConfig.fps == 0) {
                     SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
                                 "Found display mode with video resolution: %dx%dx%d",
@@ -1550,6 +1564,15 @@ void Session::updateOptimalWindowDisplayMode()
         }
     }
 
+    if ((m_PacingPlan.preserveQueue() || (m_PacingPlan.mode == FramePacing::Balanced && m_Preferences->preferLowerRefreshRate)) && bestMode.refresh_rate > 0) {
+        for (int i = 0; i < SDL_GetNumDisplayModes(displayIndex); ++i) {
+            if (SDL_GetDisplayMode(displayIndex, i, &mode) == 0 &&
+                    mode.w == bestMode.w && mode.h == bestMode.h && mode.refresh_rate > 0 &&
+                    mode.refresh_rate < bestMode.refresh_rate && mode.refresh_rate % m_StreamConfig.fps == 0)
+                bestMode = mode;
+        }
+    }
+
     if (bestMode.refresh_rate == 0) {
         // We may find no match if the user has moved a 120 FPS
         // stream onto a 60 Hz monitor (since no refresh rate can
@@ -1560,6 +1583,13 @@ void Session::updateOptimalWindowDisplayMode()
         bestMode = desktopMode;
     }
 
+    return bestMode;
+}
+
+void Session::updateOptimalWindowDisplayMode()
+{
+    auto bestMode = optimalDisplayMode(SDL_GetWindowDisplayIndex(m_Window), m_ActiveVideoWidth, m_ActiveVideoHeight);
+    if (bestMode.w <= 0 || bestMode.h <= 0) return;
     if ((SDL_GetWindowFlags(m_Window) & SDL_WINDOW_FULLSCREEN_DESKTOP) == SDL_WINDOW_FULLSCREEN) {
         // Only print when the window is actually in full-screen exclusive mode,
         // otherwise we're not actually using the mode we've set here
@@ -1697,6 +1727,10 @@ bool Session::startConnectionAsync()
                 return false;
             }
             bool nvidia = NvHTTP::getXmlString(info, "state").contains("MJOLNIR");
+#ifdef Q_OS_WIN
+            MoonbeamConfigure(!nvidia && NvHTTP::getXmlString(info, "SunshineTelemetryVersion") == "1",
+                             !nvidia && NvHTTP::getXmlString(info, "SunshineVideoRepairVersion") == "1");
+#endif
             bool super = !nvidia && NvHTTP::getXmlString(info, "SunshineSuperScreenVersion") == "1";
             bool audio = !nvidia && NvHTTP::getXmlString(info, "SunshineAudioExitVersion") == "1";
             if (m_SuperEnabled && !super) {
@@ -1811,7 +1845,11 @@ bool Session::startConnectionAsync()
     }
 
     if (m_Cancelled.load()) return false;
-    int err = LiStartConnection(&hostInfo, &m_StreamConfig, &k_ConnCallbacks,
+    STREAM_CONFIGURATION videoConfig = m_StreamConfig;
+    videoConfig.fps = m_PacingPlan.videoFps;
+    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "Frame pacing mode %d: launch %d FPS, video %d FPS",
+                int(m_PacingPlan.mode), m_StreamConfig.fps, videoConfig.fps);
+    int err = LiStartConnection(&hostInfo, &videoConfig, &k_ConnCallbacks,
                                 &m_VideoCallbacks, &m_AudioCallbacks,
                                 NULL, 0, NULL, 0);
     if (err != 0) {
@@ -2004,7 +2042,7 @@ void Session::exec()
 #ifdef Q_OS_DARWIN
     std::string windowName = QString(m_Computer->name).toStdString();
 #else
-    std::string windowName = QString(m_Computer->name + " - Moonlight").toStdString();
+    std::string windowName = QString(m_Computer->name + " - Moonbeam").toStdString();
 #endif
 
     m_Window = SDL_CreateWindow(windowName.c_str(),
@@ -2038,19 +2076,14 @@ void Session::exec()
     }
 
     m_InputHandler->setWindow(m_Window);
+#ifdef Q_OS_WIN
+    m_PenInput = std::make_unique<WindowsPenInput>(*this);
+#endif
 
-    QSvgRenderer svgIconRenderer(QString(":/res/moonlight.svg"));
-    QImage svgImage(ICON_SIZE, ICON_SIZE, QImage::Format_RGBA8888);
-    svgImage.fill(0);
-
-    QPainter svgPainter(&svgImage);
-    svgIconRenderer.render(&svgPainter);
-    SDL_Surface* iconSurface = SDL_CreateRGBSurfaceWithFormatFrom((void*)svgImage.constBits(),
-                                                                  svgImage.width(),
-                                                                  svgImage.height(),
-                                                                  32,
-                                                                  4 * svgImage.width(),
-                                                                  SDL_PIXELFORMAT_RGBA32);
+    QImage icon = QImage(":/res/moonbeam.png").scaled(ICON_SIZE, ICON_SIZE, Qt::KeepAspectRatio,
+                                                       Qt::SmoothTransformation).convertToFormat(QImage::Format_RGBA8888);
+    SDL_Surface* iconSurface = SDL_CreateRGBSurfaceWithFormatFrom(icon.bits(), icon.width(), icon.height(),
+                                                                  32, icon.bytesPerLine(), SDL_PIXELFORMAT_RGBA32);
 #ifndef Q_OS_DARWIN
     // Other platforms seem to preserve our Qt icon when creating a new window.
     if (iconSurface != nullptr) {
@@ -2127,7 +2160,10 @@ void Session::exec()
     // because we want to suspend all Qt processing until the stream is over.
     SDL_Event event;
     for (;;) {
+        bool coasting = m_InputHandler->advanceTouchScroll();
+        Q_UNUSED(coasting);
 #ifdef Q_OS_WIN
+        enterCompactAfterFocusLoss();
         pollIsland();
 #endif
 #if SDL_VERSION_ATLEAST(2, 0, 18) && !defined(STEAM_LINK)
@@ -2140,8 +2176,9 @@ void Session::exec()
         // NB: This behavior was introduced in SDL 2.0.16, but had a few critical
         // issues that could cause indefinite timeouts, delayed joystick detection,
         // and other problems.
-        int waitMs = 1000;
+        int waitMs = coasting ? 8 : 1000;
 #ifdef Q_OS_WIN
+        if (m_CompactFocusLoss.isValid() || m_TouchGamepad.repeatingNavigation()) waitMs = 32;
         if (m_CoverFade.isValid() || m_MotionActive || m_IslandTransition.isValid() || m_PageTransition.isValid()) waitMs = 16;
 #endif
         if (!SDL_WaitEventTimeout(&event, waitMs)) {
@@ -2166,7 +2203,7 @@ void Session::exec()
         }
 #endif
 #ifdef Q_OS_WIN
-        if (handleIslandEvent(event)) continue;
+        if (handleIslandEvent(event) || handleStreamTextInput(event)) continue;
 #endif
         switch (event.type) {
         case SDL_QUIT:
@@ -2179,8 +2216,10 @@ void Session::exec()
 #ifdef Q_OS_WIN
             case SDL_CODE_FIRST_FRAME_PRESENTED:
                 if (!m_SessionTime.isValid()) m_SessionTime.start();
+                if (!m_IslandReady && m_Preferences->touchGamepadEnabled) m_TouchGamepad.enable();
+                m_TouchGamepad.dirty = true;
                 m_IslandReady = true;
-                if (!m_ConnectionCover.isNull()) m_CoverFade.start();
+                if (!m_Compact && !m_ConnectionCover.isNull()) m_CoverFade.start();
                 if (m_ReturnToControls) {
                     m_ReturnToControls = false;
                     setIslandOpen(true);
@@ -2229,15 +2268,34 @@ void Session::exec()
             break;
 
         case SDL_WINDOWEVENT:
+#ifdef Q_OS_WIN
+            if (event.window.event == SDL_WINDOWEVENT_MOVED || event.window.event == SDL_WINDOWEVENT_DISPLAY_CHANGED)
+                m_InputHandler->updateDeviceRotation();
+#endif
+#ifdef Q_OS_WIN
+            if (m_PenInput && event.window.event == SDL_WINDOWEVENT_SHOWN) m_PenInput->attach();
+#endif
             // Early handling of some events
             switch (event.window.event) {
+#ifdef Q_OS_WIN
+            case SDL_WINDOWEVENT_MINIMIZED:
             case SDL_WINDOWEVENT_FOCUS_LOST:
+                if (event.window.windowID == SDL_GetWindowID(m_Window) && m_IslandReady &&
+                    m_Preferences->autoPictureInPicture && !m_Compact && !m_TouchGamepad.editing())
+                    m_CompactFocusLoss.start();
+                if (event.window.event == SDL_WINDOWEVENT_MINIMIZED) break;
+#else
+            case SDL_WINDOWEVENT_FOCUS_LOST:
+#endif
                 if (m_Preferences->muteOnFocusLoss) {
                     m_AudioMuted = true;
                 }
                 m_InputHandler->notifyFocusLost();
                 break;
             case SDL_WINDOWEVENT_FOCUS_GAINED:
+#ifdef Q_OS_WIN
+                m_CompactFocusLoss.invalidate();
+#endif
                 if (m_Preferences->muteOnFocusLoss) {
                     m_AudioMuted = false;
                 }
@@ -2386,8 +2444,8 @@ void Session::exec()
                 // forcefully disable V-sync to allow the stream to render faster
                 // than the display.
                 int displayHz = StreamUtils::getDisplayRefreshRate(m_Window);
-                bool enableVsync = m_Preferences->enableVsync;
-                if (displayHz + 5 < m_StreamConfig.fps) {
+                bool enableVsync = m_Preferences->enableVsync || m_PacingPlan.preserveQueue();
+                if (!m_PacingPlan.preserveQueue() && displayHz + 5 < m_StreamConfig.fps) {
                     SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
                                 "Disabling V-sync because refresh rate limit exceeded");
                     enableVsync = false;
@@ -2400,9 +2458,9 @@ void Session::exec()
                                    m_Window, m_ActiveVideoFormat, m_ActiveVideoWidth,
                                    m_ActiveVideoHeight, m_ActiveVideoFrameRate,
                                    enableVsync,
-                                   enableVsync && m_Preferences->framePacing,
+                                   m_PacingPlan.mode == FramePacing::Balanced,
                                    false,
-                                   s_ActiveSession->m_VideoDecoder)) {
+                                   s_ActiveSession->m_VideoDecoder, m_PacingPlan.preserveQueue())) {
                     SDL_UnlockMutex(m_DecoderLock);
                     SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                                  "Failed to recreate decoder after reset");
@@ -2422,7 +2480,7 @@ void Session::exec()
 #ifdef Q_OS_WIN
             // Each newly created presenter will signal its first successful video render.
             m_IslandReady = false;
-            if (!m_ConnectionCover.isNull() && !m_ReducedMotion) drawConnectionCover(1);
+            if (!m_Compact && !m_ConnectionCover.isNull() && !m_ReducedMotion) drawConnectionCover(1);
 #endif
             // Request an IDR frame to complete the reset
             LiRequestIdrFrame();
@@ -2489,6 +2547,9 @@ void Session::exec()
             m_InputHandler->handleTouchFingerEvent(&event.tfinger);
             break;
         case SDL_DISPLAYEVENT:
+#ifdef Q_OS_WIN
+            m_InputHandler->updateDeviceRotation();
+#endif
             switch (event.display.event) {
             case SDL_DISPLAYEVENT_CONNECTED:
             case SDL_DISPLAYEVENT_DISCONNECTED:
@@ -2500,9 +2561,16 @@ void Session::exec()
     }
 
 DispatchDeferredCleanup:
+#ifdef Q_OS_WIN
+    stopStreamTextInput();
+    m_TouchGamepad.disable();
+#endif
     // Switch back to synchronous logging mode
     StreamUtils::exitAsyncLoggingMode();
 
+#ifdef Q_OS_WIN
+    m_PenInput.reset();
+#endif
     // Uncapture the mouse and hide the window immediately,
     // so we can return to the Qt GUI ASAP.
     m_InputHandler->setCaptureActive(false);

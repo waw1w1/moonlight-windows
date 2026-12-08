@@ -1,4 +1,7 @@
 #include "pacer.h"
+#ifdef Q_OS_WIN
+#include "../../../../../moonlight-common-c/sunbeam/extensions.h"
+#endif
 #include "streaming/streamutils.h"
 #include "streaming/session.h"
 
@@ -30,10 +33,11 @@ static_assert(PACER_MAX_OUTSTANDING_FRAMES == MAX_QUEUED_FRAMES + 2,
 // V-sync happens.
 #define TIMER_SLACK_MS 3
 
-Pacer::Pacer(IFFmpegRenderer* renderer, PVIDEO_STATS videoStats) :
+Pacer::Pacer(IFFmpegRenderer* renderer, PVIDEO_STATS videoStats, bool preserveQueue) :
     m_RenderThread(nullptr),
     m_VsyncThread(nullptr),
     m_DeferredFreeFrame(nullptr),
+    m_PreserveQueue(preserveQueue),
     m_Stopping(false),
     m_VsyncPending(false),
     m_VsyncSource(nullptr),
@@ -264,7 +268,7 @@ void Pacer::handleVsync(int timeUntilNextVsyncMillis)
     }
 
     // Catch up if we're several frames ahead
-    while (m_PacingQueue.count() > frameDropTarget) {
+    while (!m_PreserveQueue && m_PacingQueue.count() > frameDropTarget) {
         AVFrame* frame = m_PacingQueue.dequeue();
 
         // Drop the lock while we call av_frame_free()
@@ -394,6 +398,9 @@ void Pacer::renderFrame(AVFrame* frame)
 #endif
 
     m_VideoStats->totalRenderTimeUs += (afterRender - beforeRender);
+#ifdef Q_OS_WIN
+    MoonbeamFrameRendered();
+#endif
     m_VideoStats->renderedFrames++;
 
     // Wait until after next frame to free this one to ensure the GPU
@@ -401,6 +408,10 @@ void Pacer::renderFrame(AVFrame* frame)
     // to the pool and the decoder tries to write a new frame into it
     std::swap(frame, m_DeferredFreeFrame);
     av_frame_free(&frame);
+
+    // Smoothness and cap modes keep buffered frames in presentation order.
+    // dropFrameForEnqueue still bounds decoder resources on a stalled display.
+    if (m_PreserveQueue) return;
 
     // Drop frames if we have too many queued up for a while
     QMutexLocker frameQueueLocker(&m_FrameQueueLock);

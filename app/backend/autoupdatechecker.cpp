@@ -1,3 +1,4 @@
+#include <QCoreApplication>
 #include "autoupdatechecker.h"
 
 #include <QNetworkReply>
@@ -19,7 +20,7 @@ AutoUpdateChecker::AutoUpdateChecker(QObject *parent) :
     connect(m_Nam, &QNetworkAccessManager::finished,
             this, &AutoUpdateChecker::handleUpdateCheckRequestFinished);
 
-    QString currentVersion(VERSION_STR);
+    QString currentVersion = QCoreApplication::applicationVersion();
     qDebug() << "Current Moonlight version:" << currentVersion;
     parseStringToVersionQuad(currentVersion, m_CurrentVersionQuad);
 
@@ -44,7 +45,11 @@ void AutoUpdateChecker::start()
 #endif
 
     // We'll get a callback when this is finished
+    #ifdef Q_OS_WIN
+    QUrl url("https://api.github.com/repos/waw1w1/moonlight-windows/releases/latest");
+#else
     QUrl url("https://moonlight-stream.org/updates/qt.json");
+#endif
     QNetworkRequest request(url);
 #if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
     request.setAttribute(QNetworkRequest::Http2AllowedAttribute, true);
@@ -133,6 +138,16 @@ void AutoUpdateChecker::handleUpdateCheckRequestFinished(QNetworkReply* reply)
             return;
         }
 
+#ifdef Q_OS_WIN
+        const QJsonObject release = jsonDoc.object();
+        QString version = release.value("tag_name").toString();
+        if (version.startsWith('v')) version.remove(0, 1);
+        QVector<int> latest;
+        parseStringToVersionQuad(version, latest);
+        if (!version.isEmpty() && compareVersion(m_CurrentVersionQuad, latest) < 0)
+            emit onUpdateAvailable(version, "https://github.com/waw1w1/moonlight-windows/releases/latest");
+        return;
+#endif
         QJsonArray array = jsonDoc.array();
         if (array.isEmpty()) {
             qWarning() << "Update manifest doesn't contain an array";

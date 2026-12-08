@@ -11,6 +11,19 @@ import SystemProperties 1.0
 import SdlGamepadKeyNavigation 1.0
 
 ApplicationWindow {
+    function showStreamHint(message) {
+        if (!message) return
+        streamHint.text = message
+        streamHint.open()
+    }
+    ToolTip {
+        id: streamHint
+        parent: Overlay.overlay
+        x: (parent.width-width)/2; y: 26
+        timeout: 3500
+        padding: 14
+        background: GlassSurface { radius: 24; tint: "#dcf5faff" }
+    }
     property bool pollingActive: false
     property Item glassFocusTarget: null
     function showGlassFocus(item) { glassFocusTarget = item }
@@ -20,13 +33,13 @@ ApplicationWindow {
         parent: Overlay.overlay
         z: -1
         color: "#18ffffff"; border.color: "#eeffffff"; border.width: 2
-        radius: 22
+        radius: glassFocusTarget && glassFocusTarget.corner !== undefined ? glassFocusTarget.corner + 4 : 22
         visible: glassFocusTarget !== null && glassFocusTarget.visible && width > 0
         function follow() {
             var item = glassFocusTarget
             if (!item || !item.visible || !item.parent) return
-            var pos = item.mapToItem(parent, -2, -2)
-            x = pos.x; y = pos.y; width = item.width + 4; height = item.height + 4
+            var pos = item.mapToItem(parent, -4, -4)
+            x = pos.x; y = pos.y; width = item.width + 8; height = item.height + 8
         }
         Connections { target: window; function onAfterAnimating() { if (glassLens.visible) glassLens.follow() } }
         Connections { target: window; function onGlassFocusTargetChanged() { glassLens.follow() } }
@@ -113,6 +126,7 @@ ApplicationWindow {
     }
 
     function goBack() {
+        if (stackView.currentItem instanceof SettingsView && stackView.currentItem.handleBack()) return
         if (stackView.currentItem instanceof StreamSegue) {
             stackView.currentItem.cancelStart()
             return
@@ -265,7 +279,7 @@ ApplicationWindow {
     header: ToolBar {
         id: toolBar
         background: Item {}
-        height: stackView.currentItem instanceof SettingsView ? 0 : 60
+        height: stackView.currentItem instanceof SettingsView ? 0 : stackView.currentItem instanceof PcView ? 80 : 60
         clip: true
         anchors.topMargin: 5
         anchors.bottomMargin: 5
@@ -304,7 +318,7 @@ ApplicationWindow {
             // we need to ensure the toolbar controls don't collide
             Label {
                 id: titleRowLabel
-                font.pointSize: titleLabel.font.pointSize
+                font.pixelSize: stackView.currentItem instanceof PcView ? 22 : 26
                 elide: Label.ElideRight
                 horizontalAlignment: Qt.AlignLeft
                 verticalAlignment: Qt.AlignVCenter
@@ -314,7 +328,7 @@ ApplicationWindow {
                 // We need this label to always be visible so it can occupy
                 // the remaining space in the RowLayout. To "hide" it, we
                 // just set the text to empty string.
-                text: stackView.currentItem instanceof PcView ? "Moonlight" : !titleLabel.visible && stackView.currentItem ? stackView.currentItem.objectName : ""
+                text: stackView.currentItem instanceof PcView ? "Moonbeam" : !titleLabel.visible && stackView.currentItem ? stackView.currentItem.objectName : ""
             }
 
             Label {
@@ -364,7 +378,8 @@ ApplicationWindow {
                 }
 
                 onClicked: {
-                    addPcDialog.open()
+                    if (stackView.currentItem instanceof PcView) stackView.currentItem.openAddHost()
+                    else addPcDialog.open()
                 }
 
                 Keys.onDownPressed: {
@@ -395,7 +410,7 @@ ApplicationWindow {
 
                 function updateAvailable(version, url)
                 {
-                    ToolTip.text = qsTr("Update available for Moonlight: Version %1").arg(version)
+                    ToolTip.text = qsTr("Update available for Moonbeam: Version %1").arg(version)
                     updateButton.browserUrl = url
                     updateButton.visible = true
                 }
@@ -460,7 +475,7 @@ ApplicationWindow {
                 text: qsTr("Settings")
                 display: AbstractButton.TextBesideIcon
 
-                iconSource:  "qrc:/res/settings.svg"
+                iconSource: "qrc:/res/sliders.svg"
 
                 onClicked: navigateTo("qrc:/gui/SettingsView.qml", SettingsView)
 
@@ -484,7 +499,7 @@ ApplicationWindow {
 
     ErrorMessageDialog {
         id: noHwDecoderDialog
-        text: qsTr("No functioning hardware accelerated video decoder was detected by Moonlight. " +
+        text: qsTr("No functioning hardware accelerated video decoder was detected by Moonbeam. " +
                    "Your streaming performance may be severely degraded in this configuration.")
         helpText: qsTr("Click the Help button for more information on solving this problem.")
         helpUrl: "https://github.com/moonlight-stream/moonlight-docs/wiki/Fixing-Hardware-Decoding-Problems"
@@ -493,16 +508,16 @@ ApplicationWindow {
     NavigableMessageDialog {
         id: wow64Dialog
         standardButtons: Dialog.Ok | Dialog.Cancel
-        text: qsTr("This version of Moonlight isn't optimized for your PC. Please download the '%1' version of Moonlight for the best streaming performance.").arg(SystemProperties.friendlyNativeArchName)
+        text: qsTr("This version of Moonbeam isn't optimized for your PC. Please download the '%1' version of Moonbeam for the best streaming performance.").arg(SystemProperties.friendlyNativeArchName)
         onAccepted: {
-            Qt.openUrlExternally("https://github.com/moonlight-stream/moonlight-qt/releases");
+            Qt.openUrlExternally("https://github.com/waw1w1/moonlight-windows/releases");
         }
     }
 
     ErrorMessageDialog {
         id: unmappedGamepadDialog
         property string unmappedGamepads : ""
-        text: qsTr("Moonlight detected gamepads without a mapping:") + "\n" + unmappedGamepads
+        text: qsTr("Moonbeam detected gamepads without a mapping:") + "\n" + unmappedGamepads
         helpTextSeparator: "\n\n"
         helpText: qsTr("Click the Help button for information on how to map your gamepads.")
         helpUrl: "https://github.com/moonlight-stream/moonlight-docs/wiki/Gamepad-Mapping"

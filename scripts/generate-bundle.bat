@@ -4,6 +4,8 @@ setlocal enableDelayedExpansion
 rem Run from Qt command prompt with working directory set to root of repo
 
 set BUILD_CONFIG=%1
+set "MOONBEAM_X64_ONLY="
+if /I "%~2"=="x64" set "MOONBEAM_X64_ONLY=1"
 
 rem Convert to lower case for windeployqt
 if /I "%BUILD_CONFIG%"=="debug" (
@@ -55,7 +57,7 @@ if not exist "%BUILD_ROOT%\build-x64-%BUILD_CONFIG%\Moonlight.msi" (
     echo You must run 'build-arch.bat %BUILD_CONFIG% x64' first
     exit /b 1
 )
-if not exist "%BUILD_ROOT%\build-arm64-%BUILD_CONFIG%\Moonlight.msi" (
+if not defined MOONBEAM_X64_ONLY if not exist "%BUILD_ROOT%\build-arm64-%BUILD_CONFIG%\Moonlight.msi" (
     echo Unable to build bundle - missing binaries for %BUILD_CONFIG% arm64
     echo You must run 'build-arch.bat %BUILD_CONFIG% arm64' first
     exit /b 1
@@ -81,7 +83,11 @@ cmd /c "set VERSION= && msbuild -Restore %SOURCE_ROOT%\wix\MoonlightSetup\Moonli
 if !ERRORLEVEL! NEQ 0 goto Error
 
 rem Rename the installer to match the publishing convention
-ren %INSTALLER_FOLDER%\MoonlightSetup.exe MoonlightSetup-%VERSION%.exe
+if defined MOONBEAM_X64_ONLY (
+    ren %INSTALLER_FOLDER%\MoonlightSetup.exe MoonbeamSetup-x64-%VERSION%.exe
+) else (
+    ren %INSTALLER_FOLDER%\MoonlightSetup.exe MoonbeamSetup-%VERSION%.exe
+)
 
 echo Build successful for Moonlight v%VERSION% installer!
 exit /b 0

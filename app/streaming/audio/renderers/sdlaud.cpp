@@ -38,6 +38,14 @@ bool SdlAudioRenderer::prepareForPlayback(const OPUS_MULTISTREAM_CONFIGURATION* 
                   getAudioBufferSampleSize();
 
     m_AudioDevice = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
+#ifdef Q_OS_WIN
+    if (!m_AudioDevice && SDL_GetHintBoolean("SDL_AUDIO_DEVICE_RAW_STREAM", SDL_FALSE) &&
+            SDL_strcmp(SDL_GetCurrentAudioDriver() ? SDL_GetCurrentAudioDriver() : "", "wasapi") == 0) {
+        SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Raw audio could not open: %s. Trying system processing.", SDL_GetError());
+        if (SDL_SetHint("SDL_AUDIO_DEVICE_RAW_STREAM", "0"))
+            m_AudioDevice = SDL_OpenAudioDevice(nullptr, 0, &want, &have, 0);
+    }
+#endif
     if (m_AudioDevice == 0) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                      "Failed to open audio device: %s",
@@ -65,6 +73,12 @@ bool SdlAudioRenderer::prepareForPlayback(const OPUS_MULTISTREAM_CONFIGURATION* 
     SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
                 "SDL audio driver: %s",
                 SDL_GetCurrentAudioDriver());
+
+#ifdef Q_OS_WIN
+    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "WASAPI raw-stream hint: %d, stream role: %s",
+                int(SDL_GetHintBoolean("SDL_AUDIO_DEVICE_RAW_STREAM", SDL_FALSE)),
+                SDL_GetHint("SDL_AUDIO_DEVICE_STREAM_ROLE"));
+#endif
 
     // Start playback
     SDL_PauseAudioDevice(m_AudioDevice, 0);

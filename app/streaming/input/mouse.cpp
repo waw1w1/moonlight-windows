@@ -28,6 +28,7 @@ void SdlInputHandler::notifyMouseLeave()
 
 void SdlInputHandler::handleMouseButtonEvent(SDL_MouseButtonEvent* event)
 {
+    m_Coasting = false;
     int button;
 
     if (event->which == SDL_TOUCH_MOUSEID) {
@@ -65,9 +66,11 @@ void SdlInputHandler::handleMouseButtonEvent(SDL_MouseButtonEvent* event)
             button = BUTTON_RIGHT;
             break;
         case SDL_BUTTON_X1:
+            if (!m_MouseSideButtons) return;
             button = BUTTON_X1;
             break;
         case SDL_BUTTON_X2:
+            if (!m_MouseSideButtons) return;
             button = BUTTON_X2;
             break;
         default:
@@ -180,6 +183,7 @@ void SdlInputHandler::handleMouseMotionEvent(SDL_MouseMotionEvent* event)
 
 void SdlInputHandler::handleMouseWheelEvent(SDL_MouseWheelEvent* event)
 {
+    m_Coasting = false;
     if (!isCaptureActive()) {
         // Not capturing
         return;

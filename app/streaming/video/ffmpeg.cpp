@@ -1,4 +1,8 @@
 #include <Limelight.h>
+#include <QtGlobal>
+#ifdef Q_OS_WIN
+#include "../../../moonlight-common-c/sunbeam/extensions.h"
+#endif
 #include "ffmpeg.h"
 #include "utils.h"
 #include "streaming/session.h"
@@ -306,6 +310,12 @@ void FFmpegVideoDecoder::reset()
     m_FrontendRenderer = m_BackendRenderer = nullptr;
 
     if (m_CurrentTestMode != TestMode::TestFrameOnly) {
+#ifdef Q_OS_WIN
+        if (auto* session = Session::get()) {
+            session->addLatencyTotals(m_GlobalVideoStats);
+            session->addLatencyTotals(m_ActiveWndVideoStats);
+        }
+#endif
         logVideoStats(m_GlobalVideoStats, "Global video stats");
     }
     else {
@@ -718,7 +728,7 @@ bool FFmpegVideoDecoder::completeInitialization(const AVCodec* decoder, enum AVP
             m_NeedsSpsFixup = false;
         }
 
-        m_Pacer = new Pacer(m_FrontendRenderer, &m_ActiveWndVideoStats);
+        m_Pacer = new Pacer(m_FrontendRenderer, &m_ActiveWndVideoStats, params->preserveFrameQueue);
         if (!m_Pacer->initialize(params->window, params->frameRate,
                                  params->enableFramePacing || (params->enableVsync && (m_FrontendRenderer->getRendererAttributes() & RENDERER_ATTRIBUTE_FORCE_PACING)))) {
             return false;
@@ -2046,7 +2056,11 @@ void FFmpegVideoDecoder::decoderThreadProc()
                         // Count time in avcodec_send_packet() and avcodec_receive_frame()
                         // as time spent decoding. Also count time spent in the decode unit
                         // queue because that's directly caused by decoder latency.
-                        m_ActiveWndVideoStats.totalDecodeTimeUs += (LiGetMicroseconds() - du.enqueueTimeUs);
+                        const auto decodeUs = LiGetMicroseconds() - du.enqueueTimeUs;
+                        m_ActiveWndVideoStats.totalDecodeTimeUs += decodeUs;
+#ifdef Q_OS_WIN
+                        MoonbeamFrameDecoded(decodeUs);
+#endif
 
                         // Store the presentation time (90 kHz timebase)
                         frame->pts = (int64_t)du.rtpTimestamp;
@@ -2121,6 +2135,10 @@ int FFmpegVideoDecoder::submitDecodeUnit(PDECODE_UNIT du)
         return DR_NEED_IDR;
     }
 
+#ifdef Q_OS_WIN
+    MoonbeamFrameReceived(m_LastFrameNumber && du->frameNumber > m_LastFrameNumber
+                         ? du->frameNumber - m_LastFrameNumber - 1 : 0);
+#endif
     if (!m_LastFrameNumber) {
         m_ActiveWndVideoStats.measurementStartUs = LiGetMicroseconds();
         m_LastFrameNumber = du->frameNumber;

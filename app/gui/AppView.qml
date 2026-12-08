@@ -2,6 +2,7 @@ import QtQuick 2.9
 import QtQuick.Controls 2.2
 import QtQuick.Controls.Material 2.2
 
+import StreamingPreferences 1.0
 import AppModel 1.0
 import ComputerManager 1.0
 import SdlGamepadKeyNavigation 1.0
@@ -18,7 +19,9 @@ CenteredGridView {
     activeFocusOnTab: true
     topMargin: 20
     bottomMargin: 5
-    cellWidth: 230; cellHeight: 297;
+    property bool smallArt: Qt.platform.os === "windows" && StreamingPreferences.smallBoxArt
+    cellWidth: smallArt ? 160 : 230
+    cellHeight: smallArt ? 205 : 297
 
     function computerLost()
     {
@@ -71,7 +74,8 @@ CenteredGridView {
     model: appModel
 
     delegate: NavigableItemDelegate {
-        width: 220; height: 287;
+        width: appGrid.cellWidth - 10
+        height: appGrid.cellHeight - 10
         grid: appGrid
 
         property alias appContextMenu: appContextMenuLoader.item
@@ -86,6 +90,8 @@ CenteredGridView {
             id: appIcon
             anchors.horizontalCenter: parent.horizontalCenter
             y: 10
+            width: parent.width - 20
+            height: parent.height - 20
             source: model.boxart
 
             onSourceSizeChanged: {
@@ -105,8 +111,6 @@ CenteredGridView {
                     isPlaceholder = false
                 }
 
-                width = 200
-                height = 267
             }
 
             // Display a tooltip with the full name if it's truncated
@@ -126,15 +130,15 @@ CenteredGridView {
                     // Don't steal focus from the toolbar buttons
                     focusPolicy: Qt.NoFocus
 
-                    anchors.horizontalCenterOffset: appIcon.isPlaceholder ? -47 : 0
-                    anchors.verticalCenterOffset: appIcon.isPlaceholder ? -75 : -60
+                    anchors.horizontalCenterOffset: appIcon.isPlaceholder ? -appIcon.width * .235 : 0
+                    anchors.verticalCenterOffset: appIcon.isPlaceholder ? -appIcon.height * .28 : -appIcon.height * .225
                     anchors.centerIn: parent
-                    implicitWidth: 85
-                    implicitHeight: 85
+                    implicitWidth: appGrid.smallArt ? 56 : 85
+                    implicitHeight: implicitWidth
 
                     icon.source: "qrc:/res/play_arrow_FILL1_wght700_GRAD200_opsz48.svg"
-                    icon.width: 75
-                    icon.height: 75
+                    icon.width: implicitWidth - 10
+                    icon.height: implicitHeight - 10
 
                     onClicked: {
                         launchOrResumeSelectedApp(true)
@@ -152,15 +156,15 @@ CenteredGridView {
                     // Don't steal focus from the toolbar buttons
                     focusPolicy: Qt.NoFocus
 
-                    anchors.horizontalCenterOffset: appIcon.isPlaceholder ? 47 : 0
+                    anchors.horizontalCenterOffset: appIcon.isPlaceholder ? appIcon.width * .235 : 0
                     anchors.verticalCenterOffset: appIcon.isPlaceholder ? -75 : 60
                     anchors.centerIn: parent
-                    implicitWidth: 85
-                    implicitHeight: 85
+                    implicitWidth: appGrid.smallArt ? 56 : 85
+                    implicitHeight: implicitWidth
 
                     icon.source: "qrc:/res/stop_FILL1_wght700_GRAD200_opsz48.svg"
-                    icon.width: 75
-                    icon.height: 75
+                    icon.width: implicitWidth - 10
+                    icon.height: implicitHeight - 10
 
                     onClicked: {
                         doQuitGame()
@@ -184,7 +188,7 @@ CenteredGridView {
             // in the time in which the text loads for each game.
 
             width: appIcon.width
-            height: model.running ? 175 : appIcon.height
+            height: model.running ? appIcon.height * .655 : appIcon.height
 
             anchors.left: appIcon.left
             anchors.right: appIcon.right
@@ -193,7 +197,7 @@ CenteredGridView {
             sourceComponent: Label {
                 id: appNameText
                 text: model.name
-                font.pointSize: 22
+                font.pointSize: appGrid.smallArt ? 16 : 22
                 leftPadding: 20
                 rightPadding: 20
                 verticalAlignment: Text.AlignVCenter

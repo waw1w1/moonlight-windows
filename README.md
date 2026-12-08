@@ -1,114 +1,80 @@
-# Moonlight PC
+<div align="center">
+  <p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
+  <img src="app/res/moonbeam.png" width="112" alt="Moonbeam">
+  <h1>Moonbeam Windows</h1>
+  <p><strong>Play PC games and use your remote desktop on a Windows PC or tablet.</strong></p>
+  <p>
+    <img src="https://img.shields.io/badge/Windows-10%2B-0969DA" alt="Windows 10+">
+    <a href="https://github.com/waw1w1/sunbeam"><img src="https://img.shields.io/badge/Host-Sunbeam-ED8911" alt="Host Sunbeam"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-F5B625" alt="GPLv3"></a>
+  </p>
+  <p><a href="https://github.com/waw1w1/moonlight-windows/releases">Client releases</a> · <a href="https://github.com/waw1w1/sunbeam/releases">Download Sunbeam</a> · <a href="#quick-start">Quick start</a> · <a href="https://github.com/waw1w1/moonlight-windows/issues">Report an issue</a></p>
+</div>
 
-[Moonlight PC](https://moonlight-stream.org) is an open source PC client for NVIDIA GameStream and [Sunshine](https://github.com/LizardByte/Sunshine).
+Moonbeam is a Windows streaming client based on [Moonlight Qt](https://github.com/moonlight-stream/moonlight-qt). Its desktop connection screen, glass controls and in-stream overlay follow [Moonbeam Android](https://github.com/waw1w1/moonbeam-android).
 
-Moonlight also has mobile versions for [Android](https://github.com/moonlight-stream/moonlight-android) and [iOS](https://github.com/moonlight-stream/moonlight-ios).
+## Quick start
 
-You can follow development on our [Discord server](https://moonlight-stream.org/discord) and help translate Moonlight into your language on [Weblate](https://hosted.weblate.org/projects/moonlight/moonlight-qt/).
+1. Install [Sunbeam](https://github.com/waw1w1/sunbeam/releases) on the Windows PC that runs your games. Include the virtual display driver to use Super Screen. Open the [host dashboard](https://localhost:47990) on that PC and create an account.
+2. Install the client on the Windows PC or tablet you will play on. The universal installer selects x64 or ARM64. To upgrade, close the client and install over the existing version under the same Windows account to keep your settings and pairings.
+3. Connect both devices to the same LAN. Select the PC in the host list, or add its local IP address manually.
+4. Enter the pairing code on the **PIN** page of the host dashboard. Select **Connect to desktop** in Moonbeam.
 
- [![Build](https://img.shields.io/github/actions/workflow/status/moonlight-stream/moonlight-qt/build.yml?branch=master)](https://github.com/moonlight-stream/moonlight-qt/actions/workflows/build.yml?query=branch%3Amaster)
- [![Downloads](https://img.shields.io/github/downloads/moonlight-stream/moonlight-qt/total)](https://github.com/moonlight-stream/moonlight-qt/releases)
- [![Translation Status](https://hosted.weblate.org/widgets/moonlight/-/moonlight-qt/svg-badge.svg)](https://hosted.weblate.org/projects/moonlight/moonlight-qt/)
+Open **More (⋯)** on the host row to quit its current application or unpair it. Press again within four seconds to confirm either action.
 
 ## Features
- - Hardware accelerated video decoding on Windows, Mac, and Linux
- - H.264, HEVC, and AV1 codec support (AV1 requires Sunshine and a supported host GPU)
- - YUV 4:4:4 support (Sunshine only)
- - HDR streaming support
- - 7.1 surround sound audio support
- - 10-point multitouch support (Sunshine only)
- - Gamepad support with force feedback and motion controls for up to 16 players
- - Support for both pointer capture (for games) and direct mouse control (for remote desktop)
- - Support for passing system-wide keyboard shortcuts like Alt+Tab to the host
- 
-## Downloads
-- [Windows, macOS, and Steam Link](https://github.com/moonlight-stream/moonlight-qt/releases)
-- [Snap (for Ubuntu-based Linux distros)](https://snapcraft.io/moonlight)
-- [Flatpak (for other Linux distros)](https://flathub.org/apps/details/com.moonlight_stream.Moonlight)
-- [AppImage](https://github.com/moonlight-stream/moonlight-qt/releases)
-- [Raspberry Pi 4 and 5](https://github.com/moonlight-stream/moonlight-docs/wiki/Installing-Moonlight-Qt-on-Raspberry-Pi-4)
-- [Generic ARM 32-bit and 64-bit Debian packages](https://github.com/moonlight-stream/moonlight-docs/wiki/Installing-Moonlight-Qt-on-ARM%E2%80%90based-Single-Board-Computers) (not for Raspberry Pi)
-- [Experimental RISC-V Debian packages](https://github.com/moonlight-stream/moonlight-docs/wiki/Installing-Moonlight-Qt-on-RISC%E2%80%90V-Single-Board-Computers)
-- [NVIDIA Jetson and Nintendo Switch (Ubuntu L4T)](https://github.com/moonlight-stream/moonlight-docs/wiki/Installing-Moonlight-Qt-on-Linux4Tegra-(L4T)-Ubuntu)
 
-### Nightly Builds
-- [Downloads](https://nightly.link/moonlight-stream/moonlight-qt/workflows/build/master)
+### 🖥️ Super Screen
 
-#### Special Thanks
+Open Super Screen in the host menu. Match the host display, match the client or enter a custom size. Each host has its own settings. Use the Picture page in the stream overlay to apply a desktop change immediately. Choose **Apply and reconnect** to negotiate a new video size, target frame rate or codec.
 
-[![Hosted By: Cloudsmith](https://img.shields.io/badge/OSS%20hosting%20by-cloudsmith-blue?logo=cloudsmith&style=flat-square)](https://cloudsmith.com)
+Select Lowest latency, Balanced, Cap FPS or Smoothest video under Frame pacing. When the requested rate matches the client display, Cap FPS negotiates video one frame per second below it and keeps the requested desktop refresh rate.
 
-Hosting for Moonlight's Debian and L4T package repositories is graciously provided for free by [Cloudsmith](https://cloudsmith.com).
+Moonbeam supports hardware H.264, HEVC and AV1 decoding, HDR, and 4:4:4 video. Available combinations depend on the host encoder and client decoder. Audio can use stereo, 5.1 or 7.1 channels. Turn on **Allow system audio effects** in Sound to allow WASAPI endpoint enhancements. Turning it off requests a raw stream. Changes made in the stream overlay take effect on reconnect.
 
-## Building
+The frame-rate list uses the selected display’s supported refresh rates. Enable **Unlock additional frame rates** to show 90 and 120 FPS on slower screens. Turning it off selects the nearest available rate at or below the current setting. The picture tab applies changes on reconnect.
 
-### Windows Build Requirements
-* Qt 6.11 SDK or later (earlier versions may work but are not officially supported)
-* [Visual Studio 2026](https://visualstudio.microsoft.com/downloads/) (Community edition is fine)
-* Select **MSVC** option during Qt installation. MinGW is not supported.
-* [7-Zip](https://www.7-zip.org/) (only if building installers for non-development PCs)
-* Graphics Tools (only if running debug builds)
-  * Install "Graphics Tools" in the Optional Features page of the Windows Settings app.
-  * Alternatively, run `dism /online /add-capability /capabilityname:Tools.Graphics.DirectX~~~~0.0.1.0` and reboot.
+### 🎮 Controls
 
-### macOS Build Requirements
-* Qt 6.11 SDK or later (earlier versions may work but are not officially supported)
-* Xcode 15 or later (earlier versions may work but are not officially supported)
-* [create-dmg](https://github.com/sindresorhus/create-dmg) (only if building DMGs for use on non-development Macs)
+Use a touchscreen, keyboard and mouse, or physical gamepad. Tap the floating button, press **Ctrl + Alt + Shift + M**, or hold **LB + RB + Back** to open the stream controls. Switch direct touch or desktop mouse mode in the Input tab, or enable the on-screen gamepad. Move controls or resize them with a pinch or the mouse wheel. The editor supports undo, restore defaults and save. In Interface and advanced, you can change the overlay shortcuts to **F8** or **LB + RB + Start**.
 
-### Linux/Unix Build Requirements
-* Qt 6 is recommended, but Qt 5.12 or later is also supported (replace `qmake6` with `qmake` when using Qt 5).
-* GCC or Clang
-* FFmpeg 4.0 or later
-* Install the required packages:
-  * Debian/Ubuntu:
-    * Base Requirements: `libegl1-mesa-dev libgl1-mesa-dev libopus-dev libsdl2-dev libsdl2-ttf-dev libssl-dev libavcodec-dev libavformat-dev libswscale-dev libva-dev libvdpau-dev libxkbcommon-dev wayland-protocols libdrm-dev`
-    * Qt 6 (Recommended): `qt6-base-dev qt6-declarative-dev libqt6svg6-dev qt6-wayland qml6-module-qtquick-controls qml6-module-qtquick-templates qml6-module-qtquick-layouts qml6-module-qtqml-workerscript qml6-module-qtquick-window qml6-module-qtquick`
-    * Qt 5: `qtbase5-dev qt5-qmake qtdeclarative5-dev qtquickcontrols2-5-dev qml-module-qtquick-controls2 qml-module-qtquick-layouts qml-module-qtquick-window2 qml-module-qtquick2 qtwayland5`
-  * RedHat/Fedora (RPM Fusion repo required):
-    * Base Requirements: `openssl-devel SDL2-devel SDL2_ttf-devel ffmpeg-devel libva-devel libvdpau-devel opus-devel pulseaudio-libs-devel alsa-lib-devel libdrm-devel`
-    * Qt 6 (Recommended): `qt6-qtsvg-devel qt6-qtdeclarative-devel`
-    * Qt 5: `qt5-qtsvg-devel qt5-qtquickcontrols2-devel`
-* Building the Vulkan renderer requires a `libplacebo-dev`/`libplacebo-devel` version of at least v7.349.0 and FFmpeg 6.1 or later.
+Tap the video with three fingers to show or dismiss the Windows on-screen keyboard. In trackpad mode, scroll horizontally or vertically with two fingers. Pinch to send Ctrl plus scroll to the remote application. The End tab lets you switch to an always-on-top picture-in-picture window. In Interface and Advanced settings, enable automatic picture in picture to shrink the stream when switching apps. It is off by default and is suspended while editing the on-screen gamepad layout. Click the small video window or press Enter there to return to the original size.
 
-### Steam Link Build Requirements
-* [Steam Link SDK](https://github.com/ValveSoftware/steamlink-sdk) cloned on your build system
-* STEAMLINK_SDK_PATH environment variable set to the Steam Link SDK path
+On Windows devices with a supported built-in vibration motor, the on-screen controller can play game rumble. You can also route rumble to the device when the physical gamepad cannot vibrate, with adjustable strength from 0 to 200%.
 
-**Steam Link Hardware Limitations**  
-Moonlight builds for Steam Link are subject to hardware limitations of the Steam Link device:
-* Maximum resolution: **1080p (1920x1080)**
-* Maximum framerate: **60 FPS**
-* Maximum video bitrate: **40 Mbps**
-* **HDR streaming is not supported** on the original hardware
+On a Windows tablet with an accelerometer or gyroscope, enable **Use device motion sensors when the gamepad has none** to send motion for the first player. The client follows the screen orientation and the host’s requested report rate. Motion pauses while using the control island, layout editor or picture-in-picture window.
 
-### Docker containers
-If you want to use Docker for building, look at [this repo](https://github.com/cgutman/moonlight-packaging) containing canonical containers
-for different architectures, which handle building deps and extra linking for you.
+On hosts with native pen support, the Windows client forwards pen and eraser tips, barrel buttons, hover, pressure and tilt. Other hosts receive mouse input. Windows touch contact size is forwarded when the driver reports it. The on-screen keyboard also sends committed IME text, including Chinese.
 
-### Build Setup Steps
-1. Install the latest Qt SDK (and optionally, the Qt Creator IDE) from https://www.qt.io/download
-    * You can install Qt via Homebrew on macOS, but you will need to use `brew install qt --with-debug` to be able to create debug builds of Moonlight.
-    * You may also use your Linux distro's package manager for the Qt SDK as long as the packages are Qt 5.12 or later.
-    * This step is not required for building on Steam Link, because the Steam Link SDK includes Qt 5.14.
-2. Download submodules and dependencies
-    * Run `git submodule update --init --recursive` from within `moonlight-qt/`.
-    * On Windows and macOS, you must also run `setup-deps.ps1` (Windows) or `setup-deps.py` (macOS).
-    * Perform these steps each time you pull new changes from the Git repository.
-3. Open the project in Qt Creator or build from qmake on the command line.
-    * To build a binary for use on non-development machines, use the scripts in the `scripts` folder.
-        * For Windows builds, use `scripts\build-arch.bat` and `scripts\generate-bundle.bat`. Execute these scripts from the root of the repository within a Qt command prompt. Ensure  7-Zip binary directory is on your `%PATH%`.
-        * For macOS builds, use `scripts/generate-dmg.sh`. Execute this script from the root of the repository and ensure Qt's `bin` folder is in your `$PATH`.
-        * For Steam Link builds, run `scripts/build-steamlink-app.sh` from the root of the repository.
-    * To build from the command line for development use on macOS or Linux, run `qmake6 moonlight-qt.pro` then `make debug` or `make release`.
-        * The final binary will be placed in `app/moonlight`.
-    * To create an embedded build for a single-purpose device, use `qmake6 "CONFIG+=embedded" moonlight-qt.pro` and build normally.
-        * This build will lack windowed mode, Discord/Help links, and other features that don't make sense on an embedded device.
-        * For platforms with poor GPU performance, add `"CONFIG+=gpuslow"` to prefer direct KMSDRM rendering over GL/Vulkan renderers. Direct KMSDRM rendering can use dedicated YUV/RGB conversion and scaling hardware rather than slower GPU shaders for these operations.
+By default a new profile uses 720p at 60 FPS, a 7% stick dead zone, right-stick scrolling, and trackpad-style touch. Under **Gamepad**, the Xbox USB driver handles compatible devices that Windows has not claimed. Enable the second option to prefer it for recognized Xbox devices as well. Changes apply on the next stream and do not install a Windows driver.
 
-## Contribute
-1. Fork us
-2. Write code
-3. Send Pull Requests
+Settings follow the Android categories. Each reference setting shows its description and when it takes effect. Search by category, option or description. Back closes an open editor, then clears the search before returning to the home screen.
 
-Check out our [website](https://moonlight-stream.org) for project links and information.
+### 📊 Stream diagnostics
+
+The Status tab shows host processing, network round-trip time, decode time and frame interval history. With compatible Sunbeam hosts, Moonbeam can request missing video packets and report receive, decode and render statistics every second. Host packet diagnostics and client frame loss describe different stages of the stream.
+
+## Host compatibility
+
+| Feature | Sunshine | Sunbeam |
+| --- | :---: | :---: |
+| Game and desktop streaming, keyboard, mouse and gamepads | ✅ | ✅ |
+| Live client statistics | ✅ | ✅ |
+| Super Screen, packet repair and joint diagnostics | — | Requires the corresponding host capability |
+
+Compatible NVIDIA GameStream hosts also support basic streaming. Super Screen requires a virtual display driver. If it is enabled for a host that no longer advertises it, turn it off in the host menu before connecting.
+
+## Build from source
+
+1. Check out the desired revision and run `git submodule update --init --recursive`.
+2. Install the Visual Studio desktop C++ tools, Windows SDK, Qt for MSVC and 7-Zip. Run `.\setup-deps.ps1` in PowerShell to fetch native dependencies.
+3. From the repository root in an x64 Qt command environment, run `scripts\build-arch.bat Release`. Repeat with the ARM64 cross-build Qt environment.
+4. After both architectures build, run `scripts\generate-bundle.bat Release`. Find the universal installer at `build/installer-Release/MoonbeamSetup-*.exe`. For an x64-only build, use `scripts\generate-bundle.bat Release x64` to package that architecture. See the [Windows workflow](.github/workflows/build-win-mac.yml) for tool versions and commands.
+
+## Credits
+
+Thanks to the authors and contributors of [Moonlight Qt](https://github.com/moonlight-stream/moonlight-qt), [Moonbeam Android](https://github.com/waw1w1/moonbeam-android), moonlight-common-c and Sunshine.
+
+## License
+
+Moonbeam is distributed under the [GNU General Public License v3](LICENSE). Third-party components retain their respective licenses.

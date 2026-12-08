@@ -1,4 +1,8 @@
 #include "input.h"
+#ifdef Q_OS_WIN
+#include "streaming/session.h"
+#include "windowspen.h"
+#endif
 
 #include <Limelight.h>
 #include "SDL_compat.h"
@@ -133,8 +137,14 @@ void SdlInputHandler::handleAbsoluteFingerEvent(SDL_TouchFingerEvent* event)
         else
 #endif
         {
-            LiSendTouchEvent(eventType, pointerId, vidrelx / dst.w, vidrely / dst.h, event->pressure,
-                             0.0f, 0.0f, LI_ROT_UNKNOWN);
+            float pressure = event->pressure, major = 0, minor = 0;
+            uint16_t orientation = LI_ROT_UNKNOWN;
+#ifdef Q_OS_WIN
+            if (auto* pointer = Session::get()->m_PenInput.get())
+                pointer->touch.take(*event, dst.w, dst.h, pressure, major, minor, orientation);
+#endif
+            LiSendTouchEvent(eventType, pointerId, vidrelx / dst.w, vidrely / dst.h, pressure,
+                             major, minor, orientation);
         }
 
         if (!m_DisabledTouchFeedback) {

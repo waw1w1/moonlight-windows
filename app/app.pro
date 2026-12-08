@@ -3,6 +3,8 @@ CONFIG += c++17
 
 unix:!macx {
     TARGET = moonlight
+} else:win32 {
+    TARGET = Moonbeam
 } else {
     # On macOS, this is the name displayed in the global menu bar
     TARGET = Moonlight
@@ -485,7 +487,10 @@ TRANSLATIONS += \
     languages/qml_et.ts \
     languages/qml_bg.ts \
     languages/qml_eo.ts \
-    languages/qml_ta.ts
+    languages/qml_ta.ts \
+    languages/qml_ro.ts \
+    languages/qml_id.ts \
+    languages/qml_lv.ts
 
 # Additional import path used to resolve QML modules in Qt Creator's code model
 QML_IMPORT_PATH =
@@ -547,10 +552,14 @@ unix:!macx: {
     INSTALLS += target desktop icons appstream
 }
 win32 {
-    RC_ICONS = moonlight.ico
-    QMAKE_TARGET_COMPANY = Moonlight Game Streaming Project
-    QMAKE_TARGET_DESCRIPTION = Moonlight Game Streaming Client
-    QMAKE_TARGET_PRODUCT = Moonlight
+    LIBS += -lwindowsapp -lcomctl32 -lsetupapi
+    SOURCES += streaming/input/devicevibration.cpp streaming/input/devicemotion.cpp streaming/input/windowspen.cpp streaming/input/xboxusb.cpp streaming/input/windowstouchmetadata.cpp streaming/touchgamepad.cpp
+    HEADERS += streaming/input/devicevibration.h streaming/input/devicemotion.h streaming/input/windowspen.h streaming/input/xboxusb.h streaming/input/windowstouchmetadata.h streaming/input/keyboardtap.h
+    HEADERS += streaming/touchgamepad.h
+    RC_ICONS = moonbeam.ico
+    QMAKE_TARGET_COMPANY = Moonbeam
+    QMAKE_TARGET_DESCRIPTION = Moonbeam Game Streaming Client
+    QMAKE_TARGET_PRODUCT = Moonbeam
 
     CONFIG -= embed_manifest_exe
     QMAKE_LFLAGS += /MANIFEST:embed /MANIFESTINPUT:$${PWD}/Moonlight.exe.manifest
@@ -581,4 +590,3 @@ macx {
 }
 
 VERSION = "$$cat(version.txt)"
-DEFINES += VERSION_STR=\\\"$$cat(version.txt)\\\"

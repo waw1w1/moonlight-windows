@@ -69,13 +69,18 @@ private:
     NvApp m_App;
 };
 
+QUrl BoxArtManager::cachedBoxArt(NvComputer* computer, int appId)
+{
+    QDir directory(Path::getBoxArtCacheDir());
+    if (!directory.cd(computer->uuid)) return {};
+    QFileInfo file(directory.filePath(QString::number(appId) + ".png"));
+    return file.isFile() && file.size() > 0 ? QUrl::fromLocalFile(file.absoluteFilePath()) : QUrl();
+}
+
 QUrl BoxArtManager::loadBoxArt(NvComputer* computer, NvApp& app)
 {
-    // Try to open the cached file if it exists and contains data
-    QFile cacheFile(getFilePathForBoxArt(computer, app.id));
-    if (cacheFile.exists() && cacheFile.size() > 0) {
-        return QUrl::fromLocalFile(cacheFile.fileName());
-    }
+    const QUrl cached = cachedBoxArt(computer, app.id);
+    if (!cached.isEmpty()) return cached;
 
     // If we get here, we need to fetch asynchronously.
     // Kick off a worker on our thread pool to do just that.

@@ -4,6 +4,7 @@
 #include "SDL_compat.h"
 
 #include <QtMath>
+#include <cmath>
 
 // How long the mouse button will be pressed for a tap to click gesture
 #define TAP_BUTTON_RELEASE_DELAY 100
@@ -13,36 +14,6 @@
 
 // How far the finger can move before it cancels a drag or tap
 #define DEAD_ZONE_DELTA 0.01f
-
-Uint32 SdlInputHandler::releaseLeftButtonTimerCallback(Uint32, void*)
-{
-    LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_LEFT);
-    return 0;
-}
-
-Uint32 SdlInputHandler::releaseRightButtonTimerCallback(Uint32, void*)
-{
-    LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_RIGHT);
-    return 0;
-}
-
-Uint32 SdlInputHandler::dragTimerCallback(Uint32, void *param)
-{
-    auto me = reinterpret_cast<SdlInputHandler*>(param);
-
-    // Check how many fingers are down now to decide
-    // which button to hold down
-    if (me->m_NumFingersDown == 2) {
-        me->m_DragButton = BUTTON_RIGHT;
-    }
-    else if (me->m_NumFingersDown == 1) {
-        me->m_DragButton = BUTTON_LEFT;
-    }
-
-    LiSendMouseButtonEvent(BUTTON_ACTION_PRESS, me->m_DragButton);
-
-    return 0;
-}
 
 void SdlInputHandler::handleRelativeFingerEvent(SDL_TouchFingerEvent* event)
 {
@@ -88,9 +59,66 @@ void SdlInputHandler::handleRelativeFingerEvent(SDL_TouchFingerEvent* event)
         return;
     }
 
+    // Track normalized positions by finger ID. Once a two-finger gesture is
+    // classified, keep its axis until lift so a pinch cannot also scroll.
+    int count = SDL_GetNumTouchFingers(event->touchId);
+    if (event->type == SDL_FINGERDOWN || event->type == SDL_FINGERMOTION)
+        m_FingerPosition[fingerIndex] = QPointF(event->x, event->y);
+    if (count == 2 && event->type != SDL_FINGERUP) {
+        QPointF center = (m_FingerPosition[0] + m_FingerPosition[1]) / 2;
+        auto delta = m_FingerPosition[0] - m_FingerPosition[1];
+        double span = std::hypot(delta.x(), delta.y());
+        if (event->type == SDL_FINGERDOWN) {
+            m_Gesture = GesturePending;
+            m_GestureCenter = center;
+            m_GestureSpan = span;
+            m_WheelRemainder = 0;
+        }
+        else {
+            auto travel = center - m_GestureCenter;
+            double distance = std::max(std::abs(travel.x()), std::abs(travel.y()));
+            double spread = span - m_GestureSpan;
+            if (m_Gesture == GesturePending) {
+                if (std::abs(spread) > 1.5 * distance && std::abs(spread) >= 0.055) m_Gesture = GestureZoom;
+                else if (distance > 0.012 && std::abs(spread) <= 1.5 * distance)
+                    m_Gesture = std::abs(travel.y()) >= std::abs(travel.x()) ? GestureVertical : GestureHorizontal;
+            }
+            if (m_Gesture != GesturePending) {
+                m_DragDeadline = 0;
+                for (auto& touch : m_TouchDownEvent) touch.timestamp = 0;
+                if (m_DragButton) {
+                    LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, m_DragButton);
+                    m_DragButton = 0;
+                }
+                if (m_Gesture == GestureZoom) {
+                    int steps = static_cast<int>(spread / 0.055);
+                    if (steps) {
+                        auto keys = SDL_GetModState();
+                        char mods = ((keys & KMOD_ALT) ? MODIFIER_ALT : 0) |
+                                    ((keys & KMOD_SHIFT) ? MODIFIER_SHIFT : 0) |
+                                    ((keys & KMOD_GUI) ? MODIFIER_META : 0);
+                        if (!(keys & KMOD_CTRL)) LiSendKeyboardEvent(0x80A2, KEY_ACTION_DOWN, mods | MODIFIER_CTRL);
+                        LiSendScrollEvent(static_cast<signed char>(qBound(-3, steps, 3)));
+                        if (!(keys & KMOD_CTRL)) LiSendKeyboardEvent(0x80A2, KEY_ACTION_UP, mods);
+                        m_GestureSpan += steps * 0.055;
+                    }
+                }
+                else {
+                    m_WheelRemainder += (m_Gesture == GestureVertical ? travel.y() : travel.x()) * 1440;
+                    auto amount = static_cast<short>(m_WheelRemainder);
+                    m_WheelRemainder -= amount;
+                    if (amount && m_Gesture == GestureVertical) LiSendHighResScrollEvent(amount);
+                    else if (amount) LiSendHighResHScrollEvent(amount);
+                    m_GestureCenter = center;
+                }
+                return;
+            }
+        }
+    }
+
     // Handle cursor motion based on the position of the
     // primary finger on screen
-    if (fingerIndex == 0) {
+    if (fingerIndex == 0 && count < 2) {
         // The event x and y values are relative to our window width
         // and height. However, we want to scale them to be relative
         // to the host resolution. Fortunately this is easy since we
@@ -108,18 +136,14 @@ void SdlInputHandler::handleRelativeFingerEvent(SDL_TouchFingerEvent* event)
     // fingers go down
     if (event->type == SDL_FINGERDOWN &&
             (fingerIndex == 0 || fingerIndex == 1)) {
-        SDL_RemoveTimer(m_DragTimer);
-        m_DragTimer = SDL_AddTimer(DRAG_ACTIVATION_DELAY,
-                                   dragTimerCallback,
-                                   this);
+        m_DragDeadline = LiGetMillis() + DRAG_ACTIVATION_DELAY;
     }
 
     if (event->type == SDL_FINGERMOTION) {
         // If it's outside the deadzone delta, cancel drags and taps
         if (qSqrt(qPow(event->x - m_TouchDownEvent[fingerIndex].x, 2) +
                   qPow(event->y - m_TouchDownEvent[fingerIndex].y, 2)) > DEAD_ZONE_DELTA) {
-            SDL_RemoveTimer(m_DragTimer);
-            m_DragTimer = 0;
+            m_DragDeadline = 0;
 
             // This effectively cancels the tap logic below
             m_TouchDownEvent[fingerIndex].timestamp = 0;
@@ -128,8 +152,7 @@ void SdlInputHandler::handleRelativeFingerEvent(SDL_TouchFingerEvent* event)
 
     if (event->type == SDL_FINGERUP) {
         // Cancel the drag timer on finger up
-        SDL_RemoveTimer(m_DragTimer);
-        m_DragTimer = 0;
+        m_DragDeadline = 0;
 
         // Release any drag
         if (m_DragButton != 0) {
@@ -137,7 +160,7 @@ void SdlInputHandler::handleRelativeFingerEvent(SDL_TouchFingerEvent* event)
             m_DragButton = 0;
         }
         // 2 finger tap
-        else if (event->timestamp - m_TouchDownEvent[1].timestamp < 250) {
+        else if (m_TouchDownEvent[1].timestamp && event->timestamp - m_TouchDownEvent[1].timestamp < 250) {
             // Zero timestamp of the primary finger to ensure we won't
             // generate a left click if the primary finger comes up soon.
             m_TouchDownEvent[0].timestamp = 0;
@@ -146,21 +169,15 @@ void SdlInputHandler::handleRelativeFingerEvent(SDL_TouchFingerEvent* event)
             LiSendMouseButtonEvent(BUTTON_ACTION_PRESS, BUTTON_RIGHT);
 
             // Queue a timer to release it in 100 ms
-            SDL_RemoveTimer(m_RightButtonReleaseTimer);
-            m_RightButtonReleaseTimer = SDL_AddTimer(TAP_BUTTON_RELEASE_DELAY,
-                                                     releaseRightButtonTimerCallback,
-                                                     nullptr);
+            m_RightButtonReleaseDeadline = LiGetMillis() + TAP_BUTTON_RELEASE_DELAY;
         }
         // 1 finger tap
-        else if (event->timestamp - m_TouchDownEvent[0].timestamp < 250) {
+        else if (m_TouchDownEvent[0].timestamp && event->timestamp - m_TouchDownEvent[0].timestamp < 250) {
             // Press down the left mouse button
             LiSendMouseButtonEvent(BUTTON_ACTION_PRESS, BUTTON_LEFT);
 
             // Queue a timer to release it in 100 ms
-            SDL_RemoveTimer(m_LeftButtonReleaseTimer);
-            m_LeftButtonReleaseTimer = SDL_AddTimer(TAP_BUTTON_RELEASE_DELAY,
-                                                    releaseLeftButtonTimerCallback,
-                                                    nullptr);
+            m_LeftButtonReleaseDeadline = LiGetMillis() + TAP_BUTTON_RELEASE_DELAY;
         }
     }
 

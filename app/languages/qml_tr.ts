@@ -667,6 +667,54 @@
 <context>
     <name>SettingsView</name>
     <message>
+        <source>Allow refresh rate reduction</source>
+        <translation>Yenileme hızının azaltılmasına izin ver</translation>
+    </message>
+    <message>
+        <source>Lower display refresh rates can save power at the expense of some additional video latency</source>
+        <translation>Daha düşük ekran yenileme hızları, bazı ek video gecikmeleri pahasına güç tasarrufu sağlayabilir</translation>
+    </message>
+    <message>
+        <source>Prefer AV1 (Experimental)</source>
+        <translation>AV1 tercih et (Deneysel)</translation>
+    </message>
+    <message>
+        <source>Prefer HEVC</source>
+        <translation>HEVC tercih et</translation>
+    </message>
+    <message>
+        <source>Prefer H.264</source>
+        <translation>H.264 tercih et</translation>
+    </message>
+    <message>
+        <source>Balanced with FPS limit</source>
+        <translation>FPS limiti ile dengeli</translation>
+    </message>
+    <message>
+        <source>Prefer smoothest video (may significantly increase latency)</source>
+        <translation>En akıcı videoyu tercih et (gecikmeyi önemli ölçüde artırabilir)</translation>
+    </message>
+    <message>
+        <source>Stretch video to full-screen</source>
+        <translation>Videoyu tam ekrana genişlet</translation>
+    </message>
+    <message>
+        <source>Enable HDR (Experimental)</source>
+        <translation>HDR etkinleştir (Deneysel)</translation>
+    </message>
+    <message>
+        <source>Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</source>
+        <translation>Oyun ve PC GPU desteklediğinde HDR akışı gerçekleştirin. HDR, HEVC Main 10 kodlama desteğine sahip bir GPU gerektirir.</translation>
+    </message>
+    <message>
+        <source>Force full range video (Experimental)</source>
+        <translation>Tam aralıklı videoyu zorla (Deneysel)</translation>
+    </message>
+    <message>
+        <source>This will cause loss of detail in light and dark areas if your device doesn't properly display full range video content.</source>
+        <translation>Cihazınız tam kapsamlı video içeriğini düzgün şekilde görüntülemiyorsa, bu durum aydınlık ve karanlık alanlarda ayrıntı kaybına neden olacaktır.</translation>
+    </message>
+    <message>
         <location filename="../gui/SettingsView.qml" line="13"/>
         <source>Settings</source>
         <translation>Ayarlar</translation>
@@ -1191,6 +1239,278 @@
         <location filename="../gui/SettingsView.qml" line="1729"/>
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>Engellenen bağlantıları otomatik olarak algıla (Önerilen)</translation>
+    </message>
+    <message>
+        <source>Enable system equalizer support</source>
+        <translation>Sistem ekolayzır desteğini etkinleştir</translation>
+    </message>
+    <message>
+        <source>Allows audio effects to function while streaming, but may increase audio latency</source>
+        <translation>Ses efektlerinin akış sırasında çalışmasına izin verir ancak ses gecikmesini artırabilir</translation>
+    </message>
+    <message>
+        <source>Emulate gamepad motion sensor support</source>
+        <translation>Oyun kumandası hareket sensörü desteğini taklit et</translation>
+    </message>
+    <message>
+        <source>Allow use of gamepad motion sensors</source>
+        <translation>Oyun kumandası hareket sensörü kullanımına izin ver</translation>
+    </message>
+    <message>
+        <source>Enables supported hosts to request motion sensor data when emulating a gamepad with motion sensors. Disabling may slightly reduce power and network usage if motion sensors are not being used in game.</source>
+        <translation>Desteklenen ana bilgisayarların, hareket sensörlü bir oyun kumandasını taklit ederken hareket sensörü verilerini istemesine olanak tanır. Oyunda hareket sensörleri kullanılmıyorsa devre dışı bırakmak, güç ve ağ kullanımını bir miktar azaltabilir.</translation>
+    </message>
+    <message>
+        <source>Always control mouse with touchpad</source>
+        <translation>Fareyi her zaman dokunmatik yüzeyle kontrol et</translation>
+    </message>
+    <message>
+        <source>Forces gamepad touchpad input to control the host mouse, even when emulating a gamepad with a touchpad.</source>
+        <translation>Dokunmatik yüzeyli bir oyun kumandasını taklit ederken bile, oyun kumandası dokunmatik yüzey girişini ana fareyi kontrol etmeye zorlar.</translation>
+    </message>
+    <message>
+        <source>Emulate rumble support with vibration</source>
+        <translation>Titreşim ile gürültü desteğini taklit et</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble if your gamepad does not support it</source>
+        <translation>Oyun kumandanız desteklemiyorsa, gürültüyü taklit etmek için cihazınızı titreştirir</translation>
+    </message>
+    <message>
+        <source>Adjust emulated rumble intensity</source>
+        <translation>Taklit edilmiş gürültü yoğunluğunu ayarla</translation>
+    </message>
+    <message>
+        <source>Enable vibration</source>
+        <translation>Titreşimi etkinleştir</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble for the on-screen controls</source>
+        <translation>Ekrandaki kontrollerde gürültüyü taklit etmek için cihazınızı titretir</translation>
+    </message>
+    <message>
+        <source>Xbox 360/One USB gamepad driver</source>
+        <translation>Xbox 360/One USB oyun kumandası sürücüsü</translation>
+    </message>
+    <message>
+        <source>Enables a built-in USB driver for devices without native Xbox controller support</source>
+        <translation>Yerel Xbox oyun kumandası desteği olmayan cihazlar için yerleşik USB sürücüsünü etkinleştirir</translation>
+    </message>
+    <message>
+        <source>Override native Xbox gamepad support</source>
+        <translation>Xbox doğal oyun kumanda desteğini geçersiz kıl</translation>
+    </message>
+    <message>
+        <source>Use Moonbeam's USB driver for all supported gamepads, even if native Xbox controller support is present</source>
+        <translation>Yerel Xbox oyun kumandası desteği mevcut olsa bile desteklenen tüm oyun kumandaları için Moonbeam'ın USB sürücüsünü kullan</translation>
+    </message>
+    <message>
+        <source>Video resolution</source>
+        <translation>Video çözünürlüğü</translation>
+    </message>
+    <message>
+        <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+        <translation>Görüntü netliğini artırmak için yükseltin. Düşük güçteki cihazlarda ve daha yavaş ağlarda daha iyi performans için azaltın.</translation>
+    </message>
+    <message>
+        <source>Video frame rate</source>
+        <translation>Video kare hızı</translation>
+    </message>
+    <message>
+        <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
+        <translation>Daha akıcı bir video akışı için artırın. Düşük uçlu cihazlarda daha iyi performans için azaltın.</translation>
+    </message>
+    <message>
+        <source>Video bitrate</source>
+        <translation>Video bit hızı</translation>
+    </message>
+    <message>
+        <source>Increase for better image quality. Decrease to improve performance on slower connections.</source>
+        <translation>Daha iyi görüntü kalitesi için artırın. Daha yavaş bağlantılarda performansı artırmak için azaltın.</translation>
+    </message>
+    <message>
+        <source>Video frame pacing</source>
+        <translation>Video kare ilerleme hızı</translation>
+    </message>
+    <message>
+        <source>Specify how to balance video latency and smoothness</source>
+        <translation>Video gecikmesinin ve akıcılığının nasıl dengeleneceğini belirtin</translation>
+    </message>
+    <message>
+        <source>Surround sound configuration</source>
+        <translation>Çevresel ses yapılandırması</translation>
+    </message>
+    <message>
+        <source>Enable 5.1 or 7.1 surround sound for home-theater systems</source>
+        <translation>Ev-sinema sistemleri için 5.1 yada 7.1 surround sesi etkinleştir</translation>
+    </message>
+    <message>
+        <source>Optimize game settings</source>
+        <translation>Oyun ayarlarını iyileştir</translation>
+    </message>
+    <message>
+        <source>Allow GFE to modify game settings for optimal streaming</source>
+        <translation>En iyi akış için GFE oyun ayarlarını değiştirmesine izin ver</translation>
+    </message>
+    <message>
+        <source>Play audio on PC</source>
+        <translation>Sesleri bilgisayarda oynat</translation>
+    </message>
+    <message>
+        <source>Play audio from the computer and this device</source>
+        <translation>Sesleri bilgisayardan ve bu cihazdan oynat</translation>
+    </message>
+    <message>
+        <source>Enable Picture-in-Picture observer mode</source>
+        <translation>Resim İçinde Resim gözlemci modunu etkinleştir</translation>
+    </message>
+    <message>
+        <source>Language to use for Moonbeam</source>
+        <translation>Moonbeam için kullanılacak olan dil</translation>
+    </message>
+    <message>
+        <source>Use small box art</source>
+        <translation>Küçük kutu resmi kullan</translation>
+    </message>
+    <message>
+        <source>Smaller box art in the app grid allows more apps to be visible on screen</source>
+        <translation>Uygulama kılavuzunda küçük kutu resimleri, ekranda daha fazla uygulamanın görünmesini sağlar</translation>
+    </message>
+    <message>
+        <source>Use the touchscreen as a trackpad</source>
+        <translation>Dokunmatik ekranı trackpad olarak kullan</translation>
+    </message>
+    <message>
+        <source>If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</source>
+        <translation>Etkinleştirilirse, dokunmatik ekran bir dokunmatik fare gibi davranır. Devre dışı bırakılırsa, dokunmatik ekran doğrudan fare imlecini kontrol eder.</translation>
+    </message>
+    <message>
+        <source>Enable back and forward mouse buttons</source>
+        <translation>Geri ve ileri fare düğmelerini etkinleştir</translation>
+    </message>
+    <message>
+        <source>Enabling this option may break right clicking on some buggy devices</source>
+        <translation>Bu seçeneği etkinleştirmek bazı hatalı cihazlarda sağ tıklamayı bozabilir</translation>
+    </message>
+    <message>
+        <source>Remote desktop mouse mode</source>
+        <translation>Uzak masaüstü fare modu</translation>
+    </message>
+    <message>
+        <source>This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</source>
+        <translation>Bu fare hızlandırmanın uzak masaüstü kullanımı için daha doğal davranmasını sağlayabilir, ancak birçok oyunla uyumsuzdur.</translation>
+    </message>
+    <message>
+        <source>Adjust analog stick deadzone</source>
+        <translation>Analog çubuk ölü bölgesini ayarla</translation>
+    </message>
+    <message>
+        <source>Note: Some games can enforce a larger deadzone than what Moonbeam is configured to use.</source>
+        <translation>Not: Bazı oyunlar Moonbeam'ın kullanmak üzere yapılandırıldığından daha büyük bir ölü bölge uygulayabilir.</translation>
+    </message>
+    <message>
+        <source>Automatic gamepad presence detection</source>
+        <translation>Oyun kumandası varlığını otomatik algıla</translation>
+    </message>
+    <message>
+        <source>Unchecking this option forces a gamepad to always be present</source>
+        <translation>Bu seçeneğin işaretini kaldırmak, oyun kumandasının her zaman mevcut olmasını sağlar</translation>
+    </message>
+    <message>
+        <source>Mouse emulation via gamepad</source>
+        <translation>Oyun kumandası üstünden fare taklidi</translation>
+    </message>
+    <message>
+        <source>Long pressing the Start button will switch the gamepad into mouse mode</source>
+        <translation>Başlat düğmesine uzun süre basmak oyun kumandasını fare moduna geçirir</translation>
+    </message>
+    <message>
+        <source>Use an analog stick to scroll</source>
+        <translation>Kaydırmak için analog çubuk kullan</translation>
+    </message>
+    <message>
+        <source>Select an analog stick to scroll when in mouse emulation mode</source>
+        <translation>Fare taklit etme kipindeyken kaydırmak için bir analog çubuk seçin</translation>
+    </message>
+    <message>
+        <source>Amplify or reduce the vibration intensity on your device</source>
+        <translation>Cihazınızdaki titreşim yoğunluğunu artırın veya azaltın</translation>
+    </message>
+    <message>
+        <source>Flip face buttons</source>
+        <translation>Yüzey düğmelerini çevir</translation>
+    </message>
+    <message>
+        <source>Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</source>
+        <translation>Oyun kumandaları ve ekran kontrolleri için A/B ve X/Y yüzey düğmelerini değiştirir</translation>
+    </message>
+    <message>
+        <source>Show on-screen controls</source>
+        <translation>Ekran kontrollerini göster</translation>
+    </message>
+    <message>
+        <source>Show virtual controller overlay on touchscreen</source>
+        <translation>Dokunmatik ekranda sanal denetleyici katmanını göster</translation>
+    </message>
+    <message>
+        <source>Only show L3 and R3</source>
+        <translation>Yalnızca L3 ve R3 göster</translation>
+    </message>
+    <message>
+        <source>Hide all virtual buttons except L3 and R3</source>
+        <translation>L3 ve R3 dışındaki tüm sanal düğmeleri gizle</translation>
+    </message>
+    <message>
+        <source>Change opacity</source>
+        <translation>Saydamlığı değiştir</translation>
+    </message>
+    <message>
+        <source>Make the on-screen controls more/less transparent</source>
+        <translation>Ekrandaki kontrolleri daha fazla/daha az saydam hale getirin</translation>
+    </message>
+    <message>
+        <source>Clear saved on-screen controls layout</source>
+        <translation>Kaydedilen ekran kontrolleri düzenini temizle</translation>
+    </message>
+    <message>
+        <source>Resets all on-screen controls to their default size and position</source>
+        <translation>Tüm ekran kontrollerini varsayılan boyutu ve pozisyonuna sıfırlar</translation>
+    </message>
+    <message>
+        <source>Unlock all possible frame rates</source>
+        <translation>Mümkün olan tüm kare hızlarının kilidini aç</translation>
+    </message>
+    <message>
+        <source>Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can't support it</source>
+        <translation>90 veya 120 FPS yayın yapmak ileri teknoloji cihazlarda gecikmeyi azaltabilir ancak bunu desteklemeyen cihazlarda gecikmeye veya kararsızlığa neden olabilir</translation>
+    </message>
+    <message>
+        <source>Change codec settings</source>
+        <translation>Çözücü ayarlarını değiştir</translation>
+    </message>
+    <message>
+        <source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source>
+        <translation>Daha yeni çözücü bileşenleri, cihazınız destekliyorsa video bant genişliği gereksinimlerini azaltabilir. Ana yazılım veya GPU tarafından desteklenmiyorsa çözücü seçimleri göz ardı edilebilir.</translation>
+    </message>
+    <message>
+        <source>Disable warning messages</source>
+        <translation>Uyarı mesajlarını devre dışı bırak</translation>
+    </message>
+    <message>
+        <source>Disable on-screen connection warning messages while streaming</source>
+        <translation>Akış sırasında ekrandaki bağlantı uyarı mesajlarını devre dışı bırakın</translation>
+    </message>
+    <message>
+        <source>Display real-time stream performance information while streaming</source>
+        <translation>Akış sırasında gerçek zamanlı akış performansı bilgilerini görüntüleyin</translation>
+    </message>
+    <message>
+        <source>Show latency message after streaming</source>
+        <translation>Akıştan sonra gecikme mesajını göster</translation>
+    </message>
+    <message>
+        <source>Display a latency information message after the stream ends</source>
+        <translation>Akış sona erdikten sonra bir gecikme bilgi mesajı görüntüle</translation>
     </message>
 </context>
 <context>

@@ -6,6 +6,9 @@
 #endif
 
 #include "renderers/sdl.h"
+#ifdef HAVE_XAUDIO_EFFECTS
+#include "renderers/xaudio.h"
+#endif
 
 #include <Limelight.h>
 
@@ -43,6 +46,13 @@ IAudioRenderer* Session::createAudioRenderer(const POPUS_MULTISTREAM_CONFIGURATI
 #if defined(HAVE_SLAUDIO)
     // Steam Link should always have SLAudio
     TRY_INIT_RENDERER(SLAudioRenderer, opusConfig)
+#endif
+
+#ifdef HAVE_XAUDIO_EFFECTS
+    if (m_Preferences->systemEqualizer) {
+        TRY_INIT_RENDERER(XAudioRenderer, opusConfig)
+        SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Windows game-media output unavailable; using SDL audio");
+    }
 #endif
 
     // Default to SDL

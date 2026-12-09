@@ -45,6 +45,39 @@ NvHTTP::NvHTTP(NvComputer* computer, QNetworkAccessManager* nam) :
 {
 }
 
+void NvHTTP::unpair()
+{
+    const auto info = getServerInfo(NVLL_ERROR);
+    if (getXmlString(info, "PairStatus") != "1")
+        throw GfeHttpResponseException(-1, tr("The host is no longer paired."));
+    verifyResponseStatus(openConnectionToString(m_BaseUrlHttp, "unpair", {}, REQUEST_TIMEOUT_MS));
+    const auto updated = getServerInfo(NVLL_ERROR);
+    if (getXmlString(updated, "PairStatus") != "0" ||
+        getXmlString(info, "uniqueid") != getXmlString(updated, "uniqueid"))
+        throw GfeHttpResponseException(-1, tr("The host did not confirm unpairing."));
+}
+
+void NvHTTP::quitExpectedApp(int expected)
+{
+    const auto info = openConnectionToString(m_BaseUrlHttps, "serverinfo", {}, REQUEST_TIMEOUT_MS);
+    verifyResponseStatus(info);
+    if (!expected || getCurrentGame(info) != expected)
+        throw GfeHttpResponseException(-1, tr("The running host application has changed."));
+    quitApp();
+}
+
+void NvHTTP::setSuperScreen(QString query)
+{
+    QString response = openConnectionToString(m_BaseUrlHttps, "superscreen", query, REQUEST_TIMEOUT_MS);
+    QXmlStreamReader reader(response);
+    if (!reader.readNextStartElement() || !XML_NAME_EQUALS(reader.name(), "root")) {
+        throw GfeHttpResponseException(-1, tr("Invalid Super Screen response"));
+    }
+    verifyResponseStatus(response);
+    while (!reader.atEnd()) reader.readNext();
+    if (reader.hasError()) throw GfeHttpResponseException(-1, reader.errorString());
+}
+
 void NvHTTP::setServerCert(QSslCertificate serverCert)
 {
     m_ServerCert = serverCert;
@@ -205,8 +238,10 @@ NvHTTP::startApp(QString verb,
                  bool localAudio,
                  int gamepadMask,
                  bool persistGameControllersOnDisconnect,
-                 QString& rtspSessionUrl)
+                 const QString& displayQuery,
+             QString& rtspSessionUrl, int launchFps)
 {
+    if (!launchFps) launchFps = streamConfig->fps;
     int riKeyId;
 
     memcpy(&riKeyId, streamConfig->remoteInputAesIv, sizeof(riKeyId));
@@ -222,7 +257,7 @@ NvHTTP::startApp(QString verb,
                                    // so force it to 0 to ensure the correct resolution is set. We
                                    // used to use 60 here but that locked the frame rate to 60 FPS
                                    // on GFE 3.20.3. We don't need this hack for Sunshine.
-                                   QString::number((streamConfig->fps > 60 && isGfe) ? 0 : streamConfig->fps)+
+                                   QString::number((launchFps > 60 && isGfe) ? 0 : launchFps)+
                                    "&additionalStates=1&sops="+QString::number(sops ? 1 : 0)+
                                    "&rikey="+QByteArray(streamConfig->remoteInputAesKey, sizeof(streamConfig->remoteInputAesKey)).toHex()+
                                    "&rikeyid="+QString::number(riKeyId)+
@@ -234,7 +269,7 @@ NvHTTP::startApp(QString verb,
                                    "&remoteControllersBitmap="+QString::number(gamepadMask)+
                                    "&gcmap="+QString::number(gamepadMask)+
                                    "&gcpersist="+QString::number(persistGameControllersOnDisconnect ? 1 : 0)+
-                                   LiGetLaunchUrlQueryParameters(),
+                                   displayQuery+LiGetLaunchUrlQueryParameters(),
                                    LAUNCH_TIMEOUT_MS);
 
     qInfo() << "Launch response:" << response;
@@ -258,6 +293,11 @@ NvHTTP::quitApp()
 
     // Throws if the request failed
     verifyResponseStatus(response);
+
+    const QString cancelled = getXmlString(response, "cancel");
+    if (cancelled.isEmpty() || cancelled == "0") {
+        throw GfeHttpResponseException(-1, tr("The host did not confirm that the application quit."));
+    }
 
     // Newer GFE versions will just return success even if quitting fails
     // if we're not the original requester.
@@ -346,6 +386,8 @@ NvHTTP::getAppList()
         }
     }
 
+    if (xmlReader.hasError() || (!apps.isEmpty() && !apps.last().isInitialized()))
+        throw std::runtime_error("Invalid applist XML");
     return apps;
 }
 
@@ -485,6 +527,9 @@ NvHTTP::openConnection(QUrl baseUrl,
                        int timeoutMs,
                        NvLogLevel logLevel)
 {
+    if (m_Cancelled && m_Cancelled->load())
+        throw QtNetworkReplyException(QNetworkReply::OperationCanceledError, tr("Pairing cancelled."));
+
     // Port must be set
     Q_ASSERT(baseUrl.port(0) != 0);
 
@@ -520,6 +565,14 @@ NvHTTP::openConnection(QUrl baseUrl,
     auto sslErrorsConnection = connect(m_Nam, &QNetworkAccessManager::sslErrors, this, &NvHTTP::handleSslErrors);
     QNetworkReply* reply = m_Nam->get(request);
     QEventLoop loop;
+
+    QTimer cancellationTimer;
+    if (m_Cancelled) {
+        connect(&cancellationTimer, &QTimer::timeout, &loop, [this, reply] {
+            if (m_Cancelled->load()) reply->abort();
+        });
+        cancellationTimer.start(100);
+    }
 
     // Connect the quit signals
     connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);

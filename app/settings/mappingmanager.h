@@ -60,6 +60,10 @@ private:
 class MappingManager
 {
 public:
+#ifdef Q_OS_WIN32
+    static void configureXboxUsbDriver(bool enabled, bool overrideNative);
+#endif
+
     MappingManager();
 
     void addMapping(QString gamepadString);

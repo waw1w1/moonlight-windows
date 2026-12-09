@@ -667,6 +667,54 @@
 <context>
     <name>SettingsView</name>
     <message>
+        <source>Allow refresh rate reduction</source>
+        <translation>Разрешаване на намаляването на честотата на опресняване</translation>
+    </message>
+    <message>
+        <source>Lower display refresh rates can save power at the expense of some additional video latency</source>
+        <translation>По-ниските честоти на опресняване на екрана могат да намалят консумацията за сметка на малко допълнително забавяне на видеото</translation>
+    </message>
+    <message>
+        <source>Prefer AV1 (Experimental)</source>
+        <translation>Предпочитане на AV1 (експериментално)</translation>
+    </message>
+    <message>
+        <source>Prefer HEVC</source>
+        <translation>Предпочитане на HEVC</translation>
+    </message>
+    <message>
+        <source>Prefer H.264</source>
+        <translation>Предпочитане на H.264</translation>
+    </message>
+    <message>
+        <source>Balanced with FPS limit</source>
+        <translation>Балансирано с ограничение на кадрите/сек</translation>
+    </message>
+    <message>
+        <source>Prefer smoothest video (may significantly increase latency)</source>
+        <translation>Предпочитане на най-плавното видео (може значително да увеличи забавянето)</translation>
+    </message>
+    <message>
+        <source>Stretch video to full-screen</source>
+        <translation>Разтегляне на видеото на цял екран</translation>
+    </message>
+    <message>
+        <source>Enable HDR (Experimental)</source>
+        <translation>Включване на HDR (експериментално)</translation>
+    </message>
+    <message>
+        <source>Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</source>
+        <translation>Ползване на HDR, когато играта и графичният процесор на отдалечения компютър го поддържат. HDR изисква графичен процесор, който поддържа кодиране от типа HEVC Main 10.</translation>
+    </message>
+    <message>
+        <source>Force full range video (Experimental)</source>
+        <translation>Принудително ползване на видео с пълен диапазон (експериментално)</translation>
+    </message>
+    <message>
+        <source>This will cause loss of detail in light and dark areas if your device doesn't properly display full range video content.</source>
+        <translation>Това може да предизвика влошено качество в много светлите и тъмни области, ако устройството не може да възпроизвежда правилно видео с пълен диапазон.</translation>
+    </message>
+    <message>
         <location filename="../gui/SettingsView.qml" line="13"/>
         <source>Settings</source>
         <translation>Настройки</translation>
@@ -1191,6 +1239,278 @@
         <location filename="../gui/SettingsView.qml" line="1729"/>
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>Автоматично разпознаване на блокирани връзки (препоръчително)</translation>
+    </message>
+    <message>
+        <source>Enable system equalizer support</source>
+        <translation>Включване на поддръжката на системния еквалайзер</translation>
+    </message>
+    <message>
+        <source>Allows audio effects to function while streaming, but may increase audio latency</source>
+        <translation>Разрешава на звуковите ефекти да работят по време на поточното предаване, но може да увеличи забавянето на звука</translation>
+    </message>
+    <message>
+        <source>Emulate gamepad motion sensor support</source>
+        <translation>Симулиране на поддържането на сензори за движение на контролер</translation>
+    </message>
+    <message>
+        <source>Allow use of gamepad motion sensors</source>
+        <translation>Разрешаване на ползването на сензорите за движение на контролера</translation>
+    </message>
+    <message>
+        <source>Enables supported hosts to request motion sensor data when emulating a gamepad with motion sensors. Disabling may slightly reduce power and network usage if motion sensors are not being used in game.</source>
+        <translation>Разрешава това поддържаните компютри да могат да поискват данните от сензорите, когато се симулира контролер с такива за движение. Изключването на тази настройка може леко да намали консумацията и ползването на мрежата, ако сензорите за движение не се ползват в игра.</translation>
+    </message>
+    <message>
+        <source>Always control mouse with touchpad</source>
+        <translation>Винаги да се управлява мишката чрез сензорния панел</translation>
+    </message>
+    <message>
+        <source>Forces gamepad touchpad input to control the host mouse, even when emulating a gamepad with a touchpad.</source>
+        <translation>Принуждава сензорния панел на контролера да управлява курсора на мишката на отдалечения компютър, дори когато със сензорния панел се симулира контролер.</translation>
+    </message>
+    <message>
+        <source>Emulate rumble support with vibration</source>
+        <translation>Симулиране на вибрирането на контролер</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble if your gamepad does not support it</source>
+        <translation>Използва вибрацията на устройството за симулиране на вибрация на контролер, ако контролерът не поддържа тази функция</translation>
+    </message>
+    <message>
+        <source>Adjust emulated rumble intensity</source>
+        <translation>Сила на симулираната вибрация</translation>
+    </message>
+    <message>
+        <source>Enable vibration</source>
+        <translation>Включване на вибрацията</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble for the on-screen controls</source>
+        <translation>Устройството ще вибрира, за да симулира вибрирането на контролер, при използване на екранните елементи за управление</translation>
+    </message>
+    <message>
+        <source>Xbox 360/One USB gamepad driver</source>
+        <translation>USB драйвер за контролери за Xbox 360/One</translation>
+    </message>
+    <message>
+        <source>Enables a built-in USB driver for devices without native Xbox controller support</source>
+        <translation>Включва вградения USB драйвер за устройства без собствена поддръжка на контролери за Xbox</translation>
+    </message>
+    <message>
+        <source>Override native Xbox gamepad support</source>
+        <translation>Замяна на собствената поддръжка на контролери за Xbox</translation>
+    </message>
+    <message>
+        <source>Use Moonbeam's USB driver for all supported gamepads, even if native Xbox controller support is present</source>
+        <translation>Използване на USB драйвера на Moonbeam за всички поддържани контролери, дори ако е налична собствена поддръжка на контролери за Xbox</translation>
+    </message>
+    <message>
+        <source>Video resolution</source>
+        <translation>Видео резолюция</translation>
+    </message>
+    <message>
+        <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+        <translation>Увеличете, за да подобрите яснотата на изображението. Намалете за по-добра производителност на устройства от по-нисък клас и по-бавни мрежи.</translation>
+    </message>
+    <message>
+        <source>Video frame rate</source>
+        <translation>Честота на видео кадрите</translation>
+    </message>
+    <message>
+        <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
+        <translation>Увеличете за по-плавен видео поток. Намалете за по-добра производителност на устройства от по-нисък клас.</translation>
+    </message>
+    <message>
+        <source>Video bitrate</source>
+        <translation>Побитова скорост на видеото</translation>
+    </message>
+    <message>
+        <source>Increase for better image quality. Decrease to improve performance on slower connections.</source>
+        <translation>Увеличете за по-добро качество на изображението. Намалете, за да подобрите производителността при по-бавни връзки.</translation>
+    </message>
+    <message>
+        <source>Video frame pacing</source>
+        <translation>Темпо на видео кадрите</translation>
+    </message>
+    <message>
+        <source>Specify how to balance video latency and smoothness</source>
+        <translation>Посочете как да се балансира забавянето и плавността на видеото</translation>
+    </message>
+    <message>
+        <source>Surround sound configuration</source>
+        <translation>Настройки за обемен звук</translation>
+    </message>
+    <message>
+        <source>Enable 5.1 or 7.1 surround sound for home-theater systems</source>
+        <translation>Включване на обемния 5.1 или 7.1 звук за системи за домашно кино</translation>
+    </message>
+    <message>
+        <source>Optimize game settings</source>
+        <translation>Оптимизиране на игралните настройки</translation>
+    </message>
+    <message>
+        <source>Allow GFE to modify game settings for optimal streaming</source>
+        <translation>Позволява на GFE да променя игралните настройки за по-добро поточно предаване</translation>
+    </message>
+    <message>
+        <source>Play audio on PC</source>
+        <translation>Възпроизвеждане на звук на компютъра</translation>
+    </message>
+    <message>
+        <source>Play audio from the computer and this device</source>
+        <translation>Възпроизвеждане на звука едновременно и на компютъра, и на това устройство</translation>
+    </message>
+    <message>
+        <source>Enable Picture-in-Picture observer mode</source>
+        <translation>Включване на режима за наблюдаване „картина в картината“</translation>
+    </message>
+    <message>
+        <source>Language to use for Moonbeam</source>
+        <translation>Езикът, който да ползва Moonbeam</translation>
+    </message>
+    <message>
+        <source>Use small box art</source>
+        <translation>Използване на малки обложки</translation>
+    </message>
+    <message>
+        <source>Smaller box art in the app grid allows more apps to be visible on screen</source>
+        <translation>По-малките обложки в списъка с приложения позволяват да се виждат повече приложения едновременно на екрана</translation>
+    </message>
+    <message>
+        <source>Use the touchscreen as a trackpad</source>
+        <translation>Използване на сензорния екран като сензорен панел</translation>
+    </message>
+    <message>
+        <source>If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</source>
+        <translation>Ако е включено, сензорният екран ще работи като сензорен панел. Ако е изключено, сензорният екран ще управлява директно курсора на мишката.</translation>
+    </message>
+    <message>
+        <source>Enable back and forward mouse buttons</source>
+        <translation>Включване на бутоните на мишката за преминаване напред и назад</translation>
+    </message>
+    <message>
+        <source>Enabling this option may break right clicking on some buggy devices</source>
+        <translation>Включването на тази настройка може да направи така, че натискането на десния бутон да не работи на някои проблемни устройства</translation>
+    </message>
+    <message>
+        <source>Remote desktop mouse mode</source>
+        <translation>Режим на мишката за отдалечен работен плот</translation>
+    </message>
+    <message>
+        <source>This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</source>
+        <translation>Това може да направи движението на курсора по естествено за ползване на отдалечен работен плот, но не е съвместимо с много игри.</translation>
+    </message>
+    <message>
+        <source>Adjust analog stick deadzone</source>
+        <translation>Настройване на мъртвата зона на аналоговите стикове</translation>
+    </message>
+    <message>
+        <source>Note: Some games can enforce a larger deadzone than what Moonbeam is configured to use.</source>
+        <translation>Забележка: някои игри може да налагат по-голяма мъртва зона от тази, която е настроена в Moonbeam.</translation>
+    </message>
+    <message>
+        <source>Automatic gamepad presence detection</source>
+        <translation>Автоматично откриване на наличен контролер</translation>
+    </message>
+    <message>
+        <source>Unchecking this option forces a gamepad to always be present</source>
+        <translation>Премахването на отметката ще изисква контролера винаги да бъде наличен</translation>
+    </message>
+    <message>
+        <source>Mouse emulation via gamepad</source>
+        <translation>Симулиране на мишка чрез контролер</translation>
+    </message>
+    <message>
+        <source>Long pressing the Start button will switch the gamepad into mouse mode</source>
+        <translation>Натискането и задържането на бутона Старт ще превключи контролера в режим на мишка</translation>
+    </message>
+    <message>
+        <source>Use an analog stick to scroll</source>
+        <translation>Използване на аналогов стик за превъртане</translation>
+    </message>
+    <message>
+        <source>Select an analog stick to scroll when in mouse emulation mode</source>
+        <translation>Изберете аналогов стик, който да се ползва за превъртане като колелцето на мишката, когато се симулира мишка</translation>
+    </message>
+    <message>
+        <source>Amplify or reduce the vibration intensity on your device</source>
+        <translation>Увеличаване или намаляване на силата на вибриране на устройството</translation>
+    </message>
+    <message>
+        <source>Flip face buttons</source>
+        <translation>Размяна на бутоните вдясно</translation>
+    </message>
+    <message>
+        <source>Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</source>
+        <translation>Разменя бутоните в дясната част на контролера – A/B и X/Y – това важи както за контролерите, така и за екранните елементи за управление</translation>
+    </message>
+    <message>
+        <source>Show on-screen controls</source>
+        <translation>Показване на екранни елементи за управление</translation>
+    </message>
+    <message>
+        <source>Show virtual controller overlay on touchscreen</source>
+        <translation>Показване на виртуален контролер на сензорния екран</translation>
+    </message>
+    <message>
+        <source>Only show L3 and R3</source>
+        <translation>Да се показват само L3 и R3</translation>
+    </message>
+    <message>
+        <source>Hide all virtual buttons except L3 and R3</source>
+        <translation>Скриване на всички виртуални бутони, освен L3 и R3</translation>
+    </message>
+    <message>
+        <source>Change opacity</source>
+        <translation>Промяна на плътността</translation>
+    </message>
+    <message>
+        <source>Make the on-screen controls more/less transparent</source>
+        <translation>Можете да направите екранните елементи за управление повече или по-малко прозрачни</translation>
+    </message>
+    <message>
+        <source>Clear saved on-screen controls layout</source>
+        <translation>Изчистване на запазената подредба на екранните елементи за управление</translation>
+    </message>
+    <message>
+        <source>Resets all on-screen controls to their default size and position</source>
+        <translation>Връща размера и позицията по подразбиране на всички екранни елементи за управление</translation>
+    </message>
+    <message>
+        <source>Unlock all possible frame rates</source>
+        <translation>Отключване на всички възможни кадрови честоти</translation>
+    </message>
+    <message>
+        <source>Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can't support it</source>
+        <translation>Излъчването на 90 или 120 кадъра/сек може да намали забавянето на по-мощните устройства, но може да предизвика проблеми на устройства, които не могат да поддържат такива скорости</translation>
+    </message>
+    <message>
+        <source>Change codec settings</source>
+        <translation>Промяна на настройките на кодиране</translation>
+    </message>
+    <message>
+        <source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source>
+        <translation>Новите методи за кодиране могат да намалят ползването на мрежата за видеото, ако устройството ги поддържа. Изборът може да бъде пренебрегнат, ако методът на кодиране на се поддържа от софтуера на отдалечения компютър или от графичния му процесор.</translation>
+    </message>
+    <message>
+        <source>Disable warning messages</source>
+        <translation>Изключване на предупредителните съобщения</translation>
+    </message>
+    <message>
+        <source>Disable on-screen connection warning messages while streaming</source>
+        <translation>Изключване на екранните предупредителни съобщения за връзката по време на излъчването</translation>
+    </message>
+    <message>
+        <source>Display real-time stream performance information while streaming</source>
+        <translation>Показване на информация относно производителността на поточното предаване в реално време</translation>
+    </message>
+    <message>
+        <source>Show latency message after streaming</source>
+        <translation>Показване на съобщение относно забавянето след излъчването</translation>
+    </message>
+    <message>
+        <source>Display a latency information message after the stream ends</source>
+        <translation>Показване на информация относно забавянето след като поточното предаване приключи</translation>
     </message>
 </context>
 <context>

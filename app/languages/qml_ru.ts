@@ -667,6 +667,54 @@
 <context>
     <name>SettingsView</name>
     <message>
+        <source>Allow refresh rate reduction</source>
+        <translation>Разрешить снижение частоты обновления</translation>
+    </message>
+    <message>
+        <source>Lower display refresh rates can save power at the expense of some additional video latency</source>
+        <translation>Сниженная частота обновления может экономить батарею за счет дополнительной задержки видео</translation>
+    </message>
+    <message>
+        <source>Prefer AV1 (Experimental)</source>
+        <translation>Предпочитать AV1 (Экспериментальный)</translation>
+    </message>
+    <message>
+        <source>Prefer HEVC</source>
+        <translation>Предпочитать HEVC</translation>
+    </message>
+    <message>
+        <source>Prefer H.264</source>
+        <translation>Предпочитать H.264</translation>
+    </message>
+    <message>
+        <source>Balanced with FPS limit</source>
+        <translation>Сбалансированно с лимитом FPS</translation>
+    </message>
+    <message>
+        <source>Prefer smoothest video (may significantly increase latency)</source>
+        <translation>Предпочтительно наиболее плавное видео (может значительно увеличить задержку)</translation>
+    </message>
+    <message>
+        <source>Stretch video to full-screen</source>
+        <translation>Растягивать видео на весь экран</translation>
+    </message>
+    <message>
+        <source>Enable HDR (Experimental)</source>
+        <translation>Включить HDR (Экспериментально)</translation>
+    </message>
+    <message>
+        <source>Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</source>
+        <translation>Потоковая передача с HDR, когда игра и графический процессор ПК поддерживают эту функцию. Для HDR требуется графический процессор с поддержкой кодирования HEVC Main 10.</translation>
+    </message>
+    <message>
+        <source>Force full range video (Experimental)</source>
+        <translation>Принудительное полнодиапазонное видео (Экспериментальное)</translation>
+    </message>
+    <message>
+        <source>This will cause loss of detail in light and dark areas if your device doesn't properly display full range video content.</source>
+        <translation>Это приведет к потере детализации в светлых и темных областях, если ваше устройство не отображает видеоконтент в полном диапазоне должным образом.</translation>
+    </message>
+    <message>
         <location filename="../gui/SettingsView.qml" line="13"/>
         <source>Settings</source>
         <translation>Настройки</translation>
@@ -1191,6 +1239,278 @@
         <location filename="../gui/SettingsView.qml" line="1729"/>
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>Автоматически определять проблемы с подключением (Рекомендуется)</translation>
+    </message>
+    <message>
+        <source>Enable system equalizer support</source>
+        <translation>Включить поддержку системного эквалайзера</translation>
+    </message>
+    <message>
+        <source>Allows audio effects to function while streaming, but may increase audio latency</source>
+        <translation>Позволяет работать аудио эффектам во время стрима, но может увеличить задержку звука</translation>
+    </message>
+    <message>
+        <source>Emulate gamepad motion sensor support</source>
+        <translation>Эмулировать поддержку датчика движения геймпада</translation>
+    </message>
+    <message>
+        <source>Allow use of gamepad motion sensors</source>
+        <translation>Разрешить использование датчиков движения геймпада</translation>
+    </message>
+    <message>
+        <source>Enables supported hosts to request motion sensor data when emulating a gamepad with motion sensors. Disabling may slightly reduce power and network usage if motion sensors are not being used in game.</source>
+        <translation>Позволяет поддерживаемым хостам запрашивать данные датчиков движения при эмуляции геймпада с датчиками движения. Отключение может немного снизить энергопотребление и использование сети, если датчики движения не используются в игре.</translation>
+    </message>
+    <message>
+        <source>Always control mouse with touchpad</source>
+        <translation>Всегда управлять мышью с помощью тачпада</translation>
+    </message>
+    <message>
+        <source>Forces gamepad touchpad input to control the host mouse, even when emulating a gamepad with a touchpad.</source>
+        <translation>Заставляет ввод с сенсорной панели геймпада управлять мышью хоста, даже при эмуляции геймпада с помощью тачпада.</translation>
+    </message>
+    <message>
+        <source>Emulate rumble support with vibration</source>
+        <translation>Эмуляция виброотдачи</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble if your gamepad does not support it</source>
+        <translation>Вибрировать устройство для эмуляции виброотдачи для геймпадов без поддержки вибрации</translation>
+    </message>
+    <message>
+        <source>Adjust emulated rumble intensity</source>
+        <translation>Отрегулируйте интенсивность эмулируемой вибрации</translation>
+    </message>
+    <message>
+        <source>Enable vibration</source>
+        <translation>Включить вибрацию</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble for the on-screen controls</source>
+        <translation>Вибрировать устройство для эмуляции виброотдачи при экранном управлении</translation>
+    </message>
+    <message>
+        <source>Xbox 360/One USB gamepad driver</source>
+        <translation>Драйвер контроллеров Xbox 360/One</translation>
+    </message>
+    <message>
+        <source>Enables a built-in USB driver for devices without native Xbox controller support</source>
+        <translation>Включить встроенный USB драйвер для устройств без собственной поддержки контроллеров Xbox</translation>
+    </message>
+    <message>
+        <source>Override native Xbox gamepad support</source>
+        <translation>Переопределить поддержку контроллеров Android</translation>
+    </message>
+    <message>
+        <source>Use Moonbeam's USB driver for all supported gamepads, even if native Xbox controller support is present</source>
+        <translation>Заставляет USB драйвер Moonbeam взять на себя работу со всеми поддерживаемыми Xbox геймпадами</translation>
+    </message>
+    <message>
+        <source>Video resolution</source>
+        <translation>Выберите разрешение и частоту кадров</translation>
+    </message>
+    <message>
+        <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+        <translation>Увеличьте для повышения чёткости изображения. Уменьшите для лучшей производительности на медленных устройствах или сетях.</translation>
+    </message>
+    <message>
+        <source>Video frame rate</source>
+        <translation>Частота кадров</translation>
+    </message>
+    <message>
+        <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
+        <translation>Увеличение для более плавного видео потока. Уменьшите для лучшей производительности на более слабых устройствах.</translation>
+    </message>
+    <message>
+        <source>Video bitrate</source>
+        <translation>Выберите битрейт видео</translation>
+    </message>
+    <message>
+        <source>Increase for better image quality. Decrease to improve performance on slower connections.</source>
+        <translation>Увеличьте для лучшего качества изображения. Уменьшите, чтобы улучшить производительность при более медленных соединениях.</translation>
+    </message>
+    <message>
+        <source>Video frame pacing</source>
+        <translation>Скорость вывода/отрисовки кадра</translation>
+    </message>
+    <message>
+        <source>Specify how to balance video latency and smoothness</source>
+        <translation>Укажите, как сбалансировать задержку и плавность видеосигнала</translation>
+    </message>
+    <message>
+        <source>Surround sound configuration</source>
+        <translation>Настройка объёмного звука</translation>
+    </message>
+    <message>
+        <source>Enable 5.1 or 7.1 surround sound for home-theater systems</source>
+        <translation>Включить объёмный звук 5.1 или 7.1 для систем домашнего кинотеатра</translation>
+    </message>
+    <message>
+        <source>Optimize game settings</source>
+        <translation>Оптимизировать игровые настройки</translation>
+    </message>
+    <message>
+        <source>Allow GFE to modify game settings for optimal streaming</source>
+        <translation>Разрешить GFE изменять настройки игр для оптимальной трансляции</translation>
+    </message>
+    <message>
+        <source>Play audio on PC</source>
+        <translation>Проигрывать звук на ПК</translation>
+    </message>
+    <message>
+        <source>Play audio from the computer and this device</source>
+        <translation>Проигрывать звук на компьютере и текущем устройстве</translation>
+    </message>
+    <message>
+        <source>Enable Picture-in-Picture observer mode</source>
+        <translation>Включить просмотр в режиме "Картинка в картинке"</translation>
+    </message>
+    <message>
+        <source>Language to use for Moonbeam</source>
+        <translation>Язык, который будет использоваться в Moonbeam</translation>
+    </message>
+    <message>
+        <source>Use small box art</source>
+        <translation>Использовать маленькие иконки</translation>
+    </message>
+    <message>
+        <source>Smaller box art in the app grid allows more apps to be visible on screen</source>
+        <translation>Использовать маленькие иконки в сетке для отображения большего числа элементов на экране</translation>
+    </message>
+    <message>
+        <source>Use the touchscreen as a trackpad</source>
+        <translation>Использовать сенсор как тачпад</translation>
+    </message>
+    <message>
+        <source>If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</source>
+        <translation>Если включено, сенсор выступает в роли тачпада. Если отключено, сенсор напрямую контролирует курсор мыши.</translation>
+    </message>
+    <message>
+        <source>Enable back and forward mouse buttons</source>
+        <translation>Включить кнопки вперед и назад для мыши</translation>
+    </message>
+    <message>
+        <source>Enabling this option may break right clicking on some buggy devices</source>
+        <translation>Включение этой опции может привести к неправильной работе правой кнопки мыши на некоторых устройствах</translation>
+    </message>
+    <message>
+        <source>Remote desktop mouse mode</source>
+        <translation>Режим удалённого рабочего стола для мыши</translation>
+    </message>
+    <message>
+        <source>This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</source>
+        <translation>Может сделать движения мыши естественней для удаленного рабочего стола, но несовместимо с большинством игр.</translation>
+    </message>
+    <message>
+        <source>Adjust analog stick deadzone</source>
+        <translation>Регулировать мёртвую зону аналогового стика</translation>
+    </message>
+    <message>
+        <source>Note: Some games can enforce a larger deadzone than what Moonbeam is configured to use.</source>
+        <translation>Некоторые игры могут принудительно увеличить мёртвую зону вместо указанной в Moonbeam.</translation>
+    </message>
+    <message>
+        <source>Automatic gamepad presence detection</source>
+        <translation>Поддержка нескольких контроллеров</translation>
+    </message>
+    <message>
+        <source>Unchecking this option forces a gamepad to always be present</source>
+        <translation>Когда отключена, все контроллеры определяются как один</translation>
+    </message>
+    <message>
+        <source>Mouse emulation via gamepad</source>
+        <translation>Эмуляция мыши на геймпаде</translation>
+    </message>
+    <message>
+        <source>Long pressing the Start button will switch the gamepad into mouse mode</source>
+        <translation>Долгое нажатие кнопки Start переключит геймпад в режим мыши</translation>
+    </message>
+    <message>
+        <source>Use an analog stick to scroll</source>
+        <translation>Использовать аналоговый джойстик для прокрутки</translation>
+    </message>
+    <message>
+        <source>Select an analog stick to scroll when in mouse emulation mode</source>
+        <translation>Выбрать аналоговый джойстик для прокрутки в режиме эмуляции мыши</translation>
+    </message>
+    <message>
+        <source>Amplify or reduce the vibration intensity on your device</source>
+        <translation>Увеличьте или уменьшите интенсивность вибрации на вашем устройстве</translation>
+    </message>
+    <message>
+        <source>Flip face buttons</source>
+        <translation>Перевернуть кнопки A/B и X/Y</translation>
+    </message>
+    <message>
+        <source>Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</source>
+        <translation>Меняет местами кнопки A/B и X/Y на геймпадах и экранных кнопках</translation>
+    </message>
+    <message>
+        <source>Show on-screen controls</source>
+        <translation>Показывать экранные кнопки</translation>
+    </message>
+    <message>
+        <source>Show virtual controller overlay on touchscreen</source>
+        <translation>Отображать оверлей виртуального контроллера на сенсорном экране</translation>
+    </message>
+    <message>
+        <source>Only show L3 and R3</source>
+        <translation>Показывать только L3 и R3</translation>
+    </message>
+    <message>
+        <source>Hide all virtual buttons except L3 and R3</source>
+        <translation>Скрывать все экранные кнопки кроме L3 и R3</translation>
+    </message>
+    <message>
+        <source>Change opacity</source>
+        <translation>Изменить прозрачность</translation>
+    </message>
+    <message>
+        <source>Make the on-screen controls more/less transparent</source>
+        <translation>Сделать экранные кнопки более/менее прозрачными</translation>
+    </message>
+    <message>
+        <source>Clear saved on-screen controls layout</source>
+        <translation>Сбросить схему расположения экранных кнопок</translation>
+    </message>
+    <message>
+        <source>Resets all on-screen controls to their default size and position</source>
+        <translation>Возвращает все экранные элементы управления к их расположениям по умолчанию</translation>
+    </message>
+    <message>
+        <source>Unlock all possible frame rates</source>
+        <translation>Показать неподдерживаемые настройки частоты кадров</translation>
+    </message>
+    <message>
+        <source>Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can't support it</source>
+        <translation>Трансляция со скоростью 90 или 120 кадров в секунду может уменьшить задержку на устройствах высокого класса, но может вызвать задержки или сбой на устройствах без поддержки этого функционала</translation>
+    </message>
+    <message>
+        <source>Change codec settings</source>
+        <translation>Изменить настройки кодека</translation>
+    </message>
+    <message>
+        <source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source>
+        <translation>Новые кодеки могут снизить требования к пропускной способности видео, если ваше устройство их поддерживает. Выбор кодека можно игнорировать, если он не поддерживается ПО хоста или графическим процессором.</translation>
+    </message>
+    <message>
+        <source>Disable warning messages</source>
+        <translation>Отключить сообщения с предупреждениями</translation>
+    </message>
+    <message>
+        <source>Disable on-screen connection warning messages while streaming</source>
+        <translation>Выключить экранные предупреждения о соединении во время трансляции</translation>
+    </message>
+    <message>
+        <source>Display real-time stream performance information while streaming</source>
+        <translation>Отображение оверлея на экране с информацией о производительности во время трансляции в режиме реального времени</translation>
+    </message>
+    <message>
+        <source>Show latency message after streaming</source>
+        <translation>Показывать отчёт о задержке после трансляции</translation>
+    </message>
+    <message>
+        <source>Display a latency information message after the stream ends</source>
+        <translation>Отобразить сообщение с информацией о задержке после окончания трансляции</translation>
     </message>
 </context>
 <context>

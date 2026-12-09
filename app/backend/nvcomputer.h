@@ -22,14 +22,12 @@ class NvComputer
 {
     friend class PcMonitorThread;
     friend class ComputerManager;
-    friend class PendingQuitTask;
 
 private:
     void sortAppList();
 
     bool updateAppList(QVector<NvApp> newAppList);
 
-    bool pendingQuit;
 
 public:
     NvComputer() = default;
@@ -100,6 +98,10 @@ public:
     int serverCodecModeSupport;
     QString gpuModel;
     bool isSupportedServerVersion;
+    bool supportsSuperScreen = false;
+    bool supportsAudioExit = false;
+    bool supportsRepair = false;
+    bool supportsTelemetry = false;
 
     // Persisted traits
     NvAddress localAddress;
@@ -111,6 +113,9 @@ public:
     bool hasCustomName;
     QString uuid;
     QSslCertificate serverCert;
+    bool appListLoaded = false;
+    bool appListFailed = false;
+    bool retryAppList = false;
     QVector<NvApp> appList;
     bool isNvidiaServerSoftware;
     // Remember to update isEqualSerialized() when adding fields here!

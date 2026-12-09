@@ -667,6 +667,46 @@
 <context>
     <name>SettingsView</name>
     <message>
+        <source>Allow refresh rate reduction</source>
+        <translation>Permitir redução de taxa de atualização</translation>
+    </message>
+    <message>
+        <source>Lower display refresh rates can save power at the expense of some additional video latency</source>
+        <translation>Taxas menores de atualização do display podem gravar energia ao custo de latência de video adicional</translation>
+    </message>
+    <message>
+        <source>Prefer HEVC</source>
+        <translation>Prefira HEVC</translation>
+    </message>
+    <message>
+        <source>Balanced with FPS limit</source>
+        <translation>Equilibrado com limite de FPS</translation>
+    </message>
+    <message>
+        <source>Prefer smoothest video (may significantly increase latency)</source>
+        <translation>Preferir vídeo mais suave (pode aumentar significativamente a latência)</translation>
+    </message>
+    <message>
+        <source>Stretch video to full-screen</source>
+        <translation>Esticar vídeo ao ecrã cheio</translation>
+    </message>
+    <message>
+        <source>Enable HDR (Experimental)</source>
+        <translation>Ativar HDR (Experimental)</translation>
+    </message>
+    <message>
+        <source>Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</source>
+        <translation>Transmita HDR quando o jogo e a GPU do PC suportarem. O HDR requer uma GPU da série GTX 1000 ou posterior.</translation>
+    </message>
+    <message>
+        <source>Force full range video (Experimental)</source>
+        <translation>Forçar vídeo de gama completa de cores (Experimental)</translation>
+    </message>
+    <message>
+        <source>This will cause loss of detail in light and dark areas if your device doesn't properly display full range video content.</source>
+        <translation>Isso causará perda de detalhes em áreas claras e escuras se o seu aparelho não exibir corretamente todo o conteúdo de vídeo em cores.</translation>
+    </message>
+    <message>
         <location filename="../gui/SettingsView.qml" line="13"/>
         <source>Settings</source>
         <translation>Configurações</translation>
@@ -1191,6 +1231,250 @@
         <location filename="../gui/SettingsView.qml" line="1729"/>
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>Detecte conexões bloqueadas automaticamente (Recomendado)</translation>
+    </message>
+    <message>
+        <source>Enable system equalizer support</source>
+        <translation>Ativar sistema de suporte à equalização</translation>
+    </message>
+    <message>
+        <source>Allows audio effects to function while streaming, but may increase audio latency</source>
+        <translation>Permitir que efeitos de audio funcionem durante o streaming, pode acrescentar latência de audio</translation>
+    </message>
+    <message>
+        <source>Emulate rumble support with vibration</source>
+        <translation>Emular suporte rumble com vibração</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble if your gamepad does not support it</source>
+        <translation>Vibra o seu aparelho para emular rumble se o seu gamepad não suportar</translation>
+    </message>
+    <message>
+        <source>Enable vibration</source>
+        <translation>Ativar vibração</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble for the on-screen controls</source>
+        <translation>Vibra o seu aparelho para emular rumble nos controles de ecrã</translation>
+    </message>
+    <message>
+        <source>Xbox 360/One USB gamepad driver</source>
+        <translation>Driver de gamepad USB Xbox 360/One</translation>
+    </message>
+    <message>
+        <source>Enables a built-in USB driver for devices without native Xbox controller support</source>
+        <translation>Ativa um driver USB integrado para aparelhos sem suporte nativo aos controles Xbox</translation>
+    </message>
+    <message>
+        <source>Override native Xbox gamepad support</source>
+        <translation>Substituir o suporte nativo ao gamepad do Xbox</translation>
+    </message>
+    <message>
+        <source>Use Moonbeam's USB driver for all supported gamepads, even if native Xbox controller support is present</source>
+        <translation>Use o driver USB do Moonbeam para todos os gamepads suportados, mesmo se houver suporte nativo ao controle Xbox</translation>
+    </message>
+    <message>
+        <source>Video resolution</source>
+        <translation>Resolução</translation>
+    </message>
+    <message>
+        <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+        <translation>Aumente para melhorar a clareza da imagem. Diminua para melhor desempenho em aparelhos de baixo custo e redes mais lentas.</translation>
+    </message>
+    <message>
+        <source>Video frame rate</source>
+        <translation>Taxa de quadros por segundo</translation>
+    </message>
+    <message>
+        <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
+        <translation>Aumente para uma transmissão de vídeo mais suave. Diminua para melhor desempenho em aparelhos de baixo custo.</translation>
+    </message>
+    <message>
+        <source>Video bitrate</source>
+        <translation>Taxa de bits</translation>
+    </message>
+    <message>
+        <source>Increase for better image quality. Decrease to improve performance on slower connections.</source>
+        <translation>Aumente para uma melhor qualidade de imagem. Diminua para melhorar o desempenho em conexões mais lentas.</translation>
+    </message>
+    <message>
+        <source>Video frame pacing</source>
+        <translation>Ritmo de quadros</translation>
+    </message>
+    <message>
+        <source>Specify how to balance video latency and smoothness</source>
+        <translation>Especifique o equilíbrio entre latência e suavidade do vídeo</translation>
+    </message>
+    <message>
+        <source>Surround sound configuration</source>
+        <translation>Configurações de som Surround</translation>
+    </message>
+    <message>
+        <source>Enable 5.1 or 7.1 surround sound for home-theater systems</source>
+        <translation>Ativa o som Surround 5.1 ou 7.1 para sistemas de home theater</translation>
+    </message>
+    <message>
+        <source>Optimize game settings</source>
+        <translation>Otimizar configurações de jogo</translation>
+    </message>
+    <message>
+        <source>Allow GFE to modify game settings for optimal streaming</source>
+        <translation>Permitir que o GFE modifique as configurações do jogo para otimizar a transmissão</translation>
+    </message>
+    <message>
+        <source>Play audio on PC</source>
+        <translation>Reproduzir áudio no PC</translation>
+    </message>
+    <message>
+        <source>Play audio from the computer and this device</source>
+        <translation>Reproduz o áudio do computador e deste aparelho</translation>
+    </message>
+    <message>
+        <source>Enable Picture-in-Picture observer mode</source>
+        <translation>Ativar modo Picture-in-Picture</translation>
+    </message>
+    <message>
+        <source>Language to use for Moonbeam</source>
+        <translation>Idioma para ser usado no Moonbeam</translation>
+    </message>
+    <message>
+        <source>Use small box art</source>
+        <translation>Mostrar ícones menores</translation>
+    </message>
+    <message>
+        <source>Smaller box art in the app grid allows more apps to be visible on screen</source>
+        <translation>Diminui o tamanho dos ícones permitindo que mais apps sejam visíveis no ecrã</translation>
+    </message>
+    <message>
+        <source>Use the touchscreen as a trackpad</source>
+        <translation>Usar o ecrã como um trackpad</translation>
+    </message>
+    <message>
+        <source>If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</source>
+        <translation>Se ativado, o ecrã sensível ao toque funciona como um trackpad. Se desativado, o ecrã controla diretamente o cursor do rato.</translation>
+    </message>
+    <message>
+        <source>Enable back and forward mouse buttons</source>
+        <translation>Ativar os botões de voltar e avançar do rato</translation>
+    </message>
+    <message>
+        <source>Enabling this option may break right clicking on some buggy devices</source>
+        <translation>Ativar esta opção pode bugar o clique com o botão direito em alguns aparelhos com bugs</translation>
+    </message>
+    <message>
+        <source>Remote desktop mouse mode</source>
+        <translation>Modo de rato para área de trabalho remota</translation>
+    </message>
+    <message>
+        <source>This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</source>
+        <translation>Isso pode alterar a aceleração do rato para se comportar mais naturalmente para uso em desktop remoto, mas é incompatível com muitos jogos.</translation>
+    </message>
+    <message>
+        <source>Adjust analog stick deadzone</source>
+        <translation>Ajustar zona morta do analógico</translation>
+    </message>
+    <message>
+        <source>Note: Some games can enforce a larger deadzone than what Moonbeam is configured to use.</source>
+        <translation>Nota: Alguns jogos podem impor uma zona morta maior do que o Moonbeam está configurado para usar.</translation>
+    </message>
+    <message>
+        <source>Automatic gamepad presence detection</source>
+        <translation>Detecção automática de gamepad</translation>
+    </message>
+    <message>
+        <source>Unchecking this option forces a gamepad to always be present</source>
+        <translation>Desmarque esta opção para forçar o gamepad a estar sempre presente</translation>
+    </message>
+    <message>
+        <source>Mouse emulation via gamepad</source>
+        <translation>Emulação de rato pelo gamepad</translation>
+    </message>
+    <message>
+        <source>Long pressing the Start button will switch the gamepad into mouse mode</source>
+        <translation>Segure o botão Start para mudar o gamepad ao modo de rato</translation>
+    </message>
+    <message>
+        <source>Use an analog stick to scroll</source>
+        <translation>Usar um stick analógico para fazer scroll</translation>
+    </message>
+    <message>
+        <source>Select an analog stick to scroll when in mouse emulation mode</source>
+        <translation>Selecciona um stick analógico para fazer scroll quando a emulação de rato está ativada</translation>
+    </message>
+    <message>
+        <source>Flip face buttons</source>
+        <translation>Inverter botões</translation>
+    </message>
+    <message>
+        <source>Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</source>
+        <translation>Inverte os botões A/B e X/Y dos gamepads e controles de ecrã</translation>
+    </message>
+    <message>
+        <source>Show on-screen controls</source>
+        <translation>Mostrar controles no ecrã</translation>
+    </message>
+    <message>
+        <source>Show virtual controller overlay on touchscreen</source>
+        <translation>Ativa o controle virtual no ecrã de toque</translation>
+    </message>
+    <message>
+        <source>Only show L3 and R3</source>
+        <translation>Mostrar somente L3 e R3</translation>
+    </message>
+    <message>
+        <source>Hide all virtual buttons except L3 and R3</source>
+        <translation>Esconde todos os botões virtuais exceto o L3 e R3</translation>
+    </message>
+    <message>
+        <source>Change opacity</source>
+        <translation>Mudar opacidade</translation>
+    </message>
+    <message>
+        <source>Make the on-screen controls more/less transparent</source>
+        <translation>Deixe os controles de ecrã mais/menos transparentes</translation>
+    </message>
+    <message>
+        <source>Clear saved on-screen controls layout</source>
+        <translation>Limpar o layout salvo dos controles de ecrã</translation>
+    </message>
+    <message>
+        <source>Resets all on-screen controls to their default size and position</source>
+        <translation>Redefine todos os controles no ecrã para tamanho e posição padrão dele</translation>
+    </message>
+    <message>
+        <source>Unlock all possible frame rates</source>
+        <translation>Liberar todas as taxas de quadros possíveis</translation>
+    </message>
+    <message>
+        <source>Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can't support it</source>
+        <translation>Transmitir a 90 ou 120 FPS pode reduzir a latência em aparelhos de última geração, mas pode causar atraso ou instabilidade em aparelhos que não suportam</translation>
+    </message>
+    <message>
+        <source>Change codec settings</source>
+        <translation>Mudar configurações do HEVC</translation>
+    </message>
+    <message>
+        <source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source>
+        <translation>HEVC reduz os requisitos de largura de banda de vídeo, mas requer um aparelho mais atual</translation>
+    </message>
+    <message>
+        <source>Disable warning messages</source>
+        <translation>Desativar mensagens de alerta</translation>
+    </message>
+    <message>
+        <source>Disable on-screen connection warning messages while streaming</source>
+        <translation>Desativa as mensagens de aviso de conexão no ecrã durante a transmissão</translation>
+    </message>
+    <message>
+        <source>Display real-time stream performance information while streaming</source>
+        <translation>Exibe informações de performance em tempo real durante a transmissão</translation>
+    </message>
+    <message>
+        <source>Show latency message after streaming</source>
+        <translation>Mostrar aviso de latência após terminar a transmissão</translation>
+    </message>
+    <message>
+        <source>Display a latency information message after the stream ends</source>
+        <translation>Exibe uma mensagem com informações de latência após o término da transmissão</translation>
     </message>
 </context>
 <context>

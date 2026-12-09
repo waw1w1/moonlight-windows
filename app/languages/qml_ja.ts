@@ -667,6 +667,14 @@
 <context>
     <name>SettingsView</name>
     <message>
+        <source>Prefer HEVC</source>
+        <translation>HEVCを強制的に有効化(クラッシュする可能性があります)</translation>
+    </message>
+    <message>
+        <source>Stretch video to full-screen</source>
+        <translation>映像を全画面に拡大</translation>
+    </message>
+    <message>
         <location filename="../gui/SettingsView.qml" line="13"/>
         <source>Settings</source>
         <translation>設定</translation>
@@ -1191,6 +1199,126 @@
         <location filename="../gui/SettingsView.qml" line="1729"/>
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>ブロックされた接続を自動的に検出 (推奨)</translation>
+    </message>
+    <message>
+        <source>Enable vibration</source>
+        <translation>振動</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble for the on-screen controls</source>
+        <translation>コントローラの振動を真似します</translation>
+    </message>
+    <message>
+        <source>Xbox 360/One USB gamepad driver</source>
+        <translation>Xbox 360/Oneコントローラ</translation>
+    </message>
+    <message>
+        <source>Enables a built-in USB driver for devices without native Xbox controller support</source>
+        <translation>XboxゲームコントローラをサポートしないデバイスでXboxゲームコントローラ用のドライバを有効にします</translation>
+    </message>
+    <message>
+        <source>Video resolution</source>
+        <translation>解像度とフレームレート</translation>
+    </message>
+    <message>
+        <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+        <translation>品質が高いほどラグとクラッシュが発生しやすくなります</translation>
+    </message>
+    <message>
+        <source>Video bitrate</source>
+        <translation>映像のビットレート</translation>
+    </message>
+    <message>
+        <source>Increase for better image quality. Decrease to improve performance on slower connections.</source>
+        <translation>ビットレートを低くすればカクつきが抑制され、高くすれば画質が向上します</translation>
+    </message>
+    <message>
+        <source>Optimize game settings</source>
+        <translation>ゲーム設定の最適化</translation>
+    </message>
+    <message>
+        <source>Allow GFE to modify game settings for optimal streaming</source>
+        <translation>GFEがゲームの設定を最適化します</translation>
+    </message>
+    <message>
+        <source>Play audio on PC</source>
+        <translation>コンピュータで音声を再生</translation>
+    </message>
+    <message>
+        <source>Play audio from the computer and this device</source>
+        <translation>音声をコンピュータとこのデバイスの両方で再生します</translation>
+    </message>
+    <message>
+        <source>Language to use for Moonbeam</source>
+        <translation>Moonbeamで使用する言語</translation>
+    </message>
+    <message>
+        <source>Use small box art</source>
+        <translation>小さなアイコン</translation>
+    </message>
+    <message>
+        <source>Smaller box art in the app grid allows more apps to be visible on screen</source>
+        <translation>グリッドで小さなアイコンを使用します</translation>
+    </message>
+    <message>
+        <source>Adjust analog stick deadzone</source>
+        <translation>アナログゲームコントローラのデッドゾーン</translation>
+    </message>
+    <message>
+        <source>Automatic gamepad presence detection</source>
+        <translation>複数のゲームコントローラ</translation>
+    </message>
+    <message>
+        <source>Unchecking this option forces a gamepad to always be present</source>
+        <translation>チェックを外すと、全てのゲームコントローラが単一の物として認識されます</translation>
+    </message>
+    <message>
+        <source>Show on-screen controls</source>
+        <translation>オンスクリーンコントローラ</translation>
+    </message>
+    <message>
+        <source>Show virtual controller overlay on touchscreen</source>
+        <translation>タッチスクリーン上にオンスクリーンコントローラを表示します</translation>
+    </message>
+    <message>
+        <source>Only show L3 and R3</source>
+        <translation>L3 と R3 のみ表示します</translation>
+    </message>
+    <message>
+        <source>Hide all virtual buttons except L3 and R3</source>
+        <translation>L3 と R3 以外のボタンを表示しない</translation>
+    </message>
+    <message>
+        <source>Change opacity</source>
+        <translation>透過率</translation>
+    </message>
+    <message>
+        <source>Make the on-screen controls more/less transparent</source>
+        <translation>オンスクリーンコントローラの透過率を調整します</translation>
+    </message>
+    <message>
+        <source>Clear saved on-screen controls layout</source>
+        <translation>オンスクリーンコントローラをデフォルトに戻します</translation>
+    </message>
+    <message>
+        <source>Resets all on-screen controls to their default size and position</source>
+        <translation>サイズやレイアウトを戻します</translation>
+    </message>
+    <message>
+        <source>Change codec settings</source>
+        <translation>HEVC</translation>
+    </message>
+    <message>
+        <source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source>
+        <translation>HEVCは動画に必要な帯域幅を圧縮します。この機能にはなるべく新しいデバイスが必要です</translation>
+    </message>
+    <message>
+        <source>Disable warning messages</source>
+        <translation>警告を無効化</translation>
+    </message>
+    <message>
+        <source>Disable on-screen connection warning messages while streaming</source>
+        <translation>ストリーミング中に画面に警告メッセージを表示しない</translation>
     </message>
 </context>
 <context>

@@ -77,6 +77,8 @@ void SdlInputHandler::handleMouseButtonEvent(SDL_MouseButtonEvent* event)
             return;
     }
 
+    if (!m_SideButtons && event->state == SDL_PRESSED && (button == BUTTON_X1 || button == BUTTON_X2)) return;
+
     if (m_SwapMouseButtons) {
         if (button == BUTTON_RIGHT)
             button = BUTTON_LEFT;

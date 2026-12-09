@@ -667,6 +667,54 @@
 <context>
     <name>SettingsView</name>
     <message>
+        <source>Allow refresh rate reduction</source>
+        <translation>允許減小重新整理率</translation>
+    </message>
+    <message>
+        <source>Lower display refresh rates can save power at the expense of some additional video latency</source>
+        <translation>更低的顯示器重新整理速率可在犧牲一些額外視訊延遲的狀況下節省電力</translation>
+    </message>
+    <message>
+        <source>Prefer AV1 (Experimental)</source>
+        <translation>偏好 AV1 (實驗性)</translation>
+    </message>
+    <message>
+        <source>Prefer HEVC</source>
+        <translation>優先使用 HEVC</translation>
+    </message>
+    <message>
+        <source>Prefer H.264</source>
+        <translation>偏好 H.264</translation>
+    </message>
+    <message>
+        <source>Balanced with FPS limit</source>
+        <translation>FPS 上限平衡</translation>
+    </message>
+    <message>
+        <source>Prefer smoothest video (may significantly increase latency)</source>
+        <translation>偏好平滑視訊 (可能顯著提高延遲)</translation>
+    </message>
+    <message>
+        <source>Stretch video to full-screen</source>
+        <translation>將畫面延展至全螢幕</translation>
+    </message>
+    <message>
+        <source>Enable HDR (Experimental)</source>
+        <translation>啟用 HDR (實驗性)</translation>
+    </message>
+    <message>
+        <source>Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</source>
+        <translation>在遊戲和 GPU 支援時以 HDR 模式串流，HDR 模式需要支援 HEVC Main 10 編碼的 GPU。</translation>
+    </message>
+    <message>
+        <source>Force full range video (Experimental)</source>
+        <translation>強制全範圍視訊 (實驗性)</translation>
+    </message>
+    <message>
+        <source>This will cause loss of detail in light and dark areas if your device doesn't properly display full range video content.</source>
+        <translation>若您的裝置無法正確地顯示全範圍視訊內容，將會導致淺色區域和深色區域的細節遺失。</translation>
+    </message>
+    <message>
         <location filename="../gui/SettingsView.qml" line="13"/>
         <source>Settings</source>
         <translation>設定</translation>
@@ -1192,6 +1240,292 @@
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>自動偵測被封鎖的連線 (建議)</translation>
     </message>
+    <message>
+        <source>Unlock all possible frame rates</source>
+        <translation>解鎖所有影格率</translation>
+    </message>
+    <message><source>Native resolution and/or FPS may not be supported by the streaming server. You will probably need to configure a matching custom display mode for the host PC manually.
+
+If you choose to create a custom resolution in NVIDIA Control Panel to match your screen settings, please ensure you have read and understood NVIDIA's warning regarding possible monitor damage, PC instability, and other potential problems.
+
+We are not responsible for any problems resulting from creating a custom resolution on your PC.
+
+It may be that your monitor does not support a necessary display configuration. If so, you may try to set up a virtual monitor. Finally, if your device or host PC does not support streaming at a specific resolution or refresh rate, you're out of luck unfortunately.</source><translation>原生解析度或 FPS 可能不受串流伺服器支援，您可能需要為主機手動設定相符的自訂顯示模式。
+
+
+
+如果您選擇在 NVIDIA 控制面板中建立自訂解析度以符合您的螢幕設定，請確保您已閱讀並理解 NVIDIA 關於可能導致監視器損毀和電腦不穩定以及其他潛在問題的警告。
+
+
+
+對於您在您的電腦上建立自訂解析度而導致的任何問題，我們概不負責。
+
+
+
+您的顯示器可能不支援必要的顯示組態。如果是這樣，您可以嘗試設定虛擬監視器。最后，如果您的裝置或主機不支援以特定解析度或重新整理速率串流，只能說您運氣欠佳了。</translation></message>
+    <message><source>Native FPS Warning</source><translation>原生 FPS 警告</translation></message>
+    <message><source>Native Resolution Warning</source><translation>原生解析度警告</translation></message>
+    <message><source>Keyboard shortcut for stream controls</source><translation>串流控制面板鍵盤快速鍵</translation></message>
+    <message><source>Controller shortcut for stream controls</source><translation>串流控制面板控制器快速鍵</translation></message>
+    <message><source>Portrait</source><translation>直向</translation></message>
+    <message><source>Landscape</source><translation>橫向</translation></message>
+    <message><source>Native (%1 FPS)</source><translation>原生（%1 FPS）</translation></message>
+    <message>
+        <source>Enable system equalizer support</source>
+        <translation>啟用系統等化器支援</translation>
+    </message>
+    <message>
+        <source>Allows audio effects to function while streaming, but may increase audio latency</source>
+        <translation>允許音訊效果在串流中發揮作用，但可能會增加音訊延遲</translation>
+    </message>
+    <message>
+        <source>Emulate gamepad motion sensor support</source>
+        <translation>模擬手把動態感測器支援</translation>
+    </message>
+    <message>
+        <source>Allow use of gamepad motion sensors</source>
+        <translation>一律使用手把動態感測器</translation>
+    </message>
+    <message>
+        <source>Enables supported hosts to request motion sensor data when emulating a gamepad with motion sensors. Disabling may slightly reduce power and network usage if motion sensors are not being used in game.</source>
+        <translation>在使用動態感測器模擬手把時啟用支援的主機以要求動態感測器資料，若動態感測器未在遊戲中使用，停用後可能會輕微降低電力和網路使用量。</translation>
+    </message>
+    <message>
+        <source>Always control mouse with touchpad</source>
+        <translation>一律使用觸摸板控制滑鼠</translation>
+    </message>
+    <message>
+        <source>Forces gamepad touchpad input to control the host mouse, even when emulating a gamepad with a touchpad.</source>
+        <translation>強制手把觸摸板輸入以控制主機滑鼠，即使在使用觸摸板模擬手把時。</translation>
+    </message>
+    <message>
+        <source>Emulate rumble support with vibration</source>
+        <translation>用震動仿真遊戲低頻音</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble if your gamepad does not support it</source>
+        <translation>如果你的手把不支援震動，則震動裝置以仿真遊戲低頻音</translation>
+    </message>
+    <message>
+        <source>Enable vibration</source>
+        <translation>啟用震動</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble for the on-screen controls</source>
+        <translation>使用螢幕控制按鈕時震動裝置以仿真遊戲低頻音</translation>
+    </message>
+    <message>
+        <source>Xbox 360/One USB gamepad driver</source>
+        <translation>Xbox 360/One USB 手把驅動程式</translation>
+    </message>
+    <message>
+        <source>Enables a built-in USB driver for devices without native Xbox controller support</source>
+        <translation>為缺少原生 Xbox 控制器支援的裝置啟用內建 USB 驅動程式</translation>
+    </message>
+    <message>
+        <source>Override native Xbox gamepad support</source>
+        <translation>覆寫原生 Xbox 控制器支援</translation>
+    </message>
+    <message>
+        <source>Use Moonbeam's USB driver for all supported gamepads, even if native Xbox controller support is present</source>
+        <translation>強制 Moonbeam 的 USB 驅動程式接管所有受支援的原生 Xbox 控制器</translation>
+    </message>
+    <message>
+        <source>Video resolution</source>
+        <translation>視訊解析度</translation>
+    </message>
+    <message>
+        <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+        <translation>高解析度提升圖像清晰度。低解析度提升在低效能裝置和較慢網路中的串流體驗。</translation>
+    </message>
+    <message>
+        <source>Video frame rate</source>
+        <translation>視訊影格速率</translation>
+    </message>
+    <message>
+        <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
+        <translation>提高影格速率以取得更順暢的視訊串流，降低可在低效能裝置上取得更好的串流體驗。</translation>
+    </message>
+    <message>
+        <source>Video bitrate</source>
+        <translation>視訊位元速率</translation>
+    </message>
+    <message>
+        <source>Increase for better image quality. Decrease to improve performance on slower connections.</source>
+        <translation>提高位元速率以提升圖像品質，降低可在較慢的網路中取得更好的串流體驗。</translation>
+    </message>
+    <message>
+        <source>Video frame pacing</source>
+        <translation>視訊影格調步</translation>
+    </message>
+    <message>
+        <source>Specify how to balance video latency and smoothness</source>
+        <translation>指定如何平衡視訊延遲和平滑度</translation>
+    </message>
+    <message>
+        <source>Surround sound configuration</source>
+        <translation>環場音效組態</translation>
+    </message>
+    <message>
+        <source>Enable 5.1 or 7.1 surround sound for home-theater systems</source>
+        <translation>為家庭電影院系統啟用 5.1 或 7.1 環場音效</translation>
+    </message>
+    <message>
+        <source>Optimize game settings</source>
+        <translation>最佳化遊戲設定</translation>
+    </message>
+    <message>
+        <source>Allow GFE to modify game settings for optimal streaming</source>
+        <translation>允許 GFE 為最佳串流效果自動更改遊戲設定</translation>
+    </message>
+    <message>
+        <source>Play audio on PC</source>
+        <translation>在電腦上播放音訊</translation>
+    </message>
+    <message>
+        <source>Play audio from the computer and this device</source>
+        <translation>在電腦和本裝置同時輸出音訊</translation>
+    </message>
+    <message>
+        <source>Enable Picture-in-Picture observer mode</source>
+        <translation>啟用子母畫面觀察模式</translation>
+    </message>
+    <message>
+        <source>Language to use for Moonbeam</source>
+        <translation>選擇 Moonbeam 顯示的語言</translation>
+    </message>
+    <message>
+        <source>Use small box art</source>
+        <translation>使用小圖示</translation>
+    </message>
+    <message>
+        <source>Smaller box art in the app grid allows more apps to be visible on screen</source>
+        <translation>使用小圖示以在螢幕上顯示更多應用程式</translation>
+    </message>
+    <message>
+        <source>Use the touchscreen as a trackpad</source>
+        <translation>將觸控式螢幕作為觸控板使用</translation>
+    </message>
+    <message>
+        <source>If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</source>
+        <translation>如果啟用，則將觸控式螢幕作為觸控板使用。 如果停用，則觸控式螢幕直接控制滑鼠游標。</translation>
+    </message>
+    <message>
+        <source>Enable back and forward mouse buttons</source>
+        <translation>啟用前進後退滑鼠鍵</translation>
+    </message>
+    <message>
+        <source>Enabling this option may break right clicking on some buggy devices</source>
+        <translation>在一些支援不佳的裝置上啟用此項可能會使其右鍵失效</translation>
+    </message>
+    <message>
+        <source>Remote desktop mouse mode</source>
+        <translation>遠端桌面滑鼠模式</translation>
+    </message>
+    <message>
+        <source>This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</source>
+        <translation>這可以讓滑鼠在遠端桌面使用中的加速表現更加自然，但與很多遊戲不相容。</translation>
+    </message>
+    <message>
+        <source>Adjust analog stick deadzone</source>
+        <translation>調整類比搖杆死區</translation>
+    </message>
+    <message>
+        <source>Note: Some games can enforce a larger deadzone than what Moonbeam is configured to use.</source>
+        <translation>注意：有些遊戲可以強制執行一個比 Moonbeam 設定大的死區。</translation>
+    </message>
+    <message>
+        <source>Automatic gamepad presence detection</source>
+        <translation>自動偵測手把</translation>
+    </message>
+    <message>
+        <source>Unchecking this option forces a gamepad to always be present</source>
+        <translation>取消此項所有手把將視為一個手把</translation>
+    </message>
+    <message>
+        <source>Mouse emulation via gamepad</source>
+        <translation>透過手把仿真滑鼠</translation>
+    </message>
+    <message>
+        <source>Long pressing the Start button will switch the gamepad into mouse mode</source>
+        <translation>長按開始鍵將手把切換為滑鼠模式</translation>
+    </message>
+    <message>
+        <source>Flip face buttons</source>
+        <translation>反轉技能鍵</translation>
+    </message>
+    <message>
+        <source>Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</source>
+        <translation>為手把和螢幕控制按鈕交換 A/B 和 X/Y 技能按鍵</translation>
+    </message>
+    <message>
+        <source>Show on-screen controls</source>
+        <translation>顯示螢幕控制按鈕</translation>
+    </message>
+    <message>
+        <source>Show virtual controller overlay on touchscreen</source>
+        <translation>在觸控式螢幕上顯示一層虛擬控制器</translation>
+    </message>
+    <message>
+        <source>Only show L3 and R3</source>
+        <translation>僅顯示 L3 和 R3</translation>
+    </message>
+    <message>
+        <source>Hide all virtual buttons except L3 and R3</source>
+        <translation>隱藏除 L3 和 R3 外的所有虛擬按鈕</translation>
+    </message>
+    <message>
+        <source>Change opacity</source>
+        <translation>變更不透明度</translation>
+    </message>
+    <message>
+        <source>Make the on-screen controls more/less transparent</source>
+        <translation>使螢幕控制按钮變得更透明/更不透明</translation>
+    </message>
+    <message>
+        <source>Clear saved on-screen controls layout</source>
+        <translation>重設已儲存的螢幕控制按鈕版面配置</translation>
+    </message>
+    <message>
+        <source>Resets all on-screen controls to their default size and position</source>
+        <translation>重設所有螢幕控制按鈕為預設大小和位置</translation>
+    </message>
+    <message>
+        <source>Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can't support it</source>
+        <translation>以 90 或 120 畫面更新率串流可能會減少在高效能裝置上的網路延時，但在不支援的裝置上會卡頓或不穩定的狀況</translation>
+    </message>
+    <message>
+        <source>Change codec settings</source>
+        <translation>變更轉碼器設定</translation>
+    </message>
+    <message>
+        <source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source>
+        <translation>較新的轉碼器可以降低視訊頻寬需求 (若您的裝置支援)。如果主機軟體或 GPU 不支援，轉碼器選取項目可能會被忽略。</translation>
+    </message>
+    <message>
+        <source>Disable warning messages</source>
+        <translation>停用錯誤訊息</translation>
+    </message>
+    <message>
+        <source>Disable on-screen connection warning messages while streaming</source>
+        <translation>停用串流中連線錯誤訊息</translation>
+    </message>
+    <message>
+        <source>Display real-time stream performance information while streaming</source>
+        <translation>在串流中顯示即時效能資訊</translation>
+    </message>
+    <message>
+        <source>Show latency message after streaming</source>
+        <translation>串流後顯示延時資訊</translation>
+    </message>
+    <message>
+        <source>Display a latency information message after the stream ends</source>
+        <translation>串流結束後顯示延時資訊</translation>
+    </message>
+    <message>
+        <source>When off, keyboard volume keys adjust the local audio volume.</source>
+        <translation>關閉後，鍵盤音量鍵會調整本機音量。</translation>
+    </message>
 </context>
 <context>
     <name>StreamSegue</name>
@@ -1324,5 +1658,20 @@
         <source>Enter the IP address of your host PC:</source>
         <translation>輸入您的主機電腦 IP 位址：</translation>
     </message>
+</context>
+<context>
+    <name>StreamIsland</name>
+    <message>
+        <source>Unlock all possible frame rates</source>
+        <translation>解鎖所有影格率</translation>
+    </message>
+    <message>
+        <source>Video bitrate</source>
+        <translation>視訊位元率</translation>
+    </message>
+    <message><source>Scroll with stick</source><translation>搖桿捲動</translation></message>
+    <message><source>Super Screen sets the frame rate to %1 FPS.</source><translation>超級螢幕將影格率設為 %1 FPS。</translation></message>
+    <message><source>Native (%1 FPS)</source><translation>原生（%1 FPS）</translation></message>
+    <message><source>Native (%1 × %2)</source><translation>原生（%1 × %2）</translation></message>
 </context>
 </TS>

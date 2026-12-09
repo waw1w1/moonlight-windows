@@ -268,7 +268,7 @@
     <message>
         <location filename="../gui/PcView.qml" line="213"/>
         <source>View Details</source>
-        <translation type="unfinished"></translation>
+        <translation>הראה פרטים</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="225"/>
@@ -444,7 +444,7 @@
     <message>
         <location filename="../main.cpp" line="870"/>
         <source>Help</source>
-        <translation type="unfinished"></translation>
+        <translation>עזרה</translation>
     </message>
     <message>
         <location filename="../main.cpp" line="871"/>
@@ -465,7 +465,7 @@
     <message>
         <location filename="../streaming/session.cpp" line="104"/>
         <source>No video received from host.</source>
-        <translation type="unfinished"></translation>
+        <translation>לא התקבל אות וידיאו מהמארח.</translation>
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="105"/>
@@ -475,7 +475,7 @@
     <message>
         <location filename="../streaming/session.cpp" line="110"/>
         <source>Your network connection isn&apos;t performing well. Reduce your video bitrate setting or try a faster connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>חיבור הרשת של אינו מתפקד כראוי. הורד את הגדרות ה-Bitrate או נסה חיבור מהיר יותר.</translation>
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="116"/>
@@ -500,7 +500,7 @@
     <message>
         <location filename="../streaming/session.cpp" line="131"/>
         <source>Connection terminated</source>
-        <translation type="unfinished"></translation>
+        <translation>החיבור הופסק</translation>
     </message>
     <message>
         <location filename="../streaming/session.cpp" line="132"/>
@@ -667,6 +667,10 @@
 <context>
     <name>SettingsView</name>
     <message>
+        <source>Stretch video to full-screen</source>
+        <translation>מתחית וידיאו למסך מלא</translation>
+    </message>
+    <message>
         <location filename="../gui/SettingsView.qml" line="13"/>
         <source>Settings</source>
         <translation type="unfinished"></translation>
@@ -684,7 +688,7 @@
     <message>
         <location filename="../gui/SettingsView.qml" line="106"/>
         <source>Basic Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>הגדרות בסיסיות</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="250"/>
@@ -765,7 +769,7 @@
     <message>
         <location filename="../gui/SettingsView.qml" line="182"/>
         <source>Native</source>
-        <translation type="unfinished"></translation>
+        <translation>טבעי</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="183"/>
@@ -811,7 +815,7 @@
     <message>
         <location filename="../gui/SettingsView.qml" line="856"/>
         <source>Audio Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>הגדרות אודיו</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="891"/>
@@ -886,7 +890,7 @@
     <message>
         <location filename="../gui/SettingsView.qml" line="1298"/>
         <source>Input Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>הגדרות קלט</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="1319"/>
@@ -1192,6 +1196,50 @@
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Enable system equalizer support</source>
+        <translation>הפעל תמיכה באקולייזר</translation>
+    </message>
+    <message>
+        <source>Allows audio effects to function while streaming, but may increase audio latency</source>
+        <translation>אפשר לאפקטי סאונד לפעול בזמן הזרמה, יגרום להשהיית אודיו</translation>
+    </message>
+    <message>
+        <source>Video resolution</source>
+        <translation>רזולוציית וידיאו</translation>
+    </message>
+    <message>
+        <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+        <translation>להגביר לשיפור איכות התמונה. להוריד לשיפור ביצועים על מערכות ישנות ורשתות איטיות.</translation>
+    </message>
+    <message>
+        <source>Video frame rate</source>
+        <translation>פריימים לשניה</translation>
+    </message>
+    <message>
+        <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
+        <translation>הגבר להזרמת וידיאו חלקה יותר. הנמך לביצועים ויציבות במכשירים חלשים.</translation>
+    </message>
+    <message>
+        <source>Video bitrate</source>
+        <translation>וידיאו ביטרייט</translation>
+    </message>
+    <message>
+        <source>Increase for better image quality. Decrease to improve performance on slower connections.</source>
+        <translation>הגבר לשיפור איכות התמונה. הנמך בכדי לשפר ביצועים על גבי חיבור רשת איטי.</translation>
+    </message>
+    <message>
+        <source>Surround sound configuration</source>
+        <translation>הגדרת קול היקפי (Surround sound)</translation>
+    </message>
+    <message>
+        <source>Enable 5.1 or 7.1 surround sound for home-theater systems</source>
+        <translation>הפעל קול היקפי בהגדרת 5.1 או 7.1 עבור מערכות קולנוע ביתי</translation>
+    </message>
+    <message>
+        <source>Use the touchscreen as a trackpad</source>
+        <translation>השתמש במסך מגע כמשטח מגע</translation>
+    </message>
 </context>
 <context>
     <name>StreamSegue</name>
@@ -1292,7 +1340,7 @@
     <message>
         <location filename="../gui/main.qml" line="390"/>
         <source>Help</source>
-        <translation type="unfinished"></translation>
+        <translation>עזרה</translation>
     </message>
     <message>
         <location filename="../gui/main.qml" line="451"/>

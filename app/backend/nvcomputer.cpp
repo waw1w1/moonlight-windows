@@ -58,7 +58,6 @@ NvComputer::NvComputer(QSettings& settings)
     this->appVersion = nullptr;
     this->maxLumaPixelsHEVC = 0;
     this->serverCodecModeSupport = 0;
-    this->pendingQuit = false;
     this->gpuModel = nullptr;
     this->isSupportedServerVersion = true;
     this->externalPort = this->remoteAddress.port();
@@ -163,6 +162,10 @@ NvComputer::NvComputer(NvHTTP& http, QString serverInfo)
         this->maxLumaPixelsHEVC = 0;
     }
 
+    supportsAudioExit = NvHTTP::getXmlString(serverInfo, "SunshineAudioExitVersion").trimmed() == "1";
+    supportsRepair = NvHTTP::getXmlString(serverInfo, "SunshineVideoRepairVersion").trimmed() == "1";
+    supportsTelemetry = NvHTTP::getXmlString(serverInfo, "SunshineTelemetryVersion").trimmed() == "1";
+    supportsSuperScreen = NvHTTP::getXmlString(serverInfo, "SunshineSuperScreenVersion").trimmed() == "1";
     this->displayModes = NvHTTP::getDisplayModeList(serverInfo);
     std::stable_sort(this->displayModes.begin(), this->displayModes.end(),
                      [](const NvDisplayMode& mode1, const NvDisplayMode& mode2) {
@@ -209,7 +212,6 @@ NvComputer::NvComputer(NvHTTP& http, QString serverInfo)
     this->gpuModel = NvHTTP::getXmlString(serverInfo, "gputype");
     this->activeAddress = http.address();
     this->state = NvComputer::CS_ONLINE;
-    this->pendingQuit = false;
     this->isSupportedServerVersion = CompatFetcher::isGfeVersionSupported(this->gfeVersion);
 }
 
@@ -316,7 +318,7 @@ bool NvComputer::wake() const
 
             // Send to all static ports
             for (quint16 port : STATIC_WOL_PORTS) {
-                if (sock.writeDatagram(wolPayload, address, port)) {
+                if (sock.writeDatagram(wolPayload, address, port) == wolPayload.size()) {
                     qInfo().nospace().noquote() << "Sent WoL packet to " << name << " via " << address.toString() << ":" << port;
                     success = true;
                 }
@@ -340,7 +342,7 @@ bool NvComputer::wake() const
                 for (quint16 port : DYNAMIC_WOL_PORTS) {
                     port = (port - 47989) + basePort;
 
-                    if (sock.writeDatagram(wolPayload, address, port)) {
+                    if (sock.writeDatagram(wolPayload, address, port) == wolPayload.size()) {
                         qInfo().nospace().noquote() << "Sent WoL packet to " << name << " via " << address.toString() << ":" << port;
                         success = true;
                     }
@@ -567,6 +569,10 @@ bool NvComputer::update(const NvComputer& that)
     ASSIGN_IF_CHANGED(appVersion);
     ASSIGN_IF_CHANGED(isSupportedServerVersion);
     ASSIGN_IF_CHANGED(isNvidiaServerSoftware);
+    ASSIGN_IF_CHANGED(supportsSuperScreen);
+    ASSIGN_IF_CHANGED(supportsRepair);
+    ASSIGN_IF_CHANGED(supportsAudioExit);
+    ASSIGN_IF_CHANGED(supportsTelemetry);
     ASSIGN_IF_CHANGED(maxLumaPixelsHEVC);
     ASSIGN_IF_CHANGED(gpuModel);
     ASSIGN_IF_CHANGED_AND_NONNULL(serverCert);

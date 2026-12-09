@@ -20,6 +20,7 @@ public:
     explicit NvPairingManager(NvComputer* computer);
 
     ~NvPairingManager();
+    void setCancellationFlag(const std::atomic_bool* flag) { m_Http.setCancellationFlag(flag); }
 
     PairState
     pair(QString appVersion, QString pin, QSslCertificate& serverCert);

@@ -3,6 +3,7 @@
 #include "streaming/session.h"
 #include "settings/mappingmanager.h"
 #include "path.h"
+#include "devicehaptics.h"
 #include "utils.h"
 
 #include <QtGlobal>
@@ -10,8 +11,14 @@
 #include <QGuiApplication>
 
 SdlInputHandler::SdlInputHandler(StreamingPreferences& prefs, int streamWidth, int streamHeight)
-    : m_MultiController(prefs.multiController),
+    : m_Preferences(prefs),
+      m_MultiController(prefs.multiController),
+      m_GamepadTouchpadMouse(prefs.gamepadTouchpadMouse),
+      m_GamepadMotionSensors(prefs.gamepadMotionSensors),
       m_GamepadMouse(prefs.gamepadMouse),
+      m_StickDeadzone(32767 * qBound(1, prefs.stickDeadzone, 20) / 100),
+      m_ScrollStick(prefs.scrollingStick),
+      m_SideButtons(prefs.mouseSideButtons),
       m_SwapMouseButtons(prefs.swapMouseButtons),
       m_ReverseScrollDirection(prefs.reverseScrollDirection),
       m_SwapFaceButtons(prefs.swapFaceButtons),
@@ -23,18 +30,23 @@ SdlInputHandler::SdlInputHandler(StreamingPreferences& prefs, int streamWidth, i
       m_KeyboardCaptureActive(false),
       m_CaptureSystemKeysMode(prefs.captureSysKeysMode),
       m_MouseCursorCapturedVisibilityState(SDL_DISABLE),
-      m_LongPressTimer(0),
+      m_LongPressDeadline(0),
       m_StreamWidth(streamWidth),
       m_StreamHeight(streamHeight),
       m_AbsoluteMouseMode(prefs.absoluteMouseMode),
       m_AbsoluteTouchMode(prefs.absoluteTouchMode),
       m_DisabledTouchFeedback(false),
-      m_LeftButtonReleaseTimer(0),
-      m_RightButtonReleaseTimer(0),
-      m_DragTimer(0),
+      m_LeftButtonReleaseDeadline(0),
+      m_RightButtonReleaseDeadline(0),
+      m_DragDeadline(0),
       m_DragButton(0),
       m_NumFingersDown(0)
 {
+#if SDL_VERSION_ATLEAST(2, 0, 14)
+    m_DeviceSensorSubsystem = prefs.deviceMotionFallback && SDL_InitSubSystem(SDL_INIT_SENSOR) == 0;
+#endif
+    m_VolumeKeysToHost = prefs.volumeKeysToHost;
+
     // System keys are always captured when running without a DE
     if (!WMUtils::isRunningDesktopEnvironment()) {
         m_CaptureSystemKeysMode = StreamingPreferences::CSK_ALWAYS;
@@ -190,6 +202,9 @@ SdlInputHandler::SdlInputHandler(StreamingPreferences& prefs, int streamWidth, i
     // We need to reinit this each time, since you only get
     // an initial set of gamepad arrival events once per init.
     SDL_assert(!SDL_WasInit(SDL_INIT_GAMECONTROLLER));
+#ifdef Q_OS_WIN32
+    MappingManager::configureXboxUsbDriver(prefs.xboxUsbDriver, prefs.overrideXboxUsb);
+#endif
     if (SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER) != 0) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                      "SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER) failed: %s",
@@ -218,6 +233,11 @@ SdlInputHandler::SdlInputHandler(StreamingPreferences& prefs, int streamWidth, i
 
 SdlInputHandler::~SdlInputHandler()
 {
+    if (m_LocalVibration != LocalVibration::None) DeviceHaptics::setAmplitude(0);
+#if SDL_VERSION_ATLEAST(2, 0, 14)
+    closeDeviceSensors();
+    if (m_DeviceSensorSubsystem) SDL_QuitSubSystem(SDL_INIT_SENSOR);
+#endif
     for (int i = 0; i < MAX_GAMEPADS; i++) {
         if (m_GamepadState[i].mouseEmulationTimer != 0) {
             Session::get()->notifyMouseEmulationMode(false);
@@ -229,14 +249,14 @@ SdlInputHandler::~SdlInputHandler()
         }
 #endif
         if (m_GamepadState[i].controller != nullptr) {
+#if SDL_VERSION_ATLEAST(2, 0, 14)
+            cancelControllerTouches(m_GamepadState[i]);
+            setTouchpadMousePressed(&m_GamepadState[i], false);
+#endif
             SDL_GameControllerClose(m_GamepadState[i].controller);
         }
     }
 
-    SDL_RemoveTimer(m_LongPressTimer);
-    SDL_RemoveTimer(m_LeftButtonReleaseTimer);
-    SDL_RemoveTimer(m_RightButtonReleaseTimer);
-    SDL_RemoveTimer(m_DragTimer);
 
 #if !SDL_VERSION_ATLEAST(2, 0, 9)
     SDL_QuitSubSystem(SDL_INIT_HAPTIC);
@@ -272,6 +292,8 @@ void SdlInputHandler::setWindow(SDL_Window *window)
 
 void SdlInputHandler::notifyFocusLost()
 {
+    cancelTouchInput();
+
     // Release mouse cursor when another window is activated (e.g. by using ALT+TAB).
     // This lets user to interact with our window's title bar and with the buttons in it.
     // Doing this while the window is full-screen breaks the transition out of FS
@@ -421,10 +443,82 @@ void SdlInputHandler::handleTouchFingerEvent(SDL_TouchFingerEvent* event)
     return;
 #endif
 
+    auto contact = qMakePair(event->touchId, event->fingerId);
+    if (event->type == SDL_FINGERDOWN) {
+        m_ActiveTouches.insert(contact);
+    }
+    else if (!m_ActiveTouches.contains(contact)) {
+        return;
+    }
+    else if (event->type == SDL_FINGERUP) {
+        m_ActiveTouches.remove(contact);
+    }
+
     if (m_AbsoluteTouchMode) {
         handleAbsoluteFingerEvent(event);
     }
     else {
         handleRelativeFingerEvent(event);
     }
+}
+
+void SdlInputHandler::setTrackpad(bool enabled)
+{
+    const bool absolute = !enabled;
+    if (m_AbsoluteTouchMode != absolute) {
+        cancelTouchInput();
+        m_AbsoluteTouchMode = absolute;
+    }
+}
+
+void SdlInputHandler::cancelTouchInput()
+{
+    if (!m_NativeTouches.isEmpty())
+        LiSendTouchEvent(LI_TOUCH_EVENT_CANCEL_ALL, 0, 0, 0, 0, 0, 0, LI_ROT_UNKNOWN);
+    if (!m_NativePens.isEmpty())
+        LiSendPenEvent(LI_TOUCH_EVENT_CANCEL_ALL, LI_TOOL_TYPE_PEN, 0, 0, 0, 0, 0, 0, LI_ROT_UNKNOWN, LI_TILT_UNKNOWN);
+    if (m_AbsoluteButton) LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, m_AbsoluteButton);
+    if (m_DragButton) LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, m_DragButton);
+    if (m_LeftButtonReleaseDeadline) LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_LEFT);
+    if (m_RightButtonReleaseDeadline) LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_RIGHT);
+    m_ActiveTouches.clear();
+    m_NativePens.clear();
+    m_NativeTouches.clear();
+    m_LongPressDeadline = m_DragDeadline = 0;
+    m_LeftButtonReleaseDeadline = m_RightButtonReleaseDeadline = 0;
+    m_DragButton = m_AbsoluteButton = 0;
+    m_NumFingersDown = 0;
+    m_LastTouchDownEvent = {};
+    m_LastTouchUpEvent = {};
+    for (auto& touch : m_TouchDownEvent) touch = {};
+    m_Gesture = GesturePending;
+    m_WheelRemainder = 0;
+}
+
+int SdlInputHandler::processTouchTimers(int maximumWait)
+{
+    // Service gesture deadlines on the input thread so panel opening and releases
+    // cannot race a timer that presses a host mouse button.
+    const auto now = LiGetMillis();
+    auto expired = [&](uint64_t& deadline) {
+        if (!deadline) return false;
+        if (deadline > now) {
+            maximumWait = static_cast<int>(qMin<uint64_t>(maximumWait, deadline - now));
+            return false;
+        }
+        deadline = 0;
+        return true;
+    };
+    if (expired(m_LeftButtonReleaseDeadline)) LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_LEFT);
+    if (expired(m_RightButtonReleaseDeadline)) LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_RIGHT);
+    if (expired(m_LongPressDeadline) && m_AbsoluteButton == BUTTON_LEFT) {
+        LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_LEFT);
+        m_AbsoluteButton = BUTTON_RIGHT;
+        LiSendMouseButtonEvent(BUTTON_ACTION_PRESS, BUTTON_RIGHT);
+    }
+    if (expired(m_DragDeadline) && !m_DragButton && (m_NumFingersDown == 1 || m_NumFingersDown == 2)) {
+        m_DragButton = m_NumFingersDown == 1 ? BUTTON_LEFT : BUTTON_RIGHT;
+        LiSendMouseButtonEvent(BUTTON_ACTION_PRESS, m_DragButton);
+    }
+    return maximumWait;
 }

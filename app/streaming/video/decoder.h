@@ -42,8 +42,10 @@ typedef struct _DECODER_PARAMETERS {
     int width;
     int height;
     int frameRate;
+    int colorRange;
     bool enableVsync;
     bool enableFramePacing;
+    bool preserveFrames = false;
     bool testOnly;
 } DECODER_PARAMETERS, *PDECODER_PARAMETERS;
 

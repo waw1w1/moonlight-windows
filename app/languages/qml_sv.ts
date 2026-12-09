@@ -667,6 +667,54 @@
 <context>
     <name>SettingsView</name>
     <message>
+        <source>Allow refresh rate reduction</source>
+        <translation>Tillåt minskning av uppdateringsfrekvensen</translation>
+    </message>
+    <message>
+        <source>Lower display refresh rates can save power at the expense of some additional video latency</source>
+        <translation>Lägre uppdateringsfrekvenser på skärmen kan spara ström på bekostnad av ytterligare videolatens</translation>
+    </message>
+    <message>
+        <source>Prefer AV1 (Experimental)</source>
+        <translation>Föredra AV1 (experimentell)</translation>
+    </message>
+    <message>
+        <source>Prefer HEVC</source>
+        <translation>Föredra HEVC</translation>
+    </message>
+    <message>
+        <source>Prefer H.264</source>
+        <translation>Föredra H.264</translation>
+    </message>
+    <message>
+        <source>Balanced with FPS limit</source>
+        <translation>Balanserad med FPS-gräns</translation>
+    </message>
+    <message>
+        <source>Prefer smoothest video (may significantly increase latency)</source>
+        <translation>Föredrar smidigast video (kan öka latensen avsevärt)</translation>
+    </message>
+    <message>
+        <source>Stretch video to full-screen</source>
+        <translation>Sträck ut videon till helskärm</translation>
+    </message>
+    <message>
+        <source>Enable HDR (Experimental)</source>
+        <translation>Sätt på HDR (Prövning)</translation>
+    </message>
+    <message>
+        <source>Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</source>
+        <translation>Strömma HDR när spelet och datorns GPU stöder det. HDR kräver en GPU med stöd för HEVC Main 10-kodning.</translation>
+    </message>
+    <message>
+        <source>Force full range video (Experimental)</source>
+        <translation>Tvinga video med fullt omfång (Prövning)</translation>
+    </message>
+    <message>
+        <source>This will cause loss of detail in light and dark areas if your device doesn't properly display full range video content.</source>
+        <translation>Detta kan leda till förlust av detalj i ljusa och mörka områden om enheten inte visar videoinnehåll med fullt omfång på rätt sätt.</translation>
+    </message>
+    <message>
         <location filename="../gui/SettingsView.qml" line="13"/>
         <source>Settings</source>
         <translation>Inställningar</translation>
@@ -1191,6 +1239,278 @@
         <location filename="../gui/SettingsView.qml" line="1729"/>
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>Upptäcker automatiskt blockerade anslutningar (Rekommenderas)</translation>
+    </message>
+    <message>
+        <source>Enable system equalizer support</source>
+        <translation>Aktivera stöd för systemets equalizer</translation>
+    </message>
+    <message>
+        <source>Allows audio effects to function while streaming, but may increase audio latency</source>
+        <translation>Ljudeffekter kan fungera under streaming, men kan öka ljudfördröjningen</translation>
+    </message>
+    <message>
+        <source>Emulate gamepad motion sensor support</source>
+        <translation>Emulera spelkontroll rörelsesensor stöd</translation>
+    </message>
+    <message>
+        <source>Allow use of gamepad motion sensors</source>
+        <translation>Tillåt användning av spelkontrollens rörelsesensorer</translation>
+    </message>
+    <message>
+        <source>Enables supported hosts to request motion sensor data when emulating a gamepad with motion sensors. Disabling may slightly reduce power and network usage if motion sensors are not being used in game.</source>
+        <translation>Aktiverar stöd för värden att begära rörelsesensor data när du emulerar en spelkontroll med rörelsesensorer. Inaktivering kan minska ström och nätverksanvändningen något om rörelsesensorer inte används i spelet.</translation>
+    </message>
+    <message>
+        <source>Always control mouse with touchpad</source>
+        <translation>Styr alltid musen med pekplatta</translation>
+    </message>
+    <message>
+        <source>Forces gamepad touchpad input to control the host mouse, even when emulating a gamepad with a touchpad.</source>
+        <translation>Tvingar indata från spelkontroll pekplattan att styra värdmusen, även när man emulerar en spelkontroll med en pekplatta.</translation>
+    </message>
+    <message>
+        <source>Emulate rumble support with vibration</source>
+        <translation>Efterlikna stöd för rumble med vibrationer</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble if your gamepad does not support it</source>
+        <translation>Vibrerar enheten för att efterlikna rumble om din spelplatta inte har stöd för det</translation>
+    </message>
+    <message>
+        <source>Adjust emulated rumble intensity</source>
+        <translation>Justera intensiteten på emulerat skakande</translation>
+    </message>
+    <message>
+        <source>Enable vibration</source>
+        <translation>Sätt på darrning</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble for the on-screen controls</source>
+        <translation>Darrar din enhet för att ge svar på skärmkontrollerna</translation>
+    </message>
+    <message>
+        <source>Xbox 360/One USB gamepad driver</source>
+        <translation>Drivrutin för Xbox 360/One USB-spelplatta</translation>
+    </message>
+    <message>
+        <source>Enables a built-in USB driver for devices without native Xbox controller support</source>
+        <translation>Aktiverar en inbyggd USB-drivrutin för enheter som inte har stöd för Xbox-kontroller</translation>
+    </message>
+    <message>
+        <source>Override native Xbox gamepad support</source>
+        <translation>Behärska det ursprungliga stödet för Xbox-spelplatta</translation>
+    </message>
+    <message>
+        <source>Use Moonbeam's USB driver for all supported gamepads, even if native Xbox controller support is present</source>
+        <translation>Använd Moonbeams USB-drivrutin för alla gamepads som stöds, även om det finns stöd för Xbox-kontroller i original</translation>
+    </message>
+    <message>
+        <source>Video resolution</source>
+        <translation>Videoupplösning</translation>
+    </message>
+    <message>
+        <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+        <translation>Öka för att förbättra bildens tydlighet. Sänk för bättre prestanda på mindre avancerade enheter och långsammare nätverk.</translation>
+    </message>
+    <message>
+        <source>Video frame rate</source>
+        <translation>Videobildfrekvens</translation>
+    </message>
+    <message>
+        <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
+        <translation>Öka för en jämnare videoström. Sänk för bättre prestanda på enheter med lägre prestanda.</translation>
+    </message>
+    <message>
+        <source>Video bitrate</source>
+        <translation>Videobitrate</translation>
+    </message>
+    <message>
+        <source>Increase for better image quality. Decrease to improve performance on slower connections.</source>
+        <translation>Öka för bättre bildkvalitet. Minska för att förbättra prestandan på långsammare anslutningar.</translation>
+    </message>
+    <message>
+        <source>Video frame pacing</source>
+        <translation>Videorams fart</translation>
+    </message>
+    <message>
+        <source>Specify how to balance video latency and smoothness</source>
+        <translation>Ange hur du ska balansera videofördröjning och jämnhet</translation>
+    </message>
+    <message>
+        <source>Surround sound configuration</source>
+        <translation>Konfiguration av surroundljud</translation>
+    </message>
+    <message>
+        <source>Enable 5.1 or 7.1 surround sound for home-theater systems</source>
+        <translation>Aktivera 5.1 eller 7.1 surroundljud för hemmabiosystem</translation>
+    </message>
+    <message>
+        <source>Optimize game settings</source>
+        <translation>Optimera spelinställningarna</translation>
+    </message>
+    <message>
+        <source>Allow GFE to modify game settings for optimal streaming</source>
+        <translation>Tillåt GFE att ändra spelinställningar för optimal strömning</translation>
+    </message>
+    <message>
+        <source>Play audio on PC</source>
+        <translation>Spela upp ljud på datorn</translation>
+    </message>
+    <message>
+        <source>Play audio from the computer and this device</source>
+        <translation>Spela upp ljud från datorn och den här enheten</translation>
+    </message>
+    <message>
+        <source>Enable Picture-in-Picture observer mode</source>
+        <translation>Sätt på bild-i-bild-observatörsläge</translation>
+    </message>
+    <message>
+        <source>Language to use for Moonbeam</source>
+        <translation>Språk att använda för Moonbeam</translation>
+    </message>
+    <message>
+        <source>Use small box art</source>
+        <translation>Använd liten omslagskonst</translation>
+    </message>
+    <message>
+        <source>Smaller box art in the app grid allows more apps to be visible on screen</source>
+        <translation>Mindre lådor i appgallret gör att fler appar syns på skärmen</translation>
+    </message>
+    <message>
+        <source>Use the touchscreen as a trackpad</source>
+        <translation>Använd pekskärmen som en styrplatta</translation>
+    </message>
+    <message>
+        <source>If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</source>
+        <translation>Om den är aktiverad fungerar pekskärmen som en styrplatta. Om den är inaktiverad styr pekskärmen direkt muspekaren.</translation>
+    </message>
+    <message>
+        <source>Enable back and forward mouse buttons</source>
+        <translation>Sätt på musknapparna bakåt och framåt</translation>
+    </message>
+    <message>
+        <source>Enabling this option may break right clicking on some buggy devices</source>
+        <translation>Om du lägger till det här alternativet kan högerklickandet gå sönder på vissa felaktiga enheter</translation>
+    </message>
+    <message>
+        <source>Remote desktop mouse mode</source>
+        <translation>Musläget för fjärrskrivbord</translation>
+    </message>
+    <message>
+        <source>This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</source>
+        <translation>Detta kan göra musacceleration mer naturligt för fjärrskrivbordsanvändning, men det är oförenligt med många spel.</translation>
+    </message>
+    <message>
+        <source>Adjust analog stick deadzone</source>
+        <translation>Jämka analogstickans dödzon</translation>
+    </message>
+    <message>
+        <source>Note: Some games can enforce a larger deadzone than what Moonbeam is configured to use.</source>
+        <translation>Observera: Vissa spel kan kräva en större dödzon än vad Moonbeam är konfigurerat för att använda.</translation>
+    </message>
+    <message>
+        <source>Automatic gamepad presence detection</source>
+        <translation>Automatiskt upptäckande av närvarande spelkontroll</translation>
+    </message>
+    <message>
+        <source>Unchecking this option forces a gamepad to always be present</source>
+        <translation>Om du avmarkerar det här alternativet tvingas en spelplatta att alltid finnas med</translation>
+    </message>
+    <message>
+        <source>Mouse emulation via gamepad</source>
+        <translation>Erterliknande av mus genom spelplatta</translation>
+    </message>
+    <message>
+        <source>Long pressing the Start button will switch the gamepad into mouse mode</source>
+        <translation>Om du trycker länge på startknappen skiftar du spelplatta till musläge</translation>
+    </message>
+    <message>
+        <source>Use an analog stick to scroll</source>
+        <translation>Använd en analog spak för att bläddra</translation>
+    </message>
+    <message>
+        <source>Select an analog stick to scroll when in mouse emulation mode</source>
+        <translation>Välj en analog spak för att scrolla när du är i musemuleringsläge</translation>
+    </message>
+    <message>
+        <source>Amplify or reduce the vibration intensity on your device</source>
+        <translation>Förstärk eller reducera vibrationsintensiteten på din enhet</translation>
+    </message>
+    <message>
+        <source>Flip face buttons</source>
+        <translation>Skifta ansiktsknappar</translation>
+    </message>
+    <message>
+        <source>Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</source>
+        <translation>Skiftar ansiktsknapparna A/B och X/Y för spelplattor och kontroller på skärmen</translation>
+    </message>
+    <message>
+        <source>Show on-screen controls</source>
+        <translation>Visa kontrollerna på skärmen</translation>
+    </message>
+    <message>
+        <source>Show virtual controller overlay on touchscreen</source>
+        <translation>Visa en virtuell styrenhet på pekskärmen</translation>
+    </message>
+    <message>
+        <source>Only show L3 and R3</source>
+        <translation>Visa bara L3 och R3</translation>
+    </message>
+    <message>
+        <source>Hide all virtual buttons except L3 and R3</source>
+        <translation>Dölj alla synliga knappar utom L3 och R3</translation>
+    </message>
+    <message>
+        <source>Change opacity</source>
+        <translation>Jämka genomskinligheten</translation>
+    </message>
+    <message>
+        <source>Make the on-screen controls more/less transparent</source>
+        <translation>Gör kontrollerna på skärmen mer/mindre genomskinliga</translation>
+    </message>
+    <message>
+        <source>Clear saved on-screen controls layout</source>
+        <translation>Rensa sparad formgivning för kontroller på skärmen</translation>
+    </message>
+    <message>
+        <source>Resets all on-screen controls to their default size and position</source>
+        <translation>Återställ alla kontroller på skärmen till deras standard storlek och position</translation>
+    </message>
+    <message>
+        <source>Unlock all possible frame rates</source>
+        <translation>Lås upp alla möjliga bildfrekvenser</translation>
+    </message>
+    <message>
+        <source>Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can't support it</source>
+        <translation>Streaming med 90 eller 120 FPS kan minska latenstiden på avancerade enheter, men kan orsaka fördröjning eller instabilitet på enheter som inte har stöd för det</translation>
+    </message>
+    <message>
+        <source>Change codec settings</source>
+        <translation>Ändra codec-inställningar</translation>
+    </message>
+    <message>
+        <source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source>
+        <translation>Nyare codecs kan sänka videobandbreddskraven om din enhet stöder dem. Codec-val kan ignoreras om det inte stöds av värdprogramvaran eller GPU:n.</translation>
+    </message>
+    <message>
+        <source>Disable warning messages</source>
+        <translation>Ta bort varningsmedelanden</translation>
+    </message>
+    <message>
+        <source>Disable on-screen connection warning messages while streaming</source>
+        <translation>Ta bort varningsmeddelanden om inmatning på skärmen när du strömmar</translation>
+    </message>
+    <message>
+        <source>Display real-time stream performance information while streaming</source>
+        <translation>Visa information om strömningens duglighet i nutid medans du strömmar</translation>
+    </message>
+    <message>
+        <source>Show latency message after streaming</source>
+        <translation>Visa meddelande om latenstid efter strömning</translation>
+    </message>
+    <message>
+        <source>Display a latency information message after the stream ends</source>
+        <translation>Visa ett meddelande med information om latens när strömmen avslutas</translation>
     </message>
 </context>
 <context>

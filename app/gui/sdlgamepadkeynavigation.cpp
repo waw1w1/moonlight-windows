@@ -37,6 +37,9 @@ void SdlGamepadKeyNavigation::enable()
     // arrival events. Additionally, there's a race condition between
     // our QML objects being destroyed and SDL being deinitialized that
     // this solves too.
+#ifdef Q_OS_WIN32
+    MappingManager::configureXboxUsbDriver(m_Prefs->xboxUsbDriver, m_Prefs->overrideXboxUsb);
+#endif
     if (SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER) != 0) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                      "SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER) failed: %s",
@@ -145,6 +148,12 @@ void SdlGamepadKeyNavigation::onPollingTimerFired()
             }
 
             switch (event.cbutton.button) {
+            case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:
+                sendKey(type, Qt::Key_PageUp);
+                break;
+            case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER:
+                sendKey(type, Qt::Key_PageDown);
+                break;
             case SDL_CONTROLLER_BUTTON_DPAD_UP:
                 if (m_UiNavMode) {
                     // Back-tab

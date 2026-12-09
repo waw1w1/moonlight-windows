@@ -667,6 +667,54 @@
 <context>
     <name>SettingsView</name>
     <message>
+        <source>Allow refresh rate reduction</source>
+        <translation>Sta verlaging van de vernieuwingsfrequentie toe</translation>
+    </message>
+    <message>
+        <source>Lower display refresh rates can save power at the expense of some additional video latency</source>
+        <translation>Lagere vernieuwingsfrequenties van het scherm kunnen energie besparen, maar dit kan wel wat extra videovertraging opleveren</translation>
+    </message>
+    <message>
+        <source>Prefer AV1 (Experimental)</source>
+        <translation>Geef de voorkeur aan AV1 (Experimenteel)</translation>
+    </message>
+    <message>
+        <source>Prefer HEVC</source>
+        <translation>Voorkeur geven aan HEVC</translation>
+    </message>
+    <message>
+        <source>Prefer H.264</source>
+        <translation>Voorkeur geven aan H.264</translation>
+    </message>
+    <message>
+        <source>Balanced with FPS limit</source>
+        <translation>Gebalanceerd met FPS-limiet</translation>
+    </message>
+    <message>
+        <source>Prefer smoothest video (may significantly increase latency)</source>
+        <translation>Geef de voorkeur aan het meest vloeiende beeld (kan de vertraging aanzienlijk verhogen)</translation>
+    </message>
+    <message>
+        <source>Stretch video to full-screen</source>
+        <translation>Rek video uit tot volledig scherm</translation>
+    </message>
+    <message>
+        <source>Enable HDR (Experimental)</source>
+        <translation>HDR Inschakelen (Experimenteel)</translation>
+    </message>
+    <message>
+        <source>Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</source>
+        <translation>Stream HDR wanneer het spel en PC-GPU dit ondersteunen. HDR vereist een GPU met HEVC Main 10-coderingsondersteuning.</translation>
+    </message>
+    <message>
+        <source>Force full range video (Experimental)</source>
+        <translation>Video met volledig bereik forceren (Experimenteel)</translation>
+    </message>
+    <message>
+        <source>This will cause loss of detail in light and dark areas if your device doesn't properly display full range video content.</source>
+        <translation>Dit leidt tot verlies van details in lichte en donkere gebieden als uw apparaat het volledige bereik van de video-inhoud niet goed weergeeft.</translation>
+    </message>
+    <message>
         <location filename="../gui/SettingsView.qml" line="13"/>
         <source>Settings</source>
         <translation>Instellingen</translation>
@@ -1191,6 +1239,278 @@
         <location filename="../gui/SettingsView.qml" line="1729"/>
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>Detecteer geblokkeerde verbindingen automatisch (Aanbevolen)</translation>
+    </message>
+    <message>
+        <source>Enable system equalizer support</source>
+        <translation>Systeem-equalizerondersteuning inschakelen</translation>
+    </message>
+    <message>
+        <source>Allows audio effects to function while streaming, but may increase audio latency</source>
+        <translation>Zorgt ervoor dat audio-effecten werken tijdens het streamen, maar kan de audiovertraging verhogen</translation>
+    </message>
+    <message>
+        <source>Emulate gamepad motion sensor support</source>
+        <translation>Emuleer ondersteuning voor gamepad-bewegingsensoren</translation>
+    </message>
+    <message>
+        <source>Allow use of gamepad motion sensors</source>
+        <translation>Sta gebruik van gamepad-bewegingssensoren toe</translation>
+    </message>
+    <message>
+        <source>Enables supported hosts to request motion sensor data when emulating a gamepad with motion sensors. Disabling may slightly reduce power and network usage if motion sensors are not being used in game.</source>
+        <translation>Sta bij ondersteunde hosts toe dat bewegingssensorgegevens opgevraagd kunnen worden bij het emuleren van een gamepad met bewegingssensoren. Uitschakelen kan het stroom- en netwerkverbruik enigszins verminderen als er geen bewegingssensoren in het spel worden gebruikt.</translation>
+    </message>
+    <message>
+        <source>Always control mouse with touchpad</source>
+        <translation>Bedien de muis altijd met het touchpad</translation>
+    </message>
+    <message>
+        <source>Forces gamepad touchpad input to control the host mouse, even when emulating a gamepad with a touchpad.</source>
+        <translation>Dwingt de touchpadinvoer van de gamepad om de muis van de host te besturen, zelfs bij het emuleren van een gamepad met een touchpad.</translation>
+    </message>
+    <message>
+        <source>Emulate rumble support with vibration</source>
+        <translation>Simuleer rumble-ondersteuning met trillingen</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble if your gamepad does not support it</source>
+        <translation>Laat uw apparaat trillen om gerommel te simuleren als uw gamepad dit niet ondersteund</translation>
+    </message>
+    <message>
+        <source>Adjust emulated rumble intensity</source>
+        <translation>Intensiteit van geëmuleerde rumble aanpassen</translation>
+    </message>
+    <message>
+        <source>Enable vibration</source>
+        <translation>Trillen inschakelen</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble for the on-screen controls</source>
+        <translation>Trilt uw apparaat om gerommel te simuleren voor de on-screen besturing</translation>
+    </message>
+    <message>
+        <source>Xbox 360/One USB gamepad driver</source>
+        <translation>Xbox 360/One controller stuurprogramma</translation>
+    </message>
+    <message>
+        <source>Enables a built-in USB driver for devices without native Xbox controller support</source>
+        <translation>Gebruikt de ingebouwde USB stuurprogramma voor apparaten zonder Xbox controller ondersteuning</translation>
+    </message>
+    <message>
+        <source>Override native Xbox gamepad support</source>
+        <translation>Standaard Xbox gamepad-ondersteuning overschrijven</translation>
+    </message>
+    <message>
+        <source>Use Moonbeam's USB driver for all supported gamepads, even if native Xbox controller support is present</source>
+        <translation>Gebruik Moonbeam's USB driver voor alle ondersteunde gamepads, zelfs als een standaard Xbox controller aanwezig is</translation>
+    </message>
+    <message>
+        <source>Video resolution</source>
+        <translation>Video­resolutie</translation>
+    </message>
+    <message>
+        <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+        <translation>Te hoge instellingen kunnen crashes en haperingen veroorzaken.</translation>
+    </message>
+    <message>
+        <source>Video frame rate</source>
+        <translation>Video frame rate</translation>
+    </message>
+    <message>
+        <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
+        <translation>Verhogen voor een vloeiendere video stream. Verlagen voor betere prestaties op minder krachtige apparaten.</translation>
+    </message>
+    <message>
+        <source>Video bitrate</source>
+        <translation>Video-bitsnelheid</translation>
+    </message>
+    <message>
+        <source>Increase for better image quality. Decrease to improve performance on slower connections.</source>
+        <translation>Verlaag bitsnelheid om haperingen te verminderen. Verhoog de bitsnelheid voor een betere videokwaliteit.</translation>
+    </message>
+    <message>
+        <source>Video frame pacing</source>
+        <translation>Video­frame­tempo</translation>
+    </message>
+    <message>
+        <source>Specify how to balance video latency and smoothness</source>
+        <translation>Geef aan hoe u de videovertraging en vloeiend beeld wil balanceren</translation>
+    </message>
+    <message>
+        <source>Surround sound configuration</source>
+        <translation>Surround sound configuratie</translation>
+    </message>
+    <message>
+        <source>Enable 5.1 or 7.1 surround sound for home-theater systems</source>
+        <translation>5.1 of 7.1 surround sound inschakelen voor home-cinema systemen</translation>
+    </message>
+    <message>
+        <source>Optimize game settings</source>
+        <translation>Optimaliseer spel instellingen</translation>
+    </message>
+    <message>
+        <source>Allow GFE to modify game settings for optimal streaming</source>
+        <translation>Sta GFE toe om spel instellingen te veranderen voor een optimale stream</translation>
+    </message>
+    <message>
+        <source>Play audio on PC</source>
+        <translation>Speel audio af op PC</translation>
+    </message>
+    <message>
+        <source>Play audio from the computer and this device</source>
+        <translation>Speel audio af op de computer en op dit apparaat</translation>
+    </message>
+    <message>
+        <source>Enable Picture-in-Picture observer mode</source>
+        <translation>Scherm-in-Scherm toeschouwermodus inschakelen</translation>
+    </message>
+    <message>
+        <source>Language to use for Moonbeam</source>
+        <translation>Taal te gebruiken in Moonbeam</translation>
+    </message>
+    <message>
+        <source>Use small box art</source>
+        <translation>Gebruik kleine iconen</translation>
+    </message>
+    <message>
+        <source>Smaller box art in the app grid allows more apps to be visible on screen</source>
+        <translation>Gebruik kleine iconen in kolom onderdelen zodat meer items tegelijk zichtbaar worden</translation>
+    </message>
+    <message>
+        <source>Use the touchscreen as a trackpad</source>
+        <translation>Gebruik het touchscreen als een trackpad</translation>
+    </message>
+    <message>
+        <source>If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</source>
+        <translation>Wanneer ingeschakeld functioneert het touchscreen als een trackpad. Wanneer uitgeschakeld bedient het touchscreen rechtstreeks de muiscursor.</translation>
+    </message>
+    <message>
+        <source>Enable back and forward mouse buttons</source>
+        <translation>Vorige en volgende muisknoppen activeren</translation>
+    </message>
+    <message>
+        <source>Enabling this option may break right clicking on some buggy devices</source>
+        <translation>Deze optie inschakelen kan problemen veroorzaken met rechts-klikken op sommige buggy apparaten</translation>
+    </message>
+    <message>
+        <source>Remote desktop mouse mode</source>
+        <translation>Muis­modus voor extern bureau­blad</translation>
+    </message>
+    <message>
+        <source>This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</source>
+        <translation>Dit kan ervoor zorgen dat de muisacceleratie natuurlijker werkt bij gebruik van een extern bureaublad, maar het is niet compatibel met veel spellen.</translation>
+    </message>
+    <message>
+        <source>Adjust analog stick deadzone</source>
+        <translation>Pas analoge dode zone aan</translation>
+    </message>
+    <message>
+        <source>Note: Some games can enforce a larger deadzone than what Moonbeam is configured to use.</source>
+        <translation>Let op: Sommige spellen kunnen een grotere dode zone afdwingen dan waar Moonbeam voor is geconfigureerd.</translation>
+    </message>
+    <message>
+        <source>Automatic gamepad presence detection</source>
+        <translation>Automatische detectie van gamepad-aanwezigheid</translation>
+    </message>
+    <message>
+        <source>Unchecking this option forces a gamepad to always be present</source>
+        <translation>Deze optie uitvinken zorgt ervoor dat er altijd een gamepad beschikbaar is</translation>
+    </message>
+    <message>
+        <source>Mouse emulation via gamepad</source>
+        <translation>Muis­emulatie via gamepad</translation>
+    </message>
+    <message>
+        <source>Long pressing the Start button will switch the gamepad into mouse mode</source>
+        <translation>De startknop lang indrukken zal de muis-modus activeren op uw gamepad</translation>
+    </message>
+    <message>
+        <source>Use an analog stick to scroll</source>
+        <translation>Gebruik een analoge stick om te scrollen</translation>
+    </message>
+    <message>
+        <source>Select an analog stick to scroll when in mouse emulation mode</source>
+        <translation>Selecteer een analoge stick om te scrollen in de muis-emulatiemodus</translation>
+    </message>
+    <message>
+        <source>Amplify or reduce the vibration intensity on your device</source>
+        <translation>Versterk of verminder de trillingsintensiteit op uw apparaat</translation>
+    </message>
+    <message>
+        <source>Flip face buttons</source>
+        <translation>Face-knoppen omdraaien</translation>
+    </message>
+    <message>
+        <source>Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</source>
+        <translation>Schakelt de face-knoppen A/B en X/Y om voor gamepads en voor on-screen besturing</translation>
+    </message>
+    <message>
+        <source>Show on-screen controls</source>
+        <translation>Laat on-screen controls zien</translation>
+    </message>
+    <message>
+        <source>Show virtual controller overlay on touchscreen</source>
+        <translation>Geeft een virtuele controller weer op het touchscreen</translation>
+    </message>
+    <message>
+        <source>Only show L3 and R3</source>
+        <translation>Enkel L3 en R3 tonen</translation>
+    </message>
+    <message>
+        <source>Hide all virtual buttons except L3 and R3</source>
+        <translation>Alle virtuele knoppen verbergen behalve L3 en R3</translation>
+    </message>
+    <message>
+        <source>Change opacity</source>
+        <translation>Transparantie wijzigen</translation>
+    </message>
+    <message>
+        <source>Make the on-screen controls more/less transparent</source>
+        <translation>Maak de on-screen besturingselementen minder of meer transparant</translation>
+    </message>
+    <message>
+        <source>Clear saved on-screen controls layout</source>
+        <translation>Opgeslagen on-screen layout wissen</translation>
+    </message>
+    <message>
+        <source>Resets all on-screen controls to their default size and position</source>
+        <translation>Herstelt alle on-screen besturingselementen naar hun originele grootte en positie</translation>
+    </message>
+    <message>
+        <source>Unlock all possible frame rates</source>
+        <translation>Alle mogelijke frame rates ontgrendelen</translation>
+    </message>
+    <message>
+        <source>Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can't support it</source>
+        <translation>Streamen op 90 of 120 FPS kan vertraging op high-end apparaten verminderen, maar het kan lag of instabiliteit veroorzaken op toestellen die het niet ondersteunen</translation>
+    </message>
+    <message>
+        <source>Change codec settings</source>
+        <translation>Codec-instellingen wijzigen</translation>
+    </message>
+    <message>
+        <source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source>
+        <translation>Nieuwere codecs kunnen de vereiste bandbreedte voor video verlagen als uw apparaat deze ondersteunt. Codec-selecties kunnen worden genegeerd als ze niet worden ondersteund door de host-software of GPU.</translation>
+    </message>
+    <message>
+        <source>Disable warning messages</source>
+        <translation>Verberg waarschuwingsberichten</translation>
+    </message>
+    <message>
+        <source>Disable on-screen connection warning messages while streaming</source>
+        <translation>Verberg on-screen verbindingswaarschuwingen tijdens het streamen</translation>
+    </message>
+    <message>
+        <source>Display real-time stream performance information while streaming</source>
+        <translation>Real-time prestatie-informatie tonen tijdens het streamen</translation>
+    </message>
+    <message>
+        <source>Show latency message after streaming</source>
+        <translation>Vertragingsbericht tonen na het streamen</translation>
+    </message>
+    <message>
+        <source>Display a latency information message after the stream ends</source>
+        <translation>Toon een informatiebericht van de vertraging na de stream beëindigd is</translation>
     </message>
 </context>
 <context>

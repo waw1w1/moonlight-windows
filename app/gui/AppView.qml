@@ -2,6 +2,7 @@ import QtQuick 2.9
 import QtQuick.Controls 2.2
 import QtQuick.Controls.Material 2.2
 
+import StreamingPreferences 1.0
 import AppModel 1.0
 import ComputerManager 1.0
 import SdlGamepadKeyNavigation 1.0
@@ -18,7 +19,9 @@ CenteredGridView {
     activeFocusOnTab: true
     topMargin: 20
     bottomMargin: 5
-    cellWidth: 230; cellHeight: 297;
+    readonly property int artWidth: StreamingPreferences.smallBoxArt ? 130 : 200
+    readonly property int artHeight: Math.round(artWidth * 4 / 3)
+    cellWidth: artWidth + 30; cellHeight: artHeight + 30
 
     function computerLost()
     {
@@ -63,7 +66,7 @@ CenteredGridView {
 
     function createModel()
     {
-        var model = Qt.createQmlObject('import AppModel 1.0; AppModel {}', parent, '')
+        var model = Qt.createQmlObject('import AppModel 1.0; AppModel {}', appGrid)
         model.initialize(ComputerManager, computerIndex, showHiddenGames)
         return model
     }
@@ -71,7 +74,7 @@ CenteredGridView {
     model: appModel
 
     delegate: NavigableItemDelegate {
-        width: 220; height: 287;
+        width: appGrid.cellWidth - 10; height: appGrid.cellHeight - 10;
         grid: appGrid
 
         property alias appContextMenu: appContextMenuLoader.item
@@ -86,6 +89,7 @@ CenteredGridView {
             id: appIcon
             anchors.horizontalCenter: parent.horizontalCenter
             y: 10
+            width: appGrid.artWidth; height: appGrid.artHeight
             source: model.boxart
 
             onSourceSizeChanged: {
@@ -105,8 +109,6 @@ CenteredGridView {
                     isPlaceholder = false
                 }
 
-                width = 200
-                height = 267
             }
 
             // Display a tooltip with the full name if it's truncated
@@ -208,6 +210,7 @@ CenteredGridView {
             var runningId = appModel.getRunningAppId()
             if (runningId !== 0 && runningId !== model.appid) {
                 if (quitExistingApp) {
+                    quitAppDialog.expectedApp = appModel.getRunningAppId()
                     quitAppDialog.appName = appModel.getRunningAppName()
                     quitAppDialog.segueToStream = true
                     quitAppDialog.nextAppName = model.name
@@ -284,7 +287,8 @@ CenteredGridView {
         }
 
         function doQuitGame() {
-            quitAppDialog.appName = appModel.getRunningAppName()
+            quitAppDialog.expectedApp = appModel.getRunningAppId()
+                    quitAppDialog.appName = appModel.getRunningAppName()
             quitAppDialog.segueToStream = false
             quitAppDialog.open()
         }
@@ -348,6 +352,7 @@ CenteredGridView {
     NavigableMessageDialog {
         id: quitAppDialog
         property string appName : ""
+        property int expectedApp
         property bool segueToStream : false
         property string nextAppName: ""
         property int nextAppIndex: 0
@@ -356,7 +361,8 @@ CenteredGridView {
 
         function quitApp() {
             var component = Qt.createComponent("QuitSegue.qml")
-            var params = {"appName": appName, "quitRunningAppFn": function() { appModel.quitRunningApp() }}
+            var expected = expectedApp
+            var params = {"appName": appName, "quitRunningAppFn": function() { appModel.quitRunningApp(expected) }}
             if (segueToStream) {
                 // Store the session and app name if we're going to stream after
                 // successfully quitting the old app.

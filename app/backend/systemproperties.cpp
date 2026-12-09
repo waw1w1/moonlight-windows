@@ -1,4 +1,5 @@
 #include "systemproperties.h"
+#include "streaming/input/devicehaptics.h"
 #include "utils.h"
 
 #include <QGuiApplication>
@@ -24,6 +25,13 @@ public:
 private:
     void run() override
     {
+        int vibration = DeviceHaptics::capabilities();
+        QMetaObject::invokeMethod(m_Properties, [properties = m_Properties, vibration] {
+            if (properties->vibrationCapabilities != vibration) {
+                properties->vibrationCapabilities = vibration;
+                emit properties->vibrationCapabilitiesChanged();
+            }
+        }, Qt::QueuedConnection);
         bool hasHardwareAcceleration;
         bool rendererAlwaysFullScreen;
         bool supportsHdr;
@@ -44,8 +52,30 @@ private:
     SystemProperties* m_Properties;
 };
 
+bool SystemProperties::prefersReducedMotion() const
+{
+#ifdef Q_OS_WIN32
+    BOOL enabled = TRUE;
+    return SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &enabled, 0) && !enabled;
+#else
+    return false;
+#endif
+}
+
 SystemProperties::SystemProperties()
 {
+#if SDL_VERSION_ATLEAST(2, 0, 14)
+    if (SDL_InitSubSystem(SDL_INIT_SENSOR) == 0) {
+        for (int i = 0; i < SDL_NumSensors(); ++i) {
+            auto type = SDL_SensorGetDeviceType(i);
+            if (type == SDL_SENSOR_ACCEL || type == SDL_SENSOR_GYRO) {
+                hasDeviceMotionSensors = true;
+                break;
+            }
+        }
+        SDL_QuitSubSystem(SDL_INIT_SENSOR);
+    }
+#endif
     versionString = QString(VERSION_STR);
     hasDesktopEnvironment = WMUtils::isRunningDesktopEnvironment();
     isRunningWayland = WMUtils::isRunningWayland();
@@ -227,6 +257,7 @@ void SystemProperties::refreshDisplays()
     monitorNativeResolutions.clear();
     monitorSafeAreaResolutions.clear();
     monitorRefreshRates.clear();
+    monitorModeSizes.clear();
 
     SDL_DisplayMode bestMode;
     for (int displayIndex = 0; displayIndex < SDL_GetNumVideoDisplays(); displayIndex++) {
@@ -253,27 +284,37 @@ void SystemProperties::refreshDisplays()
             for (int i = 0; i < numDisplayModes; i++) {
                 SDL_DisplayMode mode;
                 if (SDL_GetDisplayMode(displayIndex, i, &mode) == 0) {
-                    if (mode.w == desktopMode.w && mode.h == desktopMode.h) {
-                        if (mode.refresh_rate > bestMode.refresh_rate) {
-                            bestMode = mode;
-                        }
+                    const QSize size(mode.w, mode.h);
+                    if (!size.isEmpty() && mode.w <= 8192 && mode.h <= 8192 && !monitorModeSizes.contains(size)) {
+                        monitorModeSizes.append(size);
+                    }
+                    if (mode.refresh_rate > bestMode.refresh_rate) {
+                        bestMode = mode;
                     }
                 }
             }
 
-            // Try to normalize values around our our standard refresh rates.
-            // Some displays/OSes report values that are slightly off.
-            if (bestMode.refresh_rate >= 58 && bestMode.refresh_rate <= 62) {
-                monitorRefreshRates.append(60);
-            }
-            else if (bestMode.refresh_rate >= 28 && bestMode.refresh_rate <= 32) {
-                monitorRefreshRates.append(30);
-            }
-            else {
+            if (bestMode.refresh_rate > 0) {
                 monitorRefreshRates.append(bestMode.refresh_rate);
             }
         }
     }
 
     SDL_QuitSubSystem(SDL_INIT_VIDEO);
+}
+
+bool SystemProperties::hasTouchscreen()
+{
+#ifdef Q_OS_WIN
+    const int digitizer = GetSystemMetrics(SM_DIGITIZER);
+    if ((digitizer & NID_READY) && (digitizer & (NID_INTEGRATED_TOUCH | NID_EXTERNAL_TOUCH))) return true;
+#endif
+    for (int i = 0; i < SDL_GetNumTouchDevices(); ++i) {
+#if SDL_VERSION_ATLEAST(2, 0, 10)
+        if (SDL_GetTouchDeviceType(SDL_GetTouchDevice(i)) == SDL_TOUCH_DEVICE_DIRECT) return true;
+#else
+        return true;
+#endif
+    }
+    return false;
 }

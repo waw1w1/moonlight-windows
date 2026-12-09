@@ -268,7 +268,7 @@
     <message>
         <location filename="../gui/PcView.qml" line="213"/>
         <source>View Details</source>
-        <translation type="unfinished"></translation>
+        <translation>Vidi detalojn</translation>
     </message>
     <message>
         <location filename="../gui/PcView.qml" line="225"/>
@@ -667,6 +667,14 @@
 <context>
     <name>SettingsView</name>
     <message>
+        <source>Prefer HEVC</source>
+        <translation>Preferi HEVC</translation>
+    </message>
+    <message>
+        <source>Prefer H.264</source>
+        <translation>Preferi H.264</translation>
+    </message>
+    <message>
         <location filename="../gui/SettingsView.qml" line="13"/>
         <source>Settings</source>
         <translation>Agordoj</translation>
@@ -770,7 +778,7 @@
     <message>
         <location filename="../gui/SettingsView.qml" line="182"/>
         <source>Native</source>
-        <translation type="unfinished"></translation>
+        <translation>Indiĝena</translation>
     </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="183"/>

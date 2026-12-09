@@ -1192,6 +1192,226 @@
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>Oppdag blokkerte tilkoblinger automatisk (anbefales)</translation>
     </message>
+    <message>
+        <source>Emulate rumble support with vibration</source>
+        <translation>Vibrasjonsemulering</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble if your gamepad does not support it</source>
+        <translation>Vibrerer din kontroller for å emulere vibrasjon, hvis din kontroller støtter det</translation>
+    </message>
+    <message>
+        <source>Enable vibration</source>
+        <translation>Skru på vibrering</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble for the on-screen controls</source>
+        <translation>Vibrerer din enhet for innstillingskontroller som vises på skjermen</translation>
+    </message>
+    <message>
+        <source>Xbox 360/One USB gamepad driver</source>
+        <translation>Driver for Xbox 360/One USB-spillkontroller</translation>
+    </message>
+    <message>
+        <source>Enables a built-in USB driver for devices without native Xbox controller support</source>
+        <translation>Skrur på en innebygd USB-driver for enheter uten systemspesifikk Xbox-kontrollerstøtte</translation>
+    </message>
+    <message>
+        <source>Override native Xbox gamepad support</source>
+        <translation>Overstyr systemspesifikk kontrollerstøtte</translation>
+    </message>
+    <message>
+        <source>Use Moonbeam's USB driver for all supported gamepads, even if native Xbox controller support is present</source>
+        <translation>Bruk Moonbeam sin USB-driver for alle støttede spillkontrollere, selv når systemspesifikk kontrollerstøtte er tilgjengelig</translation>
+    </message>
+    <message>
+        <source>Video resolution</source>
+        <translation>Videooppløsning</translation>
+    </message>
+    <message>
+        <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+        <translation>Øk for å forbedre bildeklarhet. Senk for bedre ytelse på svakere enheter og tregere nettverk.</translation>
+    </message>
+    <message>
+        <source>Video frame rate</source>
+        <translation>Videobilderammetakt</translation>
+    </message>
+    <message>
+        <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
+        <translation>Øk for jevnere videostrøm. Senk for bedre ytelse på trege enheter.</translation>
+    </message>
+    <message>
+        <source>Video bitrate</source>
+        <translation>Video-bitrate</translation>
+    </message>
+    <message>
+        <source>Increase for better image quality. Decrease to improve performance on slower connections.</source>
+        <translation>Øk for bedret bildekvalitet. Senk for bedre ytelse på trege tilkoblinger.</translation>
+    </message>
+    <message>
+        <source>Stretch video to full-screen</source>
+        <translation>Strekk video til hele skjermen</translation>
+    </message>
+    <message>
+        <source>Surround sound configuration</source>
+        <translation>Kringlydsoppsett</translation>
+    </message>
+    <message>
+        <source>Enable 5.1 or 7.1 surround sound for home-theater systems</source>
+        <translation>Skru på for 5,1- eller 7,1-kringlyd for hjemmekinosystemer</translation>
+    </message>
+    <message>
+        <source>Optimize game settings</source>
+        <translation>Optimaliser spillinnstillinger</translation>
+    </message>
+    <message>
+        <source>Allow GFE to modify game settings for optimal streaming</source>
+        <translation>Tillat GFE å endre spill-innstillinger for optimal strømming</translation>
+    </message>
+    <message>
+        <source>Play audio on PC</source>
+        <translation>Spill lyd på PC</translation>
+    </message>
+    <message>
+        <source>Play audio from the computer and this device</source>
+        <translation>Spill lyd fra datamaskinen og denne enheten</translation>
+    </message>
+    <message>
+        <source>Enable Picture-in-Picture observer mode</source>
+        <translation>Skru på bilde-i-bilde-observatørmodus</translation>
+    </message>
+    <message>
+        <source>Language to use for Moonbeam</source>
+        <translation>Språk brukt i Moonbeam</translation>
+    </message>
+    <message>
+        <source>Use small box art</source>
+        <translation>Bruk liten omslagskunst</translation>
+    </message>
+    <message>
+        <source>Smaller box art in the app grid allows more apps to be visible on screen</source>
+        <translation>Mindre bilder for omslagskunst i programrutenettet lar deg se flere programmer på skjermen</translation>
+    </message>
+    <message>
+        <source>Use the touchscreen as a trackpad</source>
+        <translation>Bruk denne pekeskjermen som pekeflate</translation>
+    </message>
+    <message>
+        <source>If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</source>
+        <translation>Får pekeskjermen til å oppføre seg som en pekeflate. Ellers kontrolleres pekeskjermen musen direkte.</translation>
+    </message>
+    <message>
+        <source>Enable back and forward mouse buttons</source>
+        <translation>Skru på museknapper for forover og tilbake</translation>
+    </message>
+    <message>
+        <source>Enabling this option may break right clicking on some buggy devices</source>
+        <translation>Å skru på dette ødelegger for høyreklikking på noen enheter</translation>
+    </message>
+    <message>
+        <source>Adjust analog stick deadzone</source>
+        <translation>Dødsonejustering for analogstikke</translation>
+    </message>
+    <message>
+        <source>Automatic gamepad presence detection</source>
+        <translation>Automatisk oppdaging av spillkontroller</translation>
+    </message>
+    <message>
+        <source>Unchecking this option forces a gamepad to always be present</source>
+        <translation>Å fjerne dette valget påtvinger tilkoblet spillkontroller</translation>
+    </message>
+    <message>
+        <source>Mouse emulation via gamepad</source>
+        <translation>Museemulering via spillkontroller</translation>
+    </message>
+    <message>
+        <source>Long pressing the Start button will switch the gamepad into mouse mode</source>
+        <translation>Å lang-trykke «Start»-knappen veksler spillkontroller til musemodus</translation>
+    </message>
+    <message>
+        <source>Flip face buttons</source>
+        <translation>Veksle diamantknapper</translation>
+    </message>
+    <message>
+        <source>Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</source>
+        <translation>Veksler A/B og X/Y-knapper for spillkontrollere, og innstillingskontroller som vises på skjermen</translation>
+    </message>
+    <message>
+        <source>Show on-screen controls</source>
+        <translation>Vis innstillingskontroller på skjermen</translation>
+    </message>
+    <message>
+        <source>Show virtual controller overlay on touchscreen</source>
+        <translation>Vis virtuelle innstillingskontroller for innstillinger i overleggslag på pekeskjermen</translation>
+    </message>
+    <message>
+        <source>Only show L3 and R3</source>
+        <translation>Kun vis L3 og R3</translation>
+    </message>
+    <message>
+        <source>Hide all virtual buttons except L3 and R3</source>
+        <translation>Skjul alle virtuelle knapper unntatt L3 og R3</translation>
+    </message>
+    <message>
+        <source>Change opacity</source>
+        <translation>Endre dekkevne</translation>
+    </message>
+    <message>
+        <source>Make the on-screen controls more/less transparent</source>
+        <translation>Gjør innstillingskontroller som vises på skjermen mer/mindre gjennomsiktige</translation>
+    </message>
+    <message>
+        <source>Clear saved on-screen controls layout</source>
+        <translation>Tøm lagret oppsett for innstillingskontroller som vises på skjermen</translation>
+    </message>
+    <message>
+        <source>Resets all on-screen controls to their default size and position</source>
+        <translation>Tilbakestiller alle innstillingskontroller som vises på skjermen til forvalgt størrelse og posisjon</translation>
+    </message>
+    <message>
+        <source>Unlock all possible frame rates</source>
+        <translation>Lås opp alle mulige bilderammetakter</translation>
+    </message>
+    <message>
+        <source>Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can't support it</source>
+        <translation>Strømming i 90 eller 120 BPS kan redusere latens på flaggskipsenheter, men kan forårsake forsinkelser eller ustabilitet på enheter som ikke klarer det.</translation>
+    </message>
+    <message>
+        <source>Change codec settings</source>
+        <translation>Endre HEVC-innstillinger</translation>
+    </message>
+    <message>
+        <source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source>
+        <translation>HEVC senker båndbreddekravene, men krever en nyere enhet</translation>
+    </message>
+    <message>
+        <source>Enable HDR (Experimental)</source>
+        <translation>Skru på HDR (eksperimentelt)</translation>
+    </message>
+    <message>
+        <source>Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</source>
+        <translation>Strøm HDR når spillet og PC-ens skjermkort støtter det. HDR krever GTX 1000-eller nyere.</translation>
+    </message>
+    <message>
+        <source>Disable warning messages</source>
+        <translation>Skru av advarselsmeldinger</translation>
+    </message>
+    <message>
+        <source>Disable on-screen connection warning messages while streaming</source>
+        <translation>Skru av visning av tilkoblingsadvarsler på skjermen under strømming</translation>
+    </message>
+    <message>
+        <source>Display real-time stream performance information while streaming</source>
+        <translation>Viser ytelsesinfo i sanntid under strømming</translation>
+    </message>
+    <message>
+        <source>Show latency message after streaming</source>
+        <translation>Vis latensmelding etter strømming</translation>
+    </message>
+    <message>
+        <source>Display a latency information message after the stream ends</source>
+        <translation>Vis en informasjonsmelding om latens etter at strømmen sluttføres</translation>
+    </message>
 </context>
 <context>
     <name>StreamSegue</name>

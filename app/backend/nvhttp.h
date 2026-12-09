@@ -6,6 +6,7 @@
 
 #include <Limelight.h>
 
+#include <atomic>
 #include <QUrl>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -141,6 +142,10 @@ public:
                            int timeoutMs,
                            NvLogLevel logLevel = NvLogLevel::NVLL_VERBOSE);
 
+    void unpair();
+    void quitExpectedApp(int expected);
+    void setCancellationFlag(const std::atomic_bool* flag) { m_Cancelled = flag; }
+    void setSuperScreen(QString query);
     void setServerCert(QSslCertificate serverCert);
     void setAddress(NvAddress address);
     void setHttpsPort(uint16_t port);
@@ -170,7 +175,8 @@ public:
              bool localAudio,
              int gamepadMask,
              bool persistGameControllersOnDisconnect,
-             QString& rtspSessionUrl);
+             const QString& displayQuery,
+             QString& rtspSessionUrl, int launchFps = 0);
 
     QVector<NvApp>
     getAppList();
@@ -195,6 +201,7 @@ private:
                    int timeoutMs,
                    NvLogLevel logLevel);
 
+    const std::atomic_bool* m_Cancelled = nullptr;
     NvAddress m_Address;
     QNetworkAccessManager* m_Nam;
     QSslCertificate m_ServerCert;

@@ -60,15 +60,18 @@ private:
 
         try {
             appList = http.getAppList();
-            if (appList.isEmpty()) {
-                return false;
-            }
         } catch (...) {
+            QWriteLocker lock(&m_Computer->lock);
+            changed |= !m_Computer->appListFailed;
+            m_Computer->appListFailed = true;
             return false;
         }
 
         QWriteLocker lock(&m_Computer->lock);
-        changed = m_Computer->updateAppList(appList);
+        changed |= m_Computer->appListFailed || !m_Computer->appListLoaded;
+        m_Computer->appListLoaded = true;
+        m_Computer->appListFailed = false;
+        changed |= m_Computer->updateAppList(appList);
         return true;
     }
 
@@ -121,6 +124,13 @@ private:
             }
 
             // Grab the applist if it's empty or it's been long enough that we need to refresh
+            {
+                QWriteLocker lock(&m_Computer->lock);
+                if (m_Computer->retryAppList) {
+                    pollsSinceLastAppListFetch = POLLS_PER_APPLIST_FETCH;
+                    m_Computer->retryAppList = false;
+                }
+            }
             pollsSinceLastAppListFetch++;
             if (m_Computer->state == NvComputer::CS_ONLINE &&
                     m_Computer->pairState == NvComputer::PS_PAIRED &&
@@ -147,6 +157,8 @@ private:
             // FIXME: QWaitCondition would be better.
             for (int i = 0; i < 30 && !isInterruptionRequested(); i++) {
                 QThread::msleep(100);
+                QReadLocker lock(&m_Computer->lock);
+                if (m_Computer->retryAppList) break;
             }
         }
     }
@@ -480,11 +492,6 @@ void ComputerManager::handleComputerStateChanged(NvComputer* computer)
 {
     emit computerStateChanged(computer);
 
-    if (computer->pendingQuit && computer->currentGameId == 0) {
-        computer->pendingQuit = false;
-        emit quitAppCompleted(QVariant());
-    }
-
     // Save updates to this host
     saveHost(computer);
 }
@@ -583,10 +590,11 @@ class PendingPairingTask : public QObject, public QRunnable
     Q_OBJECT
 
 public:
-    PendingPairingTask(ComputerManager* computerManager, NvComputer* computer, QString pin)
+    PendingPairingTask(ComputerManager* computerManager, NvComputer* computer, QString pin, std::shared_ptr<std::atomic_bool> cancellation)
         : m_ComputerManager(computerManager),
           m_Computer(computer),
-          m_Pin(pin)
+          m_Pin(pin),
+          m_Cancelled(std::move(cancellation))
     {
         connect(this, &PendingPairingTask::pairingCompleted,
                 computerManager, &ComputerManager::pairingCompleted);
@@ -599,6 +607,7 @@ private:
     void run()
     {
         NvPairingManager pairingManager(m_Computer);
+        pairingManager.setCancellationFlag(m_Cancelled.get());
 
         try {
            NvPairingManager::PairState result = pairingManager.pair(m_Computer->appVersion, m_Pin, m_Computer->serverCert);
@@ -635,72 +644,104 @@ private:
     ComputerManager* m_ComputerManager;
     NvComputer* m_Computer;
     QString m_Pin;
+    std::shared_ptr<std::atomic_bool> m_Cancelled;
 };
 
-void ComputerManager::pairHost(NvComputer* computer, QString pin)
+void ComputerManager::pairHost(NvComputer* computer, QString pin, std::shared_ptr<std::atomic_bool> cancellation)
 {
     // Punt to a worker thread to avoid stalling the
     // UI while waiting for pairing to complete
-    PendingPairingTask* pairing = new PendingPairingTask(this, computer, pin);
+    PendingPairingTask* pairing = new PendingPairingTask(this, computer, pin, std::move(cancellation));
     QThreadPool::globalInstance()->start(pairing);
 }
 
-class PendingQuitTask : public QObject, public QRunnable
+class ConfirmedHostAction : public QObject, public QRunnable
 {
     Q_OBJECT
-
 public:
-    PendingQuitTask(ComputerManager* computerManager, NvComputer* computer)
-        : m_Computer(computer)
-    {
-        connect(this, &PendingQuitTask::quitAppFailed,
-                computerManager, &ComputerManager::quitAppCompleted);
-    }
+    ConfirmedHostAction(const NvComputer& host, bool unpair, int expected)
+        : address(host.activeAddress), port(host.activeHttpsPort), cert(host.serverCert),
+          trueUid(!host.isNvidiaServerSoftware), unpairing(unpair), expectedApp(expected) {}
 
 signals:
-    void quitAppFailed(QString error);
+    void finished(QString error);
 
 private:
-    void run()
-    {
-        NvHTTP http(m_Computer);
-
+    void run() override {
         try {
-            if (m_Computer->currentGameId != 0) {
-                http.quitApp();
-            }
+            NvHTTP http(address, port, cert, trueUid);
+            if (unpairing) http.unpair();
+            else http.quitExpectedApp(expectedApp);
+            emit finished({});
         } catch (const GfeHttpResponseException& e) {
-            {
-                QWriteLocker lock(&m_Computer->lock);
-                m_Computer->pendingQuit = false;
-            }
-            if (e.getStatusCode() == 599) {
-                // 599 is a special code we make a custom message for
-                emit quitAppFailed(tr("The running game wasn't started by this PC. "
-                                      "You must quit the game on the host PC manually or use the device that originally started the game."));
-            }
-            else {
-                emit quitAppFailed(e.toQString());
-            }
+            emit finished(e.getStatusCode() == 599 ?
+                tr("The running game wasn't started by this PC. You must quit the game on the host PC manually or use the device that originally started the game.") : e.toQString());
         } catch (const QtNetworkReplyException& e) {
-            {
-                QWriteLocker lock(&m_Computer->lock);
-                m_Computer->pendingQuit = false;
-            }
-            emit quitAppFailed(e.toQString());
+            emit finished(e.toQString());
         }
     }
 
-    NvComputer* m_Computer;
+    NvAddress address;
+    uint16_t port;
+    QSslCertificate cert;
+    bool trueUid;
+    bool unpairing;
+    int expectedApp;
 };
 
-void ComputerManager::quitRunningApp(NvComputer* computer)
+void ComputerManager::confirmHostAction(QString uuid, bool unpair, int expectedApp)
 {
-    QWriteLocker lock(&computer->lock);
-    computer->pendingQuit = true;
+    runHostAction(uuid, unpair, expectedApp, false);
+}
 
-    PendingQuitTask* quit = new PendingQuitTask(this, computer);
-    QThreadPool::globalInstance()->start(quit);
+void ComputerManager::runHostAction(QString uuid, bool unpair, int expectedApp, bool quitSegue)
+{
+    auto complete = [this, uuid, quitSegue](QString error) {
+        if (quitSegue) emit quitAppCompleted(error.isEmpty() ? QVariant() : QVariant(error));
+        else emit hostActionCompleted(uuid, error);
+    };
+    QReadLocker lock(&m_Lock);
+    auto host = m_KnownHosts.value(uuid);
+    if (!host) { lock.unlock(); complete(tr("The host is no longer available.")); return; }
+    QReadLocker hostLock(&host->lock);
+    if (host->state != NvComputer::CS_ONLINE || host->pairState != NvComputer::PS_PAIRED) {
+        hostLock.unlock();
+        lock.unlock();
+        complete(tr("The host is no longer online and paired."));
+        return;
+    }
+    auto task = new ConfirmedHostAction(*host, unpair, expectedApp);
+    connect(task, &ConfirmedHostAction::finished, this,
+            [this, uuid, cert = host->serverCert, unpair, expectedApp, complete](QString error) {
+        QReadLocker lock(&m_Lock);
+        auto host = m_KnownHosts.value(uuid);
+        if (host && error.isEmpty()) {
+            QWriteLocker hostLock(&host->lock);
+            if (cert == host->serverCert) {
+                if (unpair) {
+                    host->serverCert = {};
+                    host->pairState = NvComputer::PS_NOT_PAIRED;
+                } else if (host->currentGameId == expectedApp) {
+                    host->currentGameId = 0;
+                }
+            }
+            hostLock.unlock();
+            lock.unlock();
+            handleComputerStateChanged(host);
+        } else lock.unlock();
+        complete(error);
+    }, Qt::QueuedConnection);
+    QThreadPool::globalInstance()->start(task);
+}
+
+void ComputerManager::quitRunningApp(NvComputer* computer, int expectedApp)
+{
+    QReadLocker lock(&computer->lock);
+    const auto uuid = computer->uuid;
+    if (expectedApp < 0) expectedApp = computer->currentGameId;
+    lock.unlock();
+    if (!expectedApp) { emit quitAppCompleted(QVariant()); return; }
+    runHostAction(uuid, false, expectedApp, true);
 }
 
 void ComputerManager::stopPollingAsync()

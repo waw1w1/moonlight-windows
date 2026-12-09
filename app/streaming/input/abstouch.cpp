@@ -19,15 +19,6 @@
 // How far the finger can move before it can override the double tap deadzone
 #define DOUBLE_TAP_DEAD_ZONE_DELTA 0.025f
 
-Uint32 SdlInputHandler::longPressTimerCallback(Uint32, void*)
-{
-    // Raise the left click and start a right click
-    LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_LEFT);
-    LiSendMouseButtonEvent(BUTTON_ACTION_PRESS, BUTTON_RIGHT);
-
-    return 0;
-}
-
 void SdlInputHandler::disableTouchFeedback()
 {
     SDL_SysWMinfo info;
@@ -127,12 +118,18 @@ void SdlInputHandler::handleAbsoluteFingerEvent(SDL_TouchFingerEvent* event)
         }
 
         if (isPen) {
+            auto contact = qMakePair(event->touchId, event->fingerId);
+            if (event->type == SDL_FINGERDOWN) m_NativePens.insert(contact);
+            else if (event->type == SDL_FINGERUP) m_NativePens.remove(contact);
             LiSendPenEvent(eventType, LI_TOOL_TYPE_PEN, 0, vidrelx / dst.w, vidrely / dst.h, event->pressure,
                            0.0f, 0.0f, LI_ROT_UNKNOWN, LI_TILT_UNKNOWN);
         }
         else
 #endif
         {
+            auto contact = qMakePair(event->touchId, event->fingerId);
+            if (event->type == SDL_FINGERDOWN) m_NativeTouches.insert(contact);
+            else if (event->type == SDL_FINGERUP) m_NativeTouches.remove(contact);
             LiSendTouchEvent(eventType, pointerId, vidrelx / dst.w, vidrely / dst.h, event->pressure,
                              0.0f, 0.0f, LI_ROT_UNKNOWN);
         }
@@ -184,8 +181,7 @@ void SdlInputHandler::emulateAbsoluteFingerEvent(SDL_TouchFingerEvent* event)
 
     if (qSqrt(qPow(event->x - m_LastTouchDownEvent.x, 2) + qPow(event->y - m_LastTouchDownEvent.y, 2)) > LONG_PRESS_ACTIVATION_DELTA) {
         // Moved too far since touch down. Cancel the long press timer.
-        SDL_RemoveTimer(m_LongPressTimer);
-        m_LongPressTimer = 0;
+        m_LongPressDeadline = 0;
     }
 
     // Don't reposition for finger down events within the deadzone. This makes double-clicking easier.
@@ -204,11 +200,9 @@ void SdlInputHandler::emulateAbsoluteFingerEvent(SDL_TouchFingerEvent* event)
         m_LastTouchDownEvent = *event;
 
         // Start/restart the long press timer
-        SDL_RemoveTimer(m_LongPressTimer);
-        m_LongPressTimer = SDL_AddTimer(LONG_PRESS_ACTIVATION_DELAY,
-                                        longPressTimerCallback,
-                                        nullptr);
+        m_LongPressDeadline = LiGetMillis() + LONG_PRESS_ACTIVATION_DELAY;
 
+        m_AbsoluteButton = BUTTON_LEFT;
         // Left button down on finger down
         LiSendMouseButtonEvent(BUTTON_ACTION_PRESS, BUTTON_LEFT);
     }
@@ -216,13 +210,11 @@ void SdlInputHandler::emulateAbsoluteFingerEvent(SDL_TouchFingerEvent* event)
         m_LastTouchUpEvent = *event;
 
         // Cancel the long press timer
-        SDL_RemoveTimer(m_LongPressTimer);
-        m_LongPressTimer = 0;
+        m_LongPressDeadline = 0;
 
-        // Left button up on finger up
-        LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_LEFT);
-
-        // Raise right button too in case we triggered a long press gesture
-        LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_RIGHT);
+        if (m_AbsoluteButton) {
+            LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, m_AbsoluteButton);
+            m_AbsoluteButton = 0;
+        }
     }
 }

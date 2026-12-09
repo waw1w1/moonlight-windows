@@ -4,6 +4,7 @@
 #include "backend/computermanager.h"
 
 #include "SDL_compat.h"
+#include <QSet>
 
 struct GamepadState {
     SDL_GameController* controller;
@@ -17,12 +18,17 @@ struct GamepadState {
 #endif
 
     SDL_TimerID mouseEmulationTimer;
+    SDL_atomic_t scrollStick;
     uint32_t lastStartDownTime;
 
     bool clickpadButtonEmulationEnabled;
     bool emulatedClickpadButtonDown;
 
 #if SDL_VERSION_ATLEAST(2, 0, 14)
+    bool useDeviceSensors;
+    bool emulateMotionClickpad;
+    bool touchpadUnsupported;
+    bool touchpadMousePressed;
     uint16_t gyroReportPeriodMs;
     float lastGyroEventData[SDL_arraysize(SDL_ControllerSensorEvent::data)];
     uint32_t lastGyroEventTime;
@@ -33,6 +39,7 @@ struct GamepadState {
 #endif
 
     int buttons;
+    short rawLeftX, rawLeftY, rawRightX, rawRightY;
     short lsX, lsY;
     short rsX, rsY;
     unsigned char lt, rt;
@@ -105,6 +112,7 @@ public:
     void handleControllerDeviceEvent(SDL_ControllerDeviceEvent* event);
 
 #if SDL_VERSION_ATLEAST(2, 0, 14)
+    void handleDeviceSensorEvent(const SDL_SensorEvent& event);
     void handleControllerSensorEvent(SDL_ControllerSensorEvent* event);
 
     void handleControllerTouchpadEvent(SDL_ControllerTouchpadEvent* event);
@@ -133,6 +141,22 @@ public:
     int getAttachedGamepadMask();
 
     void raiseAllKeys();
+    bool absoluteMouseMode() const { return m_AbsoluteMouseMode; }
+    void setAbsoluteMouseMode(bool enabled) { m_AbsoluteMouseMode = enabled; }
+    void resetIslandGamepads();
+    void setInputOptions(bool faces, bool mouse, bool reverseScroll) {
+        m_SwapFaceButtons = faces;
+        m_SwapMouseButtons = mouse;
+        m_ReverseScrollDirection = reverseScroll;
+    }
+    void setMouseControls(bool gamepad, int scrollStick, bool sideButtons);
+    void updateLocalVibration();
+    void setScreenGamepad(SDL_JoystickID id, bool compact);
+    void setRumbleStrength(int percent) { m_RumbleStrength = percent; }
+    void setVolumeKeysToHost(bool enabled) { m_VolumeKeysToHost = enabled; }
+    void setTrackpad(bool enabled);
+    void cancelTouchInput();
+    int processTouchTimers(int maximumWait);
 
     void notifyMouseLeave();
 
@@ -149,6 +173,11 @@ public:
     bool isMouseInVideoRegion(int mouseX, int mouseY, int windowWidth = -1, int windowHeight = -1);
 
     void updateKeyboardGrabState();
+    void setSystemKeyCapture(StreamingPreferences::CaptureSysKeysMode mode) {
+        raiseAllKeys();
+        m_CaptureSystemKeysMode = mode;
+        updateKeyboardGrabState();
+    }
 
     void updatePointerRegionLock();
 
@@ -189,28 +218,42 @@ private:
     void performSpecialKeyCombo(KeyCombo combo);
 
     static
-    Uint32 longPressTimerCallback(Uint32 interval, void* param);
-
-    static
     Uint32 mouseEmulationTimerCallback(Uint32 interval, void* param);
 
-    static
-    Uint32 releaseLeftButtonTimerCallback(Uint32 interval, void* param);
-
-    static
-    Uint32 releaseRightButtonTimerCallback(Uint32 interval, void* param);
-
-    static
-    Uint32 dragTimerCallback(Uint32 interval, void* param);
-
-    SDL_Window* m_Window;
+    SDL_Window* m_Window = nullptr;
+    StreamingPreferences& m_Preferences;
+    enum class LocalVibration { None, ScreenGamepad, Fallback };
+    LocalVibration m_LocalVibration = LocalVibration::None;
+    SDL_JoystickID m_ScreenGamepad = -1;
+    bool m_ScreenGamepadCompact = false;
+    uint16_t m_LocalLowMotor = 0, m_LocalHighMotor = 0;
     bool m_MultiController;
+#if SDL_VERSION_ATLEAST(2, 0, 14)
+    bool m_DeviceSensorSubsystem = false;
+    SDL_Sensor* m_DeviceAccel = nullptr;
+    SDL_Sensor* m_DeviceGyro = nullptr;
+    void closeDeviceSensors();
+    int deviceRotation() const;
+    int m_DeviceRotation = 0;
+    bool m_HaveSensorRotation = false;
+    Uint32 m_RotationCheckedAt = 0;
+    void setTouchpadMousePressed(GamepadState* state, bool pressed);
+    void cancelControllerTouches(GamepadState& state);
+    QHash<SDL_JoystickID, QHash<int, QSet<int>>> m_ControllerTouches;
+#endif
+    bool m_GamepadTouchpadMouse;
+    bool m_GamepadMotionSensors;
     bool m_GamepadMouse;
+    int m_StickDeadzone;
+    int m_ScrollStick;
+    bool m_VolumeKeysToHost = false;
+    bool m_SideButtons;
     bool m_SwapMouseButtons;
     bool m_ReverseScrollDirection;
     bool m_SwapFaceButtons;
 
     bool m_NeedsManualCaptureOnLeave;
+    int m_RumbleStrength = qBound(0, QSettings().value("input/rumbleStrength", 100).toInt(), 100);
     bool m_MouseWasInVideoRegion;
     bool m_PendingMouseButtonsAllUpOnVideoRegionLeave;
     bool m_PointerRegionLockActive;
@@ -236,7 +279,7 @@ private:
 
     SDL_TouchFingerEvent m_LastTouchDownEvent;
     SDL_TouchFingerEvent m_LastTouchUpEvent;
-    SDL_TimerID m_LongPressTimer;
+    uint64_t m_LongPressDeadline;
     int m_StreamWidth;
     int m_StreamHeight;
     bool m_AbsoluteMouseMode;
@@ -244,11 +287,18 @@ private:
     bool m_DisabledTouchFeedback;
 
     SDL_TouchFingerEvent m_TouchDownEvent[MAX_FINGERS];
-    SDL_TimerID m_LeftButtonReleaseTimer;
-    SDL_TimerID m_RightButtonReleaseTimer;
-    SDL_TimerID m_DragTimer;
+    uint64_t m_LeftButtonReleaseDeadline;
+    uint64_t m_RightButtonReleaseDeadline;
+    uint64_t m_DragDeadline;
+    QSet<QPair<SDL_TouchID, SDL_FingerID>> m_ActiveTouches;
+    QSet<QPair<SDL_TouchID, SDL_FingerID>> m_NativePens;
+    QSet<QPair<SDL_TouchID, SDL_FingerID>> m_NativeTouches;
+    char m_AbsoluteButton = 0;
     char m_DragButton;
     int m_NumFingersDown;
+    enum { GesturePending, GestureVertical, GestureHorizontal, GestureZoom } m_Gesture = GesturePending;
+    QPointF m_FingerPosition[MAX_FINGERS], m_GestureCenter;
+    double m_GestureSpan = 0, m_WheelRemainder = 0;
 
     static const int k_ButtonMap[];
 };

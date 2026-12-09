@@ -1,4 +1,8 @@
 #include "session.h"
+#include <limits>
+#include <QQmlEngine>
+#include "../../moonlight-common-c/sunbeam/stream_extensions.h"
+#include "settings/superscreen.h"
 #include "settings/streamingpreferences.h"
 #include "streaming/streamutils.h"
 #include "backend/richpresencemanager.h"
@@ -34,8 +38,6 @@
 #include <QtEndian>
 #include <QCoreApplication>
 #include <QThreadPool>
-#include <QSvgRenderer>
-#include <QPainter>
 #include <QImage>
 #include <QGuiApplication>
 #include <QCursor>
@@ -49,7 +51,7 @@
 
 CONNECTION_LISTENER_CALLBACKS Session::k_ConnCallbacks = {
     Session::clStageStarting,
-    nullptr,
+    Session::clStageComplete,
     Session::clStageFailed,
     nullptr,
     Session::clConnectionTerminated,
@@ -74,6 +76,19 @@ void Session::clStageStarting(int stage)
     emit s_ActiveSession->stageStarting(QString::fromLocal8Bit(LiGetStageName(stage)));
 }
 
+void Session::clStageComplete(int stage)
+{
+    int bit;
+    switch (stage) {
+    case STAGE_RTSP_HANDSHAKE: bit = 1; break;
+    case STAGE_VIDEO_STREAM_START: bit = 2; break;
+    case STAGE_AUDIO_STREAM_START: bit = 4; break;
+    case STAGE_INPUT_STREAM_START: bit = 8; break;
+    default: return;
+    }
+    emit s_ActiveSession->connectionStepCompleted(bit);
+}
+
 void Session::clStageFailed(int stage, int errorCode)
 {
     // Perform the port test now, while we're on the async connection thread and not blocking the UI.
@@ -87,6 +102,19 @@ void Session::clStageFailed(int stage, int errorCode)
 
 void Session::clConnectionTerminated(int errorCode)
 {
+    Session* session = s_ActiveSession;
+    if (session->m_RemoteQuitPending) {
+        // Some hosts stop sending video before replying to the HTTPS quit request.
+        QMetaObject::invokeMethod(session, [session]() {
+            session->m_TerminatedDuringQuit = true;
+            if (!session->m_RemoteQuitPending && session->m_Island) {
+                session->m_UnexpectedTermination = true;
+                emit session->displayLaunchError(session->m_RemoteQuitError);
+                session->interrupt();
+            }
+        }, Qt::QueuedConnection);
+        return;
+    }
     unsigned int portFlags = LiGetPortFlagsFromTerminationErrorCode(errorCode);
     s_ActiveSession->m_PortTestResults = LiTestClientConnectivity(CONN_TEST_SERVER, 443, portFlags);
 
@@ -174,6 +202,16 @@ void Session::clConnectionStatusUpdate(int connectionStatus)
     SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
                 "Connection status update: %d",
                 connectionStatus);
+
+    if (connectionStatus == CONN_STATUS_POOR || connectionStatus == CONN_STATUS_OKAY) {
+        Session* session = s_ActiveSession;
+        QMetaObject::invokeMethod(session, [session, poor = connectionStatus == CONN_STATUS_POOR]() {
+            if (session->m_ConnectionPoor != poor) {
+                session->m_ConnectionPoor = poor;
+                emit session->connectionPoorChanged();
+            }
+        }, Qt::QueuedConnection);
+    }
 
     if (!s_ActiveSession->m_Preferences->connectionWarnings) {
         return;
@@ -278,7 +316,7 @@ void Session::clSetAdaptiveTriggers(uint16_t controllerNumber, uint8_t eventFlag
 bool Session::chooseDecoder(StreamingPreferences::VideoDecoderSelection vds,
                             StreamingPreferences::RendererSelection renderer,
                             SDL_Window* window, int videoFormat, int width, int height,
-                            int frameRate, bool enableVsync, bool enableFramePacing, bool testOnly, IVideoDecoder*& chosenDecoder)
+                            int frameRate, bool enableVsync, bool enableFramePacing, bool testOnly, IVideoDecoder*& chosenDecoder, bool preserveFrames, int colorRange)
 {
     DECODER_PARAMETERS params;
 
@@ -294,6 +332,8 @@ bool Session::chooseDecoder(StreamingPreferences::VideoDecoderSelection vds,
     params.window = window;
     params.enableVsync = enableVsync;
     params.enableFramePacing = enableFramePacing;
+    params.preserveFrames = preserveFrames;
+    params.colorRange = colorRange;
     params.testOnly = testOnly;
     params.vds = vds;
     params.renderer = renderer;
@@ -552,7 +592,7 @@ bool Session::populateDecoderProperties(SDL_Window* window)
                     m_StreamConfig.colorRange);
     }
     else {
-        m_StreamConfig.colorRange = decoder->getDecoderColorRange();
+        m_StreamConfig.colorRange = m_Preferences->fullRange ? COLOR_RANGE_FULL : COLOR_RANGE_LIMITED;
     }
 
     if (decoder->isAlwaysFullScreen()) {
@@ -598,6 +638,7 @@ Session::~Session()
 
 bool Session::initialize(QQuickWindow* qtWindow)
 {
+    StreamUtils::setStretchVideo(m_Preferences->stretchVideo);
     m_QtWindow = qtWindow;
 
 #ifdef Q_OS_DARWIN
@@ -678,7 +719,85 @@ bool Session::initialize(QQuickWindow* qtWindow)
     LiInitializeVideoCallbacks(&m_VideoCallbacks);
     m_VideoCallbacks.setup = drSetup;
 
-    m_StreamConfig.fps = m_Preferences->fps;
+    auto superScreen = SuperScreen::load(m_Computer->uuid);
+    if (superScreen.enabled && !m_Computer->supportsSuperScreen) {
+        emit displayLaunchError(tr("This host no longer supports Super Screen. Turn it off in the host menu before connecting."));
+        SDL_DestroyWindow(testWindow);
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+        return false;
+    }
+    QScreen* clientScreen = m_QtWindow ? m_QtWindow->screen() : QGuiApplication::primaryScreen();
+    QSize clientSize = clientScreen ? clientScreen->size() * clientScreen->devicePixelRatio() : QSize(width, height);
+    if (superScreen.enabled && superScreen.mode == "client" &&
+        (clientSize.isEmpty() || clientSize.width() > 16384 || clientSize.height() > 16384)) {
+        emit displayLaunchError(tr("Unsupported client display size for Super Screen."));
+        SDL_DestroyWindow(testWindow);
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+        return false;
+    }
+    m_DisplayQuery = superScreen.enabled ? superScreen.query(clientSize) : QString();
+    if (m_Computer->supportsAudioExit)
+        m_DisplayQuery += m_Preferences->muteHostOnExit ? "&muteHostAudioOnExit=1" : "&muteHostAudioOnExit=0";
+    m_StreamConfig.fps = superScreen.enabled ? superScreen.hz : m_Preferences->fps;
+    m_LaunchFps = m_StreamConfig.fps;
+    switch (m_Preferences->windowMode)
+    {
+    default:
+        // Normally we'd default to fullscreen desktop when starting in windowed
+        // mode, but in the case of a slow GPU, we want to use real fullscreen
+        // to allow the display to assist with the video scaling work.
+        if (WMUtils::isGpuSlow()) {
+            m_FullScreenFlag = SDL_WINDOW_FULLSCREEN;
+            break;
+        }
+        // Fall-through
+    case StreamingPreferences::WM_FULLSCREEN_DESKTOP:
+        // Only use full-screen desktop mode if we're running a desktop environment
+        if (WMUtils::isRunningDesktopEnvironment()) {
+            m_FullScreenFlag = SDL_WINDOW_FULLSCREEN_DESKTOP;
+            break;
+        }
+        // Fall-through
+    case StreamingPreferences::WM_FULLSCREEN:
+#ifdef Q_OS_DARWIN
+        if (qEnvironmentVariableIntValue("I_WANT_BUGGY_FULLSCREEN") == 0) {
+            // Don't use "real" fullscreen on macOS by default. See comments above.
+            m_FullScreenFlag = SDL_WINDOW_FULLSCREEN_DESKTOP;
+        }
+        else {
+            m_FullScreenFlag = SDL_WINDOW_FULLSCREEN;
+        }
+#else
+        m_FullScreenFlag = SDL_WINDOW_FULLSCREEN;
+#endif
+        break;
+    }
+
+#if !SDL_VERSION_ATLEAST(2, 0, 11)
+    // HACK: Using a full-screen window breaks mouse capture on the Pi's LXDE
+    // GUI environment. Force the session to use windowed mode (which won't
+    // really matter anyway because the MMAL renderer always draws full-screen).
+    if (qgetenv("DESKTOP_SESSION") == "LXDE-pi") {
+        SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
+                    "Forcing windowed mode on LXDE-Pi");
+        m_FullScreenFlag = 0;
+    }
+#endif
+
+    int pacing = m_Preferences->pacingMode;
+    if (pacing == StreamingPreferences::CapFps) {
+        int refresh = clientScreen ? qRound(clientScreen->refreshRate()) : 0;
+        SDL_DisplayMode selected;
+        if (m_IsFullScreen && m_FullScreenFlag == SDL_WINDOW_FULLSCREEN &&
+            optimalDisplayMode(windowDisplayIndex(), m_StreamConfig.width, m_StreamConfig.height, selected) && selected.refresh_rate > 0) {
+            refresh = selected.refresh_rate;
+        }
+        if (m_StreamConfig.fps >= refresh) {
+            if (refresh <= 49 || m_StreamConfig.fps > refresh + 3) pacing = StreamingPreferences::Balanced;
+            else m_StreamConfig.fps = refresh - 1;
+        }
+    }
+    m_PreserveFrames = pacing == StreamingPreferences::CapFps || pacing == StreamingPreferences::Smoothest;
     m_StreamConfig.bitrate = m_Preferences->bitrateKbps;
 
 #ifndef STEAM_LINK
@@ -746,11 +865,8 @@ bool Session::initialize(QQuickWindow* qtWindow)
     {
     case StreamingPreferences::VCC_AUTO:
     {
-        // Codecs are checked in order of ascending decode complexity to ensure
-        // the the deprioritized list prefers lighter codecs for software decoding
-
-        // H.264 is already the lowest priority codec, so we don't need to do
-        // any probing for deprioritization for it here.
+        // Moonbeam negotiates AV1 only when explicitly selected in video settings.
+        m_SupportedVideoFormats.removeByMask(VIDEO_FORMAT_MASK_AV1);
 
         auto hevcDA = getDecoderAvailability(testWindow,
                                              m_Preferences->videoDecoderSelection,
@@ -764,27 +880,12 @@ bool Session::initialize(QQuickWindow* qtWindow)
             // Remove all 10-bit HEVC profiles
             m_SupportedVideoFormats.removeByMask(VIDEO_FORMAT_MASK_H265 & VIDEO_FORMAT_MASK_10BIT);
 
-            // Check if we have 10-bit AV1 support
-            auto av1DA = getDecoderAvailability(testWindow,
-                                                m_Preferences->videoDecoderSelection,
-                                                m_Preferences->enableYUV444 ? VIDEO_FORMAT_AV1_HIGH10_444 : VIDEO_FORMAT_AV1_MAIN10,
-                                                m_StreamConfig.width,
-                                                m_StreamConfig.height,
-                                                m_StreamConfig.fps);
-            if (av1DA == DecoderAvailability::None) {
-                // Remove all 10-bit AV1 profiles
-                m_SupportedVideoFormats.removeByMask(VIDEO_FORMAT_MASK_AV1 & VIDEO_FORMAT_MASK_10BIT);
-
-                // There are no available 10-bit profiles, so reprobe for 8-bit HEVC
-                // and we'll proceed as normal for an SDR streaming scenario.
-                SDL_assert(!(m_SupportedVideoFormats & VIDEO_FORMAT_MASK_10BIT));
-                hevcDA = getDecoderAvailability(testWindow,
-                                                m_Preferences->videoDecoderSelection,
-                                                m_Preferences->enableYUV444 ? VIDEO_FORMAT_H265_REXT8_444 : VIDEO_FORMAT_H265,
-                                                m_StreamConfig.width,
-                                                m_StreamConfig.height,
-                                                m_StreamConfig.fps);
-            }
+            hevcDA = getDecoderAvailability(testWindow,
+                                            m_Preferences->videoDecoderSelection,
+                                            m_Preferences->enableYUV444 ? VIDEO_FORMAT_H265_REXT8_444 : VIDEO_FORMAT_H265,
+                                            m_StreamConfig.width,
+                                            m_StreamConfig.height,
+                                            m_StreamConfig.fps);
         }
 
         if (hevcDA != DecoderAvailability::Hardware) {
@@ -794,43 +895,6 @@ bool Session::initialize(QQuickWindow* qtWindow)
             if (m_Preferences->videoDecoderSelection != StreamingPreferences::VDS_FORCE_SOFTWARE || !m_Preferences->enableHdr) {
                 m_SupportedVideoFormats.deprioritizeByMask(VIDEO_FORMAT_MASK_H265);
             }
-        }
-
-        // Deprioritize AV1 unless we can't hardware decode HEVC, and have HDR enabled
-        // or we're on Windows or a non-x86 Linux/BSD.
-        //
-        // Normally, we'd assume hardware that can't decode HEVC definitely can't decode
-        // AV1 either, and we wouldn't even bother probing for AV1 support. However, some
-        // Windows business systems have HEVC support disabled in firmware from the factory,
-        // yet they can still decode AV1 in hardware. To avoid falling back to H.264 on
-        // these systems, we don't deprioritize AV1. This firmware-based HEVC licensing
-        // behavior seems to be unique to Windows, and Linux on the same system is able
-        // to decode HEVC in hardware normally using VAAPI.
-        // https://www.reddit.com/r/GeForceNOW/comments/1omsckt/psa_be_wary_of_purchasing_dell_computers_with/
-        //
-        // Some embedded Linux platforms have incomplete V4L2 decoding support which can
-        // lead to unusual cases where a system might support H.264 and AV1 but not HEVC,
-        // even if the underlying hardware supports all three. RK3588 is an example of
-        // such a SoC. To handle this situation, we will also probe for AV1 if we're on
-        // a non-x86 non-macOS UNIX system.
-        //
-        // We want to keep AV1 at the top of the list for HDR with software decoding
-        // because dav1d is higher performance than FFmpeg's HEVC software decoder.
-        if (hevcDA == DecoderAvailability::Hardware
-#if !defined(Q_OS_WIN32) && (!(defined(Q_OS_UNIX) && !defined(Q_OS_DARWIN)) || defined(Q_PROCESSOR_X86))
-            || !m_Preferences->enableHdr
-#endif
-            ) {
-            m_SupportedVideoFormats.deprioritizeByMask(VIDEO_FORMAT_MASK_AV1);
-        }
-        else if (!m_Preferences->enableHdr &&
-                   getDecoderAvailability(testWindow,
-                                          m_Preferences->videoDecoderSelection,
-                                          m_Preferences->enableYUV444 ? VIDEO_FORMAT_AV1_HIGH8_444 : VIDEO_FORMAT_AV1_MAIN8,
-                                          m_StreamConfig.width,
-                                          m_StreamConfig.height,
-                                          m_StreamConfig.fps) != DecoderAvailability::Hardware) {
-            m_SupportedVideoFormats.deprioritizeByMask(VIDEO_FORMAT_MASK_AV1);
         }
 
 #ifdef Q_OS_DARWIN
@@ -891,50 +955,6 @@ bool Session::initialize(QQuickWindow* qtWindow)
         // Deprioritize 8-bit codecs if HDR is enabled
         m_SupportedVideoFormats.deprioritizeByMask(~VIDEO_FORMAT_MASK_10BIT);
     }
-
-    switch (m_Preferences->windowMode)
-    {
-    default:
-        // Normally we'd default to fullscreen desktop when starting in windowed
-        // mode, but in the case of a slow GPU, we want to use real fullscreen
-        // to allow the display to assist with the video scaling work.
-        if (WMUtils::isGpuSlow()) {
-            m_FullScreenFlag = SDL_WINDOW_FULLSCREEN;
-            break;
-        }
-        // Fall-through
-    case StreamingPreferences::WM_FULLSCREEN_DESKTOP:
-        // Only use full-screen desktop mode if we're running a desktop environment
-        if (WMUtils::isRunningDesktopEnvironment()) {
-            m_FullScreenFlag = SDL_WINDOW_FULLSCREEN_DESKTOP;
-            break;
-        }
-        // Fall-through
-    case StreamingPreferences::WM_FULLSCREEN:
-#ifdef Q_OS_DARWIN
-        if (qEnvironmentVariableIntValue("I_WANT_BUGGY_FULLSCREEN") == 0) {
-            // Don't use "real" fullscreen on macOS by default. See comments above.
-            m_FullScreenFlag = SDL_WINDOW_FULLSCREEN_DESKTOP;
-        }
-        else {
-            m_FullScreenFlag = SDL_WINDOW_FULLSCREEN;
-        }
-#else
-        m_FullScreenFlag = SDL_WINDOW_FULLSCREEN;
-#endif
-        break;
-    }
-
-#if !SDL_VERSION_ATLEAST(2, 0, 11)
-    // HACK: Using a full-screen window breaks mouse capture on the Pi's LXDE
-    // GUI environment. Force the session to use windowed mode (which won't
-    // really matter anyway because the MMAL renderer always draws full-screen).
-    if (qgetenv("DESKTOP_SESSION") == "LXDE-pi") {
-        SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
-                    "Forcing windowed mode on LXDE-Pi");
-        m_FullScreenFlag = 0;
-    }
-#endif
 
     // Check for validation errors/warnings and emit
     // signals for them, if appropriate
@@ -1271,8 +1291,8 @@ private:
     {
         // Only quit the running app if our session terminated gracefully
         bool shouldQuit =
-                !m_Session->m_UnexpectedTermination &&
-                m_Session->m_Preferences->quitAppAfter;
+                !m_Session->m_UnexpectedTermination && !m_Session->m_RemoteQuitPending &&
+                !m_Session->m_DisconnectOnly && m_Session->m_Preferences->quitAppAfter;
 
         // Notify the UI
         if (shouldQuit) {
@@ -1296,9 +1316,11 @@ private:
 
             // Logging is already done inside NvHTTP
             try {
-                http.quitApp();
-            } catch (const GfeHttpResponseException&) {
-            } catch (const QtNetworkReplyException&) {
+                http.quitExpectedApp(m_Session->m_App.id);
+            } catch (const GfeHttpResponseException& e) {
+                emit m_Session->displayLaunchError(e.toQString());
+            } catch (const QtNetworkReplyException& e) {
+                emit m_Session->displayLaunchError(e.toQString());
             }
 
             // Session is finished now
@@ -1318,8 +1340,7 @@ private:
     Session* m_Session;
 };
 
-void Session::getWindowDimensions(int& x, int& y,
-                                  int& width, int& height)
+int Session::windowDisplayIndex() const
 {
     int displayIndex = 0;
 
@@ -1366,6 +1387,13 @@ void Session::getWindowDimensions(int& x, int& y,
         }
     }
 
+    return displayIndex;
+}
+
+void Session::getWindowDimensions(int& x, int& y,
+                                  int& width, int& height)
+{
+    const int displayIndex = windowDisplayIndex();
     // Get the usable display bounds
     SDL_Rect usableBounds;
     if (SDL_GetDisplayUsableBounds(displayIndex, &usableBounds) != 0) {
@@ -1394,7 +1422,7 @@ void Session::getWindowDimensions(int& x, int& y,
         dst.w = ((int)(usableBounds.w * 0.80f)) & ~0x1;  // even width
         dst.h = ((int)(usableBounds.h * 0.80f)) & ~0x1;  // even height
 
-        StreamUtils::scaleSourceToDestinationSurface(&src, &dst);
+        StreamUtils::scaleSourceToDestinationSurface(&src, &dst, false);
 
         // Only scale the size down, never up
         if (m_StreamConfig.width >= dst.w || m_StreamConfig.height >= dst.h) {
@@ -1415,20 +1443,19 @@ void Session::getWindowDimensions(int& x, int& y,
     x = y = SDL_WINDOWPOS_CENTERED_DISPLAY(displayIndex);
 }
 
-void Session::updateOptimalWindowDisplayMode()
+bool Session::optimalDisplayMode(int displayIndex, int videoWidth, int videoHeight, SDL_DisplayMode& bestMode) const
 {
-    SDL_DisplayMode desktopMode, bestMode, mode;
-    int displayIndex = SDL_GetWindowDisplayIndex(m_Window);
+    SDL_DisplayMode desktopMode, mode;
 
     // Try the current display mode first. On macOS, this will be the normal
     // scaled desktop resolution setting.
     if (SDL_GetDesktopDisplayMode(displayIndex, &desktopMode) == 0) {
         // If this doesn't fit the selected resolution, use the native
         // resolution of the panel (unscaled).
-        if (desktopMode.w < m_ActiveVideoWidth || desktopMode.h < m_ActiveVideoHeight) {
+        if (desktopMode.w < videoWidth || desktopMode.h < videoHeight) {
             SDL_Rect safeArea;
             if (!StreamUtils::getNativeDesktopMode(displayIndex, &desktopMode, &safeArea)) {
-                return;
+                return false;
             }
         }
     }
@@ -1436,7 +1463,7 @@ void Session::updateOptimalWindowDisplayMode()
         SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
                     "SDL_GetDesktopDisplayMode() failed: %s",
                     SDL_GetError());
-        return;
+        return false;
     }
 
     // On devices with slow GPUs, we will try to match the display mode
@@ -1450,50 +1477,37 @@ void Session::updateOptimalWindowDisplayMode()
         matchVideo = WMUtils::isGpuSlow() || QString(SDL_GetCurrentVideoDriver()) == "KMSDRM";
     }
 
+    // Select the display rate against the requested FPS, before any one-frame pacing cap.
+    const int fps = m_LaunchFps;
+    const int pacing = m_Preferences->pacingMode;
+    const bool reduce = pacing == StreamingPreferences::CapFps || pacing == StreamingPreferences::Smoothest ||
+                        (pacing == StreamingPreferences::Balanced && m_Preferences->reduceRefreshRate);
     bestMode = desktopMode;
-    bestMode.refresh_rate = 0;
+    if (matchVideo) bestMode.refresh_rate = 0;
+    const int count = SDL_GetNumDisplayModes(displayIndex);
     if (!matchVideo) {
-        // Start with the native desktop resolution and try to find
-        // the highest refresh rate that our stream FPS evenly divides.
-        int numDisplayModes = SDL_GetNumDisplayModes(displayIndex);
-        for (int i = 0; i < numDisplayModes; i++) {
-            if (SDL_GetDisplayMode(displayIndex, i, &mode) == 0) {
-                if (mode.w == desktopMode.w && mode.h == desktopMode.h &&
-                    mode.refresh_rate % m_StreamConfig.fps == 0) {
-                    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
-                                "Found display mode with desktop resolution: %dx%dx%d",
-                                mode.w, mode.h, mode.refresh_rate);
-                    if (mode.refresh_rate > bestMode.refresh_rate) {
-                        bestMode = mode;
-                    }
-                }
+        for (int i = 0; i < count; ++i) {
+            if (SDL_GetDisplayMode(displayIndex, i, &mode) == 0 &&
+                mode.w == desktopMode.w && mode.h == desktopMode.h &&
+                StreamUtils::preferDisplayRefreshRate(mode.refresh_rate, bestMode.refresh_rate, fps, reduce)) {
+                bestMode = mode;
             }
         }
     }
 
-    // If we didn't find a mode that matched the current resolution and
-    // had a high enough refresh rate, start looking for lower resolution
-    // modes that can meet the required refresh rate and minimum video
-    // resolution. We will also try to pick a display mode that matches
-    // aspect ratio closest to the video stream.
-    if (bestMode.refresh_rate == 0) {
-        float bestModeAspectRatio = 0;
-        float videoAspectRatio = (float)m_ActiveVideoWidth / (float)m_ActiveVideoHeight;
-        int numDisplayModes = SDL_GetNumDisplayModes(displayIndex);
-        for (int i = 0; i < numDisplayModes; i++) {
-            if (SDL_GetDisplayMode(displayIndex, i, &mode) == 0) {
-                float modeAspectRatio = (float)mode.w / (float)mode.h;
-                if (mode.w >= m_ActiveVideoWidth && mode.h >= m_ActiveVideoHeight &&
-                        mode.refresh_rate % m_StreamConfig.fps == 0) {
-                    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
-                                "Found display mode with video resolution: %dx%dx%d",
-                                mode.w, mode.h, mode.refresh_rate);
-                    if (mode.refresh_rate >= bestMode.refresh_rate &&
-                            (bestModeAspectRatio == 0 || fabs(videoAspectRatio - modeAspectRatio) <= fabs(videoAspectRatio - bestModeAspectRatio))) {
-                        bestMode = mode;
-                        bestModeAspectRatio = modeAspectRatio;
-                    }
-                }
+    // Higher-rate streams may need a smaller display mode to fit the link bandwidth.
+    if (videoWidth > 0 && videoHeight > 0 &&
+        (matchVideo || (fps > 60 && (bestMode.refresh_rate < fps || bestMode.refresh_rate % fps > 3)))) {
+        const float videoAspect = float(videoWidth) / videoHeight;
+        float bestAspectError = matchVideo ? std::numeric_limits<float>::max() : fabs(videoAspect - float(bestMode.w) / bestMode.h);
+        for (int i = 0; i < count; ++i) {
+            if (SDL_GetDisplayMode(displayIndex, i, &mode) != 0 ||
+                mode.w < videoWidth || mode.h < videoHeight) continue;
+            const float aspectError = fabs(videoAspect - float(mode.w) / mode.h);
+            if (aspectError <= bestAspectError &&
+                StreamUtils::preferDisplayRefreshRate(mode.refresh_rate, bestMode.refresh_rate, fps, reduce)) {
+                bestMode = mode;
+                bestAspectError = aspectError;
             }
         }
     }
@@ -1508,6 +1522,13 @@ void Session::updateOptimalWindowDisplayMode()
         bestMode = desktopMode;
     }
 
+    return true;
+}
+
+void Session::updateOptimalWindowDisplayMode()
+{
+    SDL_DisplayMode bestMode;
+    if (!optimalDisplayMode(windowDisplayIndex(), m_ActiveVideoWidth, m_ActiveVideoHeight, bestMode)) return;
     if ((SDL_GetWindowFlags(m_Window) & SDL_WINDOW_FULLSCREEN_DESKTOP) == SDL_WINDOW_FULLSCREEN) {
         // Only print when the window is actually in full-screen exclusive mode,
         // otherwise we're not actually using the mode we've set here
@@ -1598,8 +1619,7 @@ bool Session::startConnectionAsync()
 {
     // The UI should have ensured the old game was already quit
     // if we decide to stream a different game.
-    Q_ASSERT(m_Computer->currentGameId == 0 ||
-             m_Computer->currentGameId == m_App.id);
+
 
     bool enableGameOptimizations;
     if (m_Computer->isNvidiaServerSoftware) {
@@ -1628,14 +1648,24 @@ bool Session::startConnectionAsync()
 
     try {
         NvHTTP http(m_Computer);
-        http.startApp(m_Computer->currentGameId != 0 ? "resume" : "launch",
+        // The host may start or stop an application after our last discovery poll.
+        const int runningGame = NvHTTP::getCurrentGame(http.getServerInfo(NvHTTP::NVLL_ERROR));
+        if (m_ResumeRequested && runningGame != m_App.id) {
+            emit displayLaunchError(tr("The running host application has changed."));
+            return false;
+        }
+        if (runningGame != 0 && runningGame != m_App.id) {
+            emit displayLaunchError(tr("Another app is running on the host. Open the library to confirm which app to quit."));
+            return false;
+        }
+        http.startApp(runningGame != 0 ? "resume" : "launch",
                       m_Computer->isNvidiaServerSoftware,
                       m_App.id, &m_StreamConfig,
                       enableGameOptimizations,
                       m_Preferences->playAudioOnHost,
                       m_InputHandler->getAttachedGamepadMask(),
                       !m_Preferences->multiController,
-                      rtspSessionUrl);
+                      m_DisplayQuery, rtspSessionUrl, m_LaunchFps);
     } catch (const GfeHttpResponseException& e) {
         emit displayLaunchError(tr("Host returned error: %1").arg(e.toQString()));
         return false;
@@ -1720,6 +1750,7 @@ bool Session::startConnectionAsync()
                                                                          false);
     }
 
+    MoonbeamConfigureStream(m_Computer->supportsRepair, m_Computer->supportsTelemetry);
     int err = LiStartConnection(&hostInfo, &m_StreamConfig, &k_ConnCallbacks,
                                 &m_VideoCallbacks, &m_AudioCallbacks,
                                 NULL, 0, NULL, 0);
@@ -1765,6 +1796,11 @@ void Session::setShouldExit(bool quitHostApp)
 
 void Session::start()
 {
+    // A session is visible to multiple QML engines. Keep it alive while the
+    // overlay engines close and the network cleanup worker finishes.
+    QQmlEngine::setObjectOwnership(this, QQmlEngine::CppOwnership);
+    connect(this, &Session::readyForDeletion, this, &QObject::deleteLater, Qt::QueuedConnection);
+
     // Wait for any old session to finish cleanup
     s_ActiveSessionSemaphore.acquire();
 
@@ -1860,7 +1896,7 @@ void Session::exec()
 #ifdef Q_OS_DARWIN
     std::string windowName = QString(m_Computer->name).toStdString();
 #else
-    std::string windowName = QString(m_Computer->name + " - Moonlight").toStdString();
+    std::string windowName = QString(m_Computer->name + " - Moonbeam").toStdString();
 #endif
 
     m_Window = SDL_CreateWindow(windowName.c_str(),
@@ -1885,6 +1921,7 @@ void Session::exec()
                          "SDL_CreateWindow() failed: %s",
                          SDL_GetError());
 
+            emit displayLaunchError(tr("Unable to open the video window: %1").arg(QString::fromUtf8(SDL_GetError())));
             delete m_InputHandler;
             m_InputHandler = nullptr;
             SDL_QuitSubSystem(SDL_INIT_VIDEO);
@@ -1895,17 +1932,13 @@ void Session::exec()
 
     m_InputHandler->setWindow(m_Window);
 
-    QSvgRenderer svgIconRenderer(QString(":/res/moonlight.svg"));
-    QImage svgImage(ICON_SIZE, ICON_SIZE, QImage::Format_RGBA8888);
-    svgImage.fill(0);
-
-    QPainter svgPainter(&svgImage);
-    svgIconRenderer.render(&svgPainter);
-    SDL_Surface* iconSurface = SDL_CreateRGBSurfaceWithFormatFrom((void*)svgImage.constBits(),
-                                                                  svgImage.width(),
-                                                                  svgImage.height(),
+    QImage iconImage = QImage(":/res/moonbeam.png").scaled(ICON_SIZE, ICON_SIZE, Qt::KeepAspectRatio,
+                                                          Qt::SmoothTransformation).convertToFormat(QImage::Format_RGBA8888);
+    SDL_Surface* iconSurface = SDL_CreateRGBSurfaceWithFormatFrom((void*)iconImage.constBits(),
+                                                                  iconImage.width(),
+                                                                  iconImage.height(),
                                                                   32,
-                                                                  4 * svgImage.width(),
+                                                                  4 * iconImage.width(),
                                                                   SDL_PIXELFORMAT_RGBA32);
 #ifndef Q_OS_DARWIN
     // Other platforms seem to preserve our Qt icon when creating a new window.
@@ -1969,6 +2002,7 @@ void Session::exec()
     m_UnexpectedTermination = false;
 
     // Start rich presence to indicate we're in game
+    telemetry.begin(m_Computer->supportsTelemetry, m_Computer->supportsRepair);
     RichPresenceManager presence(*m_Preferences, m_App.name);
 
     // Toggle the stats overlay if requested by the user
@@ -1977,10 +2011,31 @@ void Session::exec()
     // Switch to async logging mode when we enter the SDL loop
     StreamUtils::enterAsyncLoggingMode();
 
-    // Hijack this thread to be the SDL main thread. We have to do this
-    // because we want to suspend all Qt processing until the stream is over.
+    // SDL owns input and rendering. Pump the controls on the same GUI thread.
+    bool awaitingFrame = WMUtils::isRunningDesktopEnvironment();
+#ifndef HAVE_FFMPEG
+    awaitingFrame = false;
+    createIsland();
+#endif
+    bool islandPending = awaitingFrame;
+    emit videoWindowReady(streamWindowGeometry(m_Window), awaitingFrame);
+    uint64_t lastUiPump = 0;
     SDL_Event event;
     for (;;) {
+        uint64_t now = LiGetMillis();
+        if (awaitingFrame && telemetry.hasRenderedFrame()) {
+            awaitingFrame = false;
+            if (!m_StreamClock.isValid()) m_StreamClock.start();
+            emit firstFramePresented();
+        }
+        if (islandPending && !awaitingFrame && !m_CoverRevealing) {
+            islandPending = false;
+            createIsland();
+        }
+        if ((islandPending || m_Island) && now - lastUiPump >= 16) {
+            QCoreApplication::processEvents(QEventLoop::AllEvents, 2);
+            lastUiPump = now;
+        }
 #if SDL_VERSION_ATLEAST(2, 0, 18) && !defined(STEAM_LINK)
         // SDL 2.0.18 has a proper wait event implementation that uses platform
         // support to block on events rather than polling on Windows, macOS, X11,
@@ -1991,11 +2046,12 @@ void Session::exec()
         // NB: This behavior was introduced in SDL 2.0.16, but had a few critical
         // issues that could cause indefinite timeouts, delayed joystick detection,
         // and other problems.
-        if (!SDL_WaitEventTimeout(&event, 1000)) {
+        if (!SDL_WaitEventTimeout(&event, m_InputHandler->processTouchTimers((islandPending || m_Island) ? 16 : 1000))) {
             presence.runCallbacks();
             continue;
         }
 #else
+        m_InputHandler->processTouchTimers(0);
         // We explicitly use SDL_PollEvent() and SDL_Delay() because
         // SDL_WaitEvent() has an internal SDL_Delay(10) inside which
         // blocks this thread too long for high polling rate mice and high
@@ -2012,6 +2068,7 @@ void Session::exec()
             continue;
         }
 #endif
+        if (handleIslandEvent(event)) continue;
         switch (event.type) {
         case SDL_QUIT:
             SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
@@ -2059,8 +2116,19 @@ void Session::exec()
             break;
 
         case SDL_WINDOWEVENT:
+            if (event.window.event == SDL_WINDOWEVENT_MOVED || event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
+                if (islandPending) emit videoGeometryChanged(streamWindowGeometry(m_Window));
+                positionController();
+                restoreIslandPosition();
+            }
             // Early handling of some events
             switch (event.window.event) {
+            case SDL_WINDOWEVENT_MINIMIZED:
+                if (m_Island && !m_MiniWindow && m_Preferences->pipOnMinimize) {
+                    SDL_RestoreWindow(m_Window);
+                    toggleMiniWindow();
+                }
+                break;
             case SDL_WINDOWEVENT_FOCUS_LOST:
                 if (m_Preferences->muteOnFocusLoss) {
                     m_AudioMuted = true;
@@ -2081,7 +2149,7 @@ void Session::exec()
             presence.runCallbacks();
 
             // Capture the mouse on SDL_WINDOWEVENT_ENTER if needed
-            if (needsFirstEnterCapture && event.window.event == SDL_WINDOWEVENT_ENTER) {
+            if (needsFirstEnterCapture && !m_MiniWindow && event.window.event == SDL_WINDOWEVENT_ENTER) {
                 m_InputHandler->setCaptureActive(true);
                 needsFirstEnterCapture = false;
             }
@@ -2230,9 +2298,9 @@ void Session::exec()
                                    m_Window, m_ActiveVideoFormat, m_ActiveVideoWidth,
                                    m_ActiveVideoHeight, m_ActiveVideoFrameRate,
                                    enableVsync,
-                                   enableVsync && m_Preferences->framePacing,
+                                   enableVsync && m_Preferences->pacingMode != StreamingPreferences::LowestLatency,
                                    false,
-                                   s_ActiveSession->m_VideoDecoder)) {
+                                   s_ActiveSession->m_VideoDecoder, m_PreserveFrames, m_StreamConfig.colorRange)) {
                     SDL_UnlockMutex(m_DecoderLock);
                     SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                                  "Failed to recreate decoder after reset");
@@ -2243,7 +2311,7 @@ void Session::exec()
                 // As of SDL 2.0.12, SDL_RecreateWindow() doesn't carry over mouse capture
                 // or mouse hiding state to the new window. By capturing after the decoder
                 // is set up, this ensures the window re-creation is already done.
-                if (needsPostDecoderCreationCapture) {
+                if (needsPostDecoderCreationCapture && !m_MiniWindow) {
                     m_InputHandler->setCaptureActive(true);
                     needsPostDecoderCreationCapture = false;
                 }
@@ -2287,6 +2355,9 @@ void Session::exec()
             m_InputHandler->handleControllerButtonEvent(&event.cbutton);
             break;
 #if SDL_VERSION_ATLEAST(2, 0, 14)
+        case SDL_SENSORUPDATE:
+            m_InputHandler->handleDeviceSensorEvent(event.sensor);
+            break;
         case SDL_CONTROLLERSENSORUPDATE:
             m_InputHandler->handleControllerSensorEvent(&event.csensor);
             break;
@@ -2325,6 +2396,24 @@ void Session::exec()
     }
 
 DispatchDeferredCleanup:
+    telemetry.finish();
+    if (!m_ReconnectRequested && m_Preferences->showLatencyAfterStream) {
+        const auto latency = telemetry.averageLatencyMs();
+        if (latency.first > 0) {
+            QString codec = QStringLiteral("UNKNOWN");
+            if (m_ActiveVideoFormat & VIDEO_FORMAT_MASK_H264) codec = QStringLiteral("H.264");
+            else if (m_ActiveVideoFormat & VIDEO_FORMAT_MASK_H265) codec = QStringLiteral("HEVC");
+            else if (m_ActiveVideoFormat & VIDEO_FORMAT_MASK_AV1) codec = QStringLiteral("AV1");
+            if (m_ActiveVideoFormat & VIDEO_FORMAT_MASK_10BIT) codec += QStringLiteral(" HDR");
+            QString message = tr("Average frame decoding latency: %1 ms").arg(latency.first);
+            if (latency.second > 0)
+                message += tr(" (hardware decoder latency: %1 ms)").arg(latency.second);
+            emit postStreamLatency(message + QStringLiteral(" [%1]").arg(codec));
+        }
+    }
+    applyTouchController(false, false);
+    delete m_Island;
+    m_Island = nullptr;
     // Switch back to synchronous logging mode
     StreamUtils::exitAsyncLoggingMode();
 

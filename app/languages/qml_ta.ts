@@ -667,6 +667,54 @@
 <context>
     <name>SettingsView</name>
     <message>
+        <source>Allow refresh rate reduction</source>
+        <translation>புதுப்பிப்பு வீதக் குறைப்பை அனுமதிக்கவும்</translation>
+    </message>
+    <message>
+        <source>Lower display refresh rates can save power at the expense of some additional video latency</source>
+        <translation>குறைந்த காட்சி புதுப்பிப்பு விகிதங்கள் சில கூடுதல் வீடியோ தாமதத்தின் இழப்பில் சக்தியை மிச்சப்படுத்தும்</translation>
+    </message>
+    <message>
+        <source>Prefer AV1 (Experimental)</source>
+        <translation>AV1 ஐ விரும்புங்கள் (சோதனை)</translation>
+    </message>
+    <message>
+        <source>Prefer HEVC</source>
+        <translation>HEVC ஐ விரும்புங்கள்</translation>
+    </message>
+    <message>
+        <source>Prefer H.264</source>
+        <translation>H.264 ஐ விரும்புங்கள்</translation>
+    </message>
+    <message>
+        <source>Balanced with FPS limit</source>
+        <translation>FPS வரம்புடன் சமநிலையானது</translation>
+    </message>
+    <message>
+        <source>Prefer smoothest video (may significantly increase latency)</source>
+        <translation>மென்மையான வீடியோவை விரும்புங்கள் (தாமதத்தை கணிசமாக அதிகரிக்கக்கூடும்)</translation>
+    </message>
+    <message>
+        <source>Stretch video to full-screen</source>
+        <translation>வீடியோவை முழுத் திரையில் நீட்டவும்</translation>
+    </message>
+    <message>
+        <source>Enable HDR (Experimental)</source>
+        <translation>HDR ஐ இயக்கவும் (சோதனை)</translation>
+    </message>
+    <message>
+        <source>Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</source>
+        <translation>விளையாட்டு மற்றும் பிசி சி.பீ.யூ அதை ஆதரிக்கும் போது ச்ட்ரீம் எச்டிஆர். எச்.டி.ஆருக்கு எச்.வி.சி முதன்மையான 10 குறியாக்க ஆதரவுடன் சி.பீ.யூ தேவைப்படுகிறது.</translation>
+    </message>
+    <message>
+        <source>Force full range video (Experimental)</source>
+        <translation>முழு வீச்சு வீடியோவை (சோதனை) கட்டாயப்படுத்துங்கள்</translation>
+    </message>
+    <message>
+        <source>This will cause loss of detail in light and dark areas if your device doesn't properly display full range video content.</source>
+        <translation>உங்கள் சாதனம் முழு அளவிலான வீடியோ உள்ளடக்கத்தை சரியாகக் காட்டாவிட்டால் இது ஒளி மற்றும் இருண்ட பகுதிகளில் விவரங்களை இழக்க நேரிடும்.</translation>
+    </message>
+    <message>
         <location filename="../gui/SettingsView.qml" line="13"/>
         <source>Settings</source>
         <translation>அமைப்புகள்</translation>
@@ -1191,6 +1239,278 @@
         <location filename="../gui/SettingsView.qml" line="1729"/>
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>தடுக்கப்பட்ட இணைப்புகளை தானாக கண்டறியவும் (பரிந்துரைக்கப்படுகிறது)</translation>
+    </message>
+    <message>
+        <source>Enable system equalizer support</source>
+        <translation>கணினி சமநிலை ஆதரவை இயக்கவும்</translation>
+    </message>
+    <message>
+        <source>Allows audio effects to function while streaming, but may increase audio latency</source>
+        <translation>ச்ட்ரீமிங்கின் போது ஆடியோ விளைவுகளை செயல்படுத்த அனுமதிக்கிறது, ஆனால் ஆடியோ தாமதத்தை அதிகரிக்கக்கூடும்</translation>
+    </message>
+    <message>
+        <source>Emulate gamepad motion sensor support</source>
+        <translation>கேம்பேட் மோசன் சென்சார் ஆதரவைப் பின்பற்றுங்கள்</translation>
+    </message>
+    <message>
+        <source>Allow use of gamepad motion sensors</source>
+        <translation>கேம்பேட் மோசன் சென்சார்களைப் பயன்படுத்த அனுமதிக்கவும்</translation>
+    </message>
+    <message>
+        <source>Enables supported hosts to request motion sensor data when emulating a gamepad with motion sensors. Disabling may slightly reduce power and network usage if motion sensors are not being used in game.</source>
+        <translation>இயக்க சென்சார்களுடன் ஒரு கேம்பேட்டை பின்பற்றும்போது இயக்க சென்சார் தரவைக் கோர உதவி ஓச்ட்களை இயக்குகிறது. இயக்க சென்சார்கள் விளையாட்டில் பயன்படுத்தப்படாவிட்டால், முடக்குவது ஆற்றல் மற்றும் பிணைய பயன்பாட்டை சற்று குறைக்கலாம்.</translation>
+    </message>
+    <message>
+        <source>Always control mouse with touchpad</source>
+        <translation>டச்பேட் மூலம் எப்போதும் சுட்டியைக் கட்டுப்படுத்தவும்</translation>
+    </message>
+    <message>
+        <source>Forces gamepad touchpad input to control the host mouse, even when emulating a gamepad with a touchpad.</source>
+        <translation>ஒரு கேம்பேட்டை ஒரு டச்பேட் மூலம் பின்பற்றும்போது கூட, புரவலன் சுட்டியைக் கட்டுப்படுத்த கேம்பேட் டச்பேட் உள்ளீட்டை கட்டாயப்படுத்துகிறது.</translation>
+    </message>
+    <message>
+        <source>Emulate rumble support with vibration</source>
+        <translation>அதிர்வுடன் ரம்பிள் ஆதரவைப் பின்பற்றுங்கள்</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble if your gamepad does not support it</source>
+        <translation>உங்கள் கேம்பேட் அதை ஆதரிக்கவில்லை என்றால் ரம்பிளைப் பின்பற்ற உங்கள் சாதனத்தை அதிர்வுறும்</translation>
+    </message>
+    <message>
+        <source>Adjust emulated rumble intensity</source>
+        <translation>முன்மாதிரியான ரம்பிள் தீவிரத்தை சரிசெய்யவும்</translation>
+    </message>
+    <message>
+        <source>Enable vibration</source>
+        <translation>அதிர்வுகளை இயக்கவும்</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble for the on-screen controls</source>
+        <translation>திரையில் கட்டுப்பாடுகளுக்கு ரம்பிளைப் பின்பற்ற உங்கள் சாதனத்தை அதிர்வுறும்</translation>
+    </message>
+    <message>
+        <source>Xbox 360/One USB gamepad driver</source>
+        <translation>எக்ச்பாக்ச் 360/ஒரு யூ.எச்.பி கேம்பேட் இயக்கி</translation>
+    </message>
+    <message>
+        <source>Enables a built-in USB driver for devices without native Xbox controller support</source>
+        <translation>சொந்த எக்ச்பாக்ச் கட்டுப்படுத்தி உதவி இல்லாத சாதனங்களுக்கான உள்ளமைக்கப்பட்ட யூ.எச்.பி டிரைவரை இயக்குகிறது</translation>
+    </message>
+    <message>
+        <source>Override native Xbox gamepad support</source>
+        <translation>சொந்த எக்ச்பாக்ச் கேம்பேட் ஆதரவை மேலெழுதவும்</translation>
+    </message>
+    <message>
+        <source>Use Moonbeam's USB driver for all supported gamepads, even if native Xbox controller support is present</source>
+        <translation>சொந்த எக்ச்பாக்ச் கட்டுப்படுத்தி உதவி இருந்தாலும், அனைத்து ஆதரிக்கப்பட்ட கேம்பேட்களுக்கும் மூன்லைட்டின் யூ.எச்.பி டிரைவரைப் பயன்படுத்தவும்</translation>
+    </message>
+    <message>
+        <source>Video resolution</source>
+        <translation>வீடியோ தீர்மானம்</translation>
+    </message>
+    <message>
+        <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+        <translation>பட தெளிவை மேம்படுத்த அதிகரிக்கவும். குறைந்த இறுதி சாதனங்கள் மற்றும் மெதுவான நெட்வொர்க்குகளில் சிறந்த செயல்திறனுக்கான குறைவு.</translation>
+    </message>
+    <message>
+        <source>Video frame rate</source>
+        <translation>வீடியோ பிரேம் வீதம்</translation>
+    </message>
+    <message>
+        <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
+        <translation>மென்மையான வீடியோ ச்ட்ரீமுக்கு அதிகரிப்பு. கீழ் இறுதியில் சாதனங்களில் சிறந்த செயல்திறனைக் குறைத்தல்.</translation>
+    </message>
+    <message>
+        <source>Video bitrate</source>
+        <translation>வீடியோ பிட்ரேட்</translation>
+    </message>
+    <message>
+        <source>Increase for better image quality. Decrease to improve performance on slower connections.</source>
+        <translation>சிறந்த பட தரத்திற்கு அதிகரிக்கவும். மெதுவான இணைப்புகளில் செயல்திறனை மேம்படுத்த குறைவு.</translation>
+    </message>
+    <message>
+        <source>Video frame pacing</source>
+        <translation>வீடியோ பிரேம் வேகக்கட்டுப்பாடு</translation>
+    </message>
+    <message>
+        <source>Specify how to balance video latency and smoothness</source>
+        <translation>வீடியோ நேரந்தவறுகை மற்றும் மென்மையை எவ்வாறு சமநிலைப்படுத்துவது என்பதைக் குறிப்பிடவும்</translation>
+    </message>
+    <message>
+        <source>Surround sound configuration</source>
+        <translation>ஒலி உள்ளமைவை சரவுண்ட் செய்யுங்கள்</translation>
+    </message>
+    <message>
+        <source>Enable 5.1 or 7.1 surround sound for home-theater systems</source>
+        <translation>வீட்டு-தியேட்டர் அமைப்புகளுக்கு 5.1 அல்லது 7.1 சரவுண்ட் ஒலியை இயக்கவும்</translation>
+    </message>
+    <message>
+        <source>Optimize game settings</source>
+        <translation>விளையாட்டு அமைப்புகளை மேம்படுத்தவும்</translation>
+    </message>
+    <message>
+        <source>Allow GFE to modify game settings for optimal streaming</source>
+        <translation>உகந்த ச்ட்ரீமிங்கிற்கான விளையாட்டு அமைப்புகளை மாற்ற GFE ஐ அனுமதிக்கவும்</translation>
+    </message>
+    <message>
+        <source>Play audio on PC</source>
+        <translation>கணினியில் ஆடியோ இயக்கவும்</translation>
+    </message>
+    <message>
+        <source>Play audio from the computer and this device</source>
+        <translation>கணினி மற்றும் இந்த சாதனத்திலிருந்து ஆடியோவை இயக்கவும்</translation>
+    </message>
+    <message>
+        <source>Enable Picture-in-Picture observer mode</source>
+        <translation>படம்-இன்-பட பார்வையாளர் பயன்முறையை இயக்கவும்</translation>
+    </message>
+    <message>
+        <source>Language to use for Moonbeam</source>
+        <translation>நிலவொளிக்கு பயன்படுத்த மொழி</translation>
+    </message>
+    <message>
+        <source>Use small box art</source>
+        <translation>சிறிய பெட்டி கலையைப் பயன்படுத்தவும்</translation>
+    </message>
+    <message>
+        <source>Smaller box art in the app grid allows more apps to be visible on screen</source>
+        <translation>பயன்பாட்டு கட்டத்தில் உள்ள சிறிய பெட்டி கலை மேலும் பயன்பாடுகள் திரையில் காண அனுமதிக்கிறது</translation>
+    </message>
+    <message>
+        <source>Use the touchscreen as a trackpad</source>
+        <translation>தொடுதிரையை டிராக்பேடாகப் பயன்படுத்தவும்</translation>
+    </message>
+    <message>
+        <source>If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</source>
+        <translation>இயக்கப்பட்டால், தொடுதிரை டிராக்பேட் போல செயல்படுகிறது. முடக்கப்பட்டால், தொடுதிரை மவுச் கர்சரை நேரடியாக கட்டுப்படுத்துகிறது.</translation>
+    </message>
+    <message>
+        <source>Enable back and forward mouse buttons</source>
+        <translation>பின் மற்றும் முன்னோக்கி சுட்டி பொத்தான்களை இயக்கவும்</translation>
+    </message>
+    <message>
+        <source>Enabling this option may break right clicking on some buggy devices</source>
+        <translation>இந்த விருப்பத்தை இயக்குவது சில தரமற்ற சாதனங்களில் வலது சொடுக்கு செய்வதை உடைக்கக்கூடும்</translation>
+    </message>
+    <message>
+        <source>Remote desktop mouse mode</source>
+        <translation>தொலைநிலை டெச்க்டாப் மவுச் பயன்முறை</translation>
+    </message>
+    <message>
+        <source>This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</source>
+        <translation>இது தொலைநிலை டெச்க்டாப் பயன்பாட்டிற்கு சுட்டி முடுக்கம் இயற்கையாகவே செயல்படக்கூடும், ஆனால் இது பல விளையாட்டுகளுடன் பொருந்தாது.</translation>
+    </message>
+    <message>
+        <source>Adjust analog stick deadzone</source>
+        <translation>அனலாக் ச்டிக் டெட்சோனை சரிசெய்யவும்</translation>
+    </message>
+    <message>
+        <source>Note: Some games can enforce a larger deadzone than what Moonbeam is configured to use.</source>
+        <translation>குறிப்பு: சில விளையாட்டுகள் மூன்லைட் பயன்படுத்த கட்டமைக்கப்பட்டதை விட பெரிய டெட் சோனை செயல்படுத்த முடியும்.</translation>
+    </message>
+    <message>
+        <source>Automatic gamepad presence detection</source>
+        <translation>தானியங்கி கேம்பேட் இருப்பு கண்டறிதல்</translation>
+    </message>
+    <message>
+        <source>Unchecking this option forces a gamepad to always be present</source>
+        <translation>இந்த விருப்பத்தைத் தேர்வுசெய்வது ஒரு கேம்பேட் எப்போதும் இருக்கும்படி கட்டாயப்படுத்துகிறது</translation>
+    </message>
+    <message>
+        <source>Mouse emulation via gamepad</source>
+        <translation>கேம்பேட் வழியாக சுட்டி எமுலேசன்</translation>
+    </message>
+    <message>
+        <source>Long pressing the Start button will switch the gamepad into mouse mode</source>
+        <translation>தொடக்க பொத்தானை நீண்ட நேரம் அழுத்துவது கேம்பேட்டை சுட்டி பயன்முறையில் மாற்றும்</translation>
+    </message>
+    <message>
+        <source>Use an analog stick to scroll</source>
+        <translation>உருட்ட ஒரு அனலாக் குச்சியைப் பயன்படுத்தவும்</translation>
+    </message>
+    <message>
+        <source>Select an analog stick to scroll when in mouse emulation mode</source>
+        <translation>சுட்டி எமுலேசன் பயன்முறையில் இருக்கும்போது உருட்ட ஒரு அனலாக் குச்சியைத் தேர்ந்தெடுக்கவும்</translation>
+    </message>
+    <message>
+        <source>Amplify or reduce the vibration intensity on your device</source>
+        <translation>உங்கள் சாதனத்தில் அதிர்வு தீவிரத்தை பெருக்கவும் அல்லது குறைக்கவும்</translation>
+    </message>
+    <message>
+        <source>Flip face buttons</source>
+        <translation>முகம் பொத்தான்களை புரட்டவும்</translation>
+    </message>
+    <message>
+        <source>Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</source>
+        <translation>கேம்பேடுகள் மற்றும் திரையில் கட்டுப்பாடுகளுக்கு முக பொத்தான்கள் A/B மற்றும் X/y ஐ மாற்றுகின்றன</translation>
+    </message>
+    <message>
+        <source>Show on-screen controls</source>
+        <translation>திரை கட்டுப்பாடுகளைக் காட்டுங்கள்</translation>
+    </message>
+    <message>
+        <source>Show virtual controller overlay on touchscreen</source>
+        <translation>தொடுதிரையில் மெய்நிகர் கட்டுப்படுத்தி மேலடுக்கைக் காட்டு</translation>
+    </message>
+    <message>
+        <source>Only show L3 and R3</source>
+        <translation>L3 மற்றும் R3 ஐ மட்டுமே காட்டு</translation>
+    </message>
+    <message>
+        <source>Hide all virtual buttons except L3 and R3</source>
+        <translation>L3 மற்றும் R3 தவிர அனைத்து மெய்நிகர் பொத்தான்களையும் மறைக்கவும்</translation>
+    </message>
+    <message>
+        <source>Change opacity</source>
+        <translation>ஒளிபுகாநிலையை மாற்றவும்</translation>
+    </message>
+    <message>
+        <source>Make the on-screen controls more/less transparent</source>
+        <translation>ஆன்-ச்கிரீன் கட்டுப்பாடுகளை மேலும்/குறைவாக வெளிப்படையானதாக ஆக்குங்கள்</translation>
+    </message>
+    <message>
+        <source>Clear saved on-screen controls layout</source>
+        <translation>தெளிவான சேமிக்கப்பட்ட திரை கட்டுப்பாடுகள் தளவமைப்பு</translation>
+    </message>
+    <message>
+        <source>Resets all on-screen controls to their default size and position</source>
+        <translation>அனைத்து திரை கட்டுப்பாடுகளையும் அவற்றின் இயல்புநிலை அளவு மற்றும் நிலைக்கு மீட்டமைக்கிறது</translation>
+    </message>
+    <message>
+        <source>Unlock all possible frame rates</source>
+        <translation>சாத்தியமான அனைத்து பிரேம் விகிதங்களையும் திறக்கவும்</translation>
+    </message>
+    <message>
+        <source>Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can't support it</source>
+        <translation>90 அல்லது 120 FPS இல் ச்ட்ரீமிங் செய்வது உயர்நிலை சாதனங்களில் தாமதத்தைக் குறைக்கலாம், ஆனால் அதை ஆதரிக்க முடியாத சாதனங்களில் பின்னடைவு அல்லது உறுதியற்ற தன்மையை ஏற்படுத்தும்</translation>
+    </message>
+    <message>
+        <source>Change codec settings</source>
+        <translation>கோடெக் அமைப்புகளை மாற்றவும்</translation>
+    </message>
+    <message>
+        <source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source>
+        <translation>உங்கள் சாதனம் ஆதரித்தால் புதிய கோடெக்குகள் வீடியோ அலைவரிசை தேவைகளை குறைக்கலாம். புரவலன் மென்பொருள் அல்லது சி.பீ.யால் ஆதரிக்கப்படாவிட்டால் கோடெக் தேர்வுகள் புறக்கணிக்கப்படலாம்.</translation>
+    </message>
+    <message>
+        <source>Disable warning messages</source>
+        <translation>எச்சரிக்கை செய்திகளை முடக்கு</translation>
+    </message>
+    <message>
+        <source>Disable on-screen connection warning messages while streaming</source>
+        <translation>ச்ட்ரீமிங் செய்யும் போது திரை இணைப்பு எச்சரிக்கை செய்திகளை முடக்கு</translation>
+    </message>
+    <message>
+        <source>Display real-time stream performance information while streaming</source>
+        <translation>ச்ட்ரீமிங் செய்யும் போது நிகழ்நேர ச்ட்ரீம் செயல்திறன் தகவலைக் காண்பி</translation>
+    </message>
+    <message>
+        <source>Show latency message after streaming</source>
+        <translation>ச்ட்ரீமிங்கிற்குப் பிறகு நேரந்தவறுகை செய்தியைக் காட்டு</translation>
+    </message>
+    <message>
+        <source>Display a latency information message after the stream ends</source>
+        <translation>ச்ட்ரீம் முடிந்ததும் ஒரு தாமத செய்தி செய்தியைக் காண்பி</translation>
     </message>
 </context>
 <context>

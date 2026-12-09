@@ -265,6 +265,15 @@ void SdlInputHandler::handleKeyEvent(SDL_KeyboardEvent* event)
     }
     else {
         switch (event->keysym.scancode) {
+            case SDL_SCANCODE_VOLUMEUP:
+            case SDL_SCANCODE_VOLUMEDOWN:
+            case SDL_SCANCODE_AUDIOMUTE:
+            case SDL_SCANCODE_MUTE:
+                if (!m_VolumeKeysToHost) return;
+                keyCode = event->keysym.scancode == SDL_SCANCODE_VOLUMEUP ? 0xAF :
+                          event->keysym.scancode == SDL_SCANCODE_VOLUMEDOWN ? 0xAE : 0xAD;
+                modifiers |= MODIFIER_EXTENDED;
+                break;
             case SDL_SCANCODE_BACKSPACE:
                 keyCode = 0x08;
                 break;

@@ -44,69 +44,58 @@ if /I "%BUILD_CONFIG%"=="debug" (
     )
 )
 
-rem Locate qmake and determine if we're using qmake.exe or (host-)qmake.bat
-rem (host-)qmake.bat is an ARM64 forwarder to the x64 version of qmake.exe
-where /q qmake.bat
-if !ERRORLEVEL! EQU 0 (
-    set QMAKE_CMD=call qmake.bat
-) else (
-    where /q host-qmake.bat
-    if !ERRORLEVEL! EQU 0 (
-        set QMAKE_CMD=call host-qmake.bat
-    ) else (
-        where /q qmake.exe
-        if !ERRORLEVEL! EQU 0 (
-            set QMAKE_CMD=qmake.exe
-        ) else (
-            echo Unable to find QMake. Did you add Qt bins to your PATH?
-            goto Error
-        )
-    )
+rem Resolve the command and architecture from the same Qt installation.
+set "QMAKE_PATH="
+for /F "delims=" %%i in ('where qmake 2^>nul') do if not defined QMAKE_PATH set "QMAKE_PATH=%%i"
+if not defined QMAKE_PATH (
+    for /F "delims=" %%i in ('where host-qmake.bat 2^>nul') do if not defined QMAKE_PATH set "QMAKE_PATH=%%i"
 )
-
-rem Find Qt path to determine our architecture
-for /F %%i in ('where qmake') do set QT_PATH=%%i
-
-rem Strip the qmake filename off the end to get the Qt bin directory itself
-set QT_PATH=%QT_PATH:\qmake.exe=%
-set QT_PATH=%QT_PATH:\qmake.bat=%
-set QT_PATH=%QT_PATH:\qmake.cmd=%
+if not defined QMAKE_PATH (
+    echo Unable to find qmake. Add the target Qt bin directory to PATH.
+    exit /b 1
+)
+for %%i in ("%QMAKE_PATH%") do set "QT_PATH=%%~dpi"
+set "QT_PATH=%QT_PATH:~0,-1%"
 
 echo QT_PATH=%QT_PATH%
-if not x%QT_PATH:_arm64=%==x%QT_PATH% (
+if /I not "%QT_PATH:_arm64=%"=="%QT_PATH%" (
     set ARCH=arm64
 
     rem Replace the _arm64 suffix with _64 to get the x64 bin path
     set HOSTBIN_PATH=%QT_PATH:_arm64=_64%
     echo HOSTBIN_PATH=!HOSTBIN_PATH!
 
-    if exist %QT_PATH%\host-qtpaths.bat (
+    if exist "%QT_PATH%\host-qtpaths.bat" (
         echo Using windeployqt.exe from HOSTBIN_PATH
-        set WINDEPLOYQT_CMD=!HOSTBIN_PATH!\windeployqt.exe --qtpaths %QT_PATH%\host-qtpaths.bat
+        set WINDEPLOYQT_CMD="!HOSTBIN_PATH!\windeployqt.exe" --qtpaths "%QT_PATH%\host-qtpaths.bat"
     ) else (
-        if exist %QT_PATH%\windeployqt.exe (
+        if exist "%QT_PATH%\windeployqt.exe" (
             echo Using windeployqt.exe from QT_PATH
-            set WINDEPLOYQT_CMD=windeployqt.exe
+            set WINDEPLOYQT_CMD="%QT_PATH%\windeployqt.exe"
         ) else (
             echo Using windeployqt.exe from HOSTBIN_PATH
-            set WINDEPLOYQT_CMD=!HOSTBIN_PATH!\windeployqt.exe --qtpaths %QT_PATH%\qtpaths.bat
+            set WINDEPLOYQT_CMD="!HOSTBIN_PATH!\windeployqt.exe" --qtpaths "%QT_PATH%\qtpaths.bat"
         )
     )
 ) else (
-    if not x%QT_PATH:_64=%==x%QT_PATH% (
+    if /I not "%QT_PATH:_64=%"=="%QT_PATH%" (
         set ARCH=x64
-        set WINDEPLOYQT_CMD=windeployqt.exe
+        set WINDEPLOYQT_CMD="%QT_PATH%\windeployqt.exe"
     ) else (
-        if not x%QT_PATH:msvc=%==x%QT_PATH% (
+        if /I not "%QT_PATH:msvc=%"=="%QT_PATH%" (
             set ARCH=x86
-            set WINDEPLOYQT_CMD=windeployqt.exe
+            set WINDEPLOYQT_CMD="%QT_PATH%\windeployqt.exe"
         ) else (
             echo Unable to determine Qt architecture
-            goto Error
+            exit /b 1
         )
     )
 )
 
+if not "%~2"=="" if /I not "%~2"=="%ARCH%" (
+    echo Requested %~2 but the active Qt installation targets %ARCH%.
+    exit /b 1
+)
 echo Detected target architecture: %ARCH%
 
 set BUILD_ROOT=%cd%\build
@@ -166,7 +155,7 @@ set LDFLAGS=/LTCG
 
 echo Configuring the project
 pushd %BUILD_FOLDER%
-%QMAKE_CMD% %SOURCE_ROOT%\moonlight-qt.pro
+call "%QMAKE_PATH%" "%SOURCE_ROOT%\moonbeam.pro"
 if !ERRORLEVEL! NEQ 0 goto Error
 popd
 
@@ -191,7 +180,7 @@ if !ERRORLEVEL! EQU 0 (
     )
 )
 
-echo Compiling Moonlight in %BUILD_CONFIG% configuration
+echo Compiling Moonbeam in %BUILD_CONFIG% configuration
 pushd %BUILD_FOLDER%
 !JOM_CMD! %BUILD_CONFIG%
 if !ERRORLEVEL! NEQ 0 goto Error
@@ -204,12 +193,12 @@ for /r "%BUILD_FOLDER%" %%f in (*.pdb) do (
 )
 copy %SOURCE_ROOT%\libs\windows\lib\%ARCH%\*.pdb %SYMBOLS_FOLDER%
 if !ERRORLEVEL! NEQ 0 goto Error
-7z a %SYMBOLS_FOLDER%\MoonlightDebuggingSymbols-%ARCH%-%VERSION%.zip %SYMBOLS_FOLDER%\*.pdb
+7z a %SYMBOLS_FOLDER%\MoonbeamDebuggingSymbols-%ARCH%-%VERSION%.zip %SYMBOLS_FOLDER%\*.pdb
 if !ERRORLEVEL! NEQ 0 goto Error
 
 if "%ML_SYMBOL_STORE%" NEQ "" (
     echo Publishing PDBs to symbol store: %ML_SYMBOL_STORE%
-    symstore add /f %SYMBOLS_FOLDER%\*.pdb /s %ML_SYMBOL_STORE% /t Moonlight
+    symstore add /f %SYMBOLS_FOLDER%\*.pdb /s %ML_SYMBOL_STORE% /t Moonbeam
     if !ERRORLEVEL! NEQ 0 goto Error
 ) else (
     if "%MUST_DEPLOY_SYMBOLS%"=="1" (
@@ -220,7 +209,7 @@ if "%ML_SYMBOL_STORE%" NEQ "" (
 
 if "%ML_SYMBOL_ARCHIVE%" NEQ "" (
     echo Copying PDB ZIP to symbol archive: %ML_SYMBOL_ARCHIVE%
-    copy %SYMBOLS_FOLDER%\MoonlightDebuggingSymbols-%ARCH%-%VERSION%.zip %ML_SYMBOL_ARCHIVE%
+    copy %SYMBOLS_FOLDER%\MoonbeamDebuggingSymbols-%ARCH%-%VERSION%.zip %ML_SYMBOL_ARCHIVE%
     if !ERRORLEVEL! NEQ 0 goto Error
 ) else (
     if "%MUST_DEPLOY_SYMBOLS%"=="1" (
@@ -256,7 +245,7 @@ if not x%QT_PATH:\5.=%==x%QT_PATH% (
 )
 
 echo Deploying Qt dependencies
-%WINDEPLOYQT_CMD% --dir %DEPLOY_FOLDER% --%BUILD_CONFIG% --qmldir %SOURCE_ROOT%\app\gui --no-opengl-sw --no-compiler-runtime --no-sql %WINDEPLOYQT_ARGS% %BUILD_FOLDER%\app\%BUILD_CONFIG%\Moonlight.exe
+%WINDEPLOYQT_CMD% --dir %DEPLOY_FOLDER% --%BUILD_CONFIG% --qmldir %SOURCE_ROOT%\app\gui --no-opengl-sw --no-compiler-runtime --no-sql %WINDEPLOYQT_ARGS% %BUILD_FOLDER%\app\%BUILD_CONFIG%\Moonbeam.exe
 if !ERRORLEVEL! NEQ 0 goto Error
 
 echo Deleting unused files
@@ -276,7 +265,7 @@ del %DEPLOY_FOLDER%\icuuc.dll
 
 if "%SIGN%"=="1" (
     echo Signing deployed binaries
-    set FILES_TO_SIGN=%BUILD_FOLDER%\app\%BUILD_CONFIG%\Moonlight.exe
+    set FILES_TO_SIGN=%BUILD_FOLDER%\app\%BUILD_CONFIG%\Moonbeam.exe
     for /r "%DEPLOY_FOLDER%" %%f in (*.dll *.exe) do (
         set FILES_TO_SIGN=!FILES_TO_SIGN! %%f
     )
@@ -286,9 +275,9 @@ if "%SIGN%"=="1" (
 
 if "%ML_SYMBOL_STORE%" NEQ "" (
     echo Publishing binaries to symbol store: %ML_SYMBOL_STORE%
-    symstore add /r /f %DEPLOY_FOLDER%\*.* /s %ML_SYMBOL_STORE% /t Moonlight
+    symstore add /r /f %DEPLOY_FOLDER%\*.* /s %ML_SYMBOL_STORE% /t Moonbeam
     if !ERRORLEVEL! NEQ 0 goto Error
-    symstore add /r /f %BUILD_FOLDER%\app\%BUILD_CONFIG%\Moonlight.exe /s %ML_SYMBOL_STORE% /t Moonlight
+    symstore add /r /f %BUILD_FOLDER%\app\%BUILD_CONFIG%\Moonbeam.exe /s %ML_SYMBOL_STORE% /t Moonbeam
     if !ERRORLEVEL! NEQ 0 goto Error
 )
 
@@ -297,7 +286,7 @@ cmd /c "set VERSION= && msbuild -Restore %SOURCE_ROOT%\wix\Moonlight\Moonlight.w
 if !ERRORLEVEL! NEQ 0 goto Error
 
 echo Copying application binary to deployment directory
-copy %BUILD_FOLDER%\app\%BUILD_CONFIG%\Moonlight.exe %DEPLOY_FOLDER%
+copy %BUILD_FOLDER%\app\%BUILD_CONFIG%\Moonbeam.exe %DEPLOY_FOLDER%
 if !ERRORLEVEL! NEQ 0 goto Error
 
 echo Building portable package
@@ -313,15 +302,15 @@ if defined CI_VERSION (
     echo. > %DEPLOY_FOLDER%\portable.dat.inactive
     if !ERRORLEVEL! NEQ 0 goto Error
 ) else (
-    rem This file tells Moonlight that it's a portable installation
+    rem This file tells Moonbeam that it's a portable installation
     echo. > %DEPLOY_FOLDER%\portable.dat
     if !ERRORLEVEL! NEQ 0 goto Error
 )
 
-7z a %INSTALLER_FOLDER%\MoonlightPortable-%ARCH%-%VERSION%.zip %DEPLOY_FOLDER%\*
+7z a %INSTALLER_FOLDER%\MoonbeamPortable-%ARCH%-%VERSION%.zip %DEPLOY_FOLDER%\*
 if !ERRORLEVEL! NEQ 0 goto Error
 
-echo Build successful for Moonlight v%VERSION% %ARCH% binaries!
+echo Build successful for Moonbeam v%VERSION% %ARCH% binaries!
 exit /b 0
 
 :Error

@@ -2,10 +2,10 @@ QT += core quick network quickcontrols2 svg
 CONFIG += c++17
 
 unix:!macx {
-    TARGET = moonlight
+    TARGET = moonbeam
 } else {
     # On macOS, this is the name displayed in the global menu bar
-    TARGET = Moonlight
+    TARGET = Moonbeam
 }
 
 include(../globaldefs.pri)
@@ -36,6 +36,8 @@ DEFINES += QT_DEPRECATED_WARNINGS
 DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 win32 {
+    CONFIG += c++20
+    LIBS += -lruntimeobject
     !exists($$PWD/../libs/windows) {
         error("Missing dependencies. Please run 'powershell .\setup-deps.ps1' to fetch prebuilt libraries.")
     }
@@ -186,11 +188,13 @@ SOURCES += \
     settings/mappingfetcher.cpp \
     settings/streamingpreferences.cpp \
     streaming/input/abstouch.cpp \
+    streaming/input/devicehaptics.cpp \
     streaming/input/gamepad.cpp \
     streaming/input/input.cpp \
     streaming/input/keyboard.cpp \
     streaming/input/mouse.cpp \
     streaming/input/reltouch.cpp \
+    streaming/streamcontrols.cpp \
     streaming/session.cpp \
     streaming/audio/audio.cpp \
     streaming/audio/renderers/sdlaud.cpp \
@@ -227,8 +231,11 @@ HEADERS += \
     cli/quitstream.h \
     cli/startstream.h \
     settings/streamingpreferences.h \
+    streaming/input/devicehaptics.h \
     streaming/input/input.h \
     streaming/session.h \
+    streaming/streamtelemetry.h \
+    settings/superscreen.h \
     streaming/audio/renderers/renderer.h \
     streaming/audio/renderers/sdl.h \
     gui/computermodel.h \
@@ -392,6 +399,9 @@ win32 {
     HEADERS += streaming/video/ffmpeg-renderers/dxutil.h
 }
 win32:!winrt {
+    DEFINES += HAVE_XAUDIO_EFFECTS
+    SOURCES += streaming/audio/renderers/xaudio.cpp
+    HEADERS += streaming/audio/renderers/xaudio.h
     message(DXVA2 and D3D11VA renderers selected)
 
     SOURCES += \
@@ -483,6 +493,9 @@ TRANSLATIONS += \
     languages/qml_et.ts \
     languages/qml_bg.ts \
     languages/qml_eo.ts \
+    languages/qml_ro.ts \
+    languages/qml_id.ts \
+    languages/qml_lv.ts \
     languages/qml_ta.ts
 
 # Additional import path used to resolve QML modules in Qt Creator's code model
@@ -536,8 +549,8 @@ unix:!macx: {
     desktop.files = deploy/linux/com.moonlight_stream.Moonlight.desktop
     desktop.path = $$PREFIX/$$DATADIR/applications/
 
-    icons.files = res/moonlight.svg
-    icons.path = $$PREFIX/$$DATADIR/icons/hicolor/scalable/apps/
+    icons.files = res/moonbeam.png
+    icons.path = $$PREFIX/$$DATADIR/icons/hicolor/512x512/apps/
 
     appstream.files = deploy/linux/com.moonlight_stream.Moonlight.appdata.xml
     appstream.path = $$PREFIX/$$DATADIR/metainfo/
@@ -546,9 +559,9 @@ unix:!macx: {
 }
 win32 {
     RC_ICONS = moonlight.ico
-    QMAKE_TARGET_COMPANY = Moonlight Game Streaming Project
-    QMAKE_TARGET_DESCRIPTION = Moonlight Game Streaming Client
-    QMAKE_TARGET_PRODUCT = Moonlight
+    QMAKE_TARGET_COMPANY = Moonbeam
+    QMAKE_TARGET_DESCRIPTION = Moonbeam Game Streaming Client
+    QMAKE_TARGET_PRODUCT = Moonbeam
 
     CONFIG -= embed_manifest_exe
     QMAKE_LFLAGS += /MANIFEST:embed /MANIFESTINPUT:$${PWD}/Moonlight.exe.manifest

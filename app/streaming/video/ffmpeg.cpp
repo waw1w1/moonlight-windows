@@ -492,6 +492,7 @@ bool FFmpegVideoDecoder::completeInitialization(const AVCodec* decoder, enum AVP
     }
 
     m_RequiredPixelFormat = requiredFormat;
+    m_RequestedColorRange = params->colorRange;
     m_OriginalVideoWidth = params->width;
     m_OriginalVideoHeight = params->height;
     m_StreamFps = params->frameRate;
@@ -719,7 +720,7 @@ bool FFmpegVideoDecoder::completeInitialization(const AVCodec* decoder, enum AVP
         }
 
         m_Pacer = new Pacer(m_FrontendRenderer, &m_ActiveWndVideoStats);
-        if (!m_Pacer->initialize(params->window, params->frameRate,
+        if (!m_Pacer->initialize(params->window, params->frameRate, params->preserveFrames,
                                  params->enableFramePacing || (params->enableVsync && (m_FrontendRenderer->getRendererAttributes() & RENDERER_ATTRIBUTE_FORCE_PACING)))) {
             return false;
         }
@@ -733,6 +734,7 @@ bool FFmpegVideoDecoder::completeInitialization(const AVCodec* decoder, enum AVP
             return false;
         }
 
+        Session::get()->telemetry.setDecoder(QString::fromLatin1(m_VideoDecoderCtx->codec->name) + " · " + QString::fromLatin1(m_BackendRenderer->getRendererName()));
         if (m_FrontendRenderer->getRendererType() != m_BackendRenderer->getRendererType()) {
             SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
                         "Renderer '%s' with '%s' backend chosen",
@@ -1965,7 +1967,7 @@ void FFmpegVideoDecoder::decoderThreadProc()
                     // Some decoders don't propagate color metadata from the bitstream,
                     // so we will try to guess it here if it was unset.
                     if (frame->color_range == AVCOL_RANGE_UNSPECIFIED) {
-                        switch (getDecoderColorRange()) {
+                        switch (m_RequestedColorRange) {
                         case COLOR_RANGE_LIMITED:
                             frame->color_range = AVCOL_RANGE_MPEG;
                             break;
@@ -2046,7 +2048,9 @@ void FFmpegVideoDecoder::decoderThreadProc()
                         // Count time in avcodec_send_packet() and avcodec_receive_frame()
                         // as time spent decoding. Also count time spent in the decode unit
                         // queue because that's directly caused by decoder latency.
-                        m_ActiveWndVideoStats.totalDecodeTimeUs += (LiGetMicroseconds() - du.enqueueTimeUs);
+                        auto durationUs = LiGetMicroseconds() - du.enqueueTimeUs;
+                        m_ActiveWndVideoStats.totalDecodeTimeUs += durationUs;
+                        Session::get()->telemetry.decoded(durationUs, isHardwareAccelerated());
 
                         // Store the presentation time (90 kHz timebase)
                         frame->pts = (int64_t)du.rtpTimestamp;
@@ -2121,6 +2125,8 @@ int FFmpegVideoDecoder::submitDecodeUnit(PDECODE_UNIT du)
         return DR_NEED_IDR;
     }
 
+    Session::get()->telemetry.received(m_LastFrameNumber ? du->frameNumber - m_LastFrameNumber - 1 : 0, du->frameHostProcessingLatency,
+                                       du->enqueueTimeUs - du->receiveTimeUs);
     if (!m_LastFrameNumber) {
         m_ActiveWndVideoStats.measurementStartUs = LiGetMicroseconds();
         m_LastFrameNumber = du->frameNumber;

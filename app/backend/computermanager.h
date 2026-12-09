@@ -10,6 +10,8 @@
 #include <qmdnsengine/service.h>
 #include <qmdnsengine/resolver.h>
 
+#include <atomic>
+#include <memory>
 #include <QThread>
 #include <QReadWriteLock>
 #include <QSettings>
@@ -231,9 +233,10 @@ public:
 
     QString generatePinString();
 
-    void pairHost(NvComputer* computer, QString pin);
+    void pairHost(NvComputer* computer, QString pin, std::shared_ptr<std::atomic_bool> cancellation = {});
 
-    void quitRunningApp(NvComputer* computer);
+    Q_INVOKABLE void confirmHostAction(QString uuid, bool unpair, int expectedApp);
+    void quitRunningApp(NvComputer* computer, int expectedApp = -1);
 
     QVector<NvComputer*> getComputers();
 
@@ -251,6 +254,7 @@ signals:
 
     void computerAddCompleted(QVariant success, QVariant detectedPortBlocking);
 
+    void hostActionCompleted(QString uuid, QString error);
     void quitAppCompleted(QVariant error);
 
 private slots:
@@ -261,6 +265,7 @@ private slots:
     void handleMdnsServiceResolved(MdnsPendingComputer* computer, QVector<QHostAddress>& addresses);
 
 private:
+    void runHostAction(QString uuid, bool unpair, int expectedApp, bool quitSegue);
     void saveHosts();
 
     void saveHost(NvComputer* computer);

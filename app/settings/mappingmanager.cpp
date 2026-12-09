@@ -12,6 +12,22 @@
 
 MappingFetcher* MappingManager::s_MappingFetcher;
 
+#ifdef Q_OS_WIN32
+void MappingManager::configureXboxUsbDriver(bool enabled, bool overrideNative)
+{
+    // SDL skips Xbox IG_ system interfaces in HIDAPI. The USB protocol drivers
+    // can therefore handle exposed 360 receivers and wired GIP interfaces
+    // without taking the standard XInput interface away from Windows.
+    SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_XBOX_360, enabled ? "1" : "0");
+    SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_XBOX_360_WIRELESS, enabled ? "1" : "0");
+    SDL_SetHint("SDL_JOYSTICK_HIDAPI_GIP", enabled ? "1" : "0");
+
+    // The Windows Raw Input driver can also decode the IG_ packets itself.
+    // Keep XInput correlation for guide buttons, independent triggers and rumble.
+    SDL_SetHint(SDL_HINT_JOYSTICK_RAWINPUT, enabled && overrideNative ? "1" : "0");
+}
+#endif
+
 MappingManager::MappingManager()
 {
     QSettings settings;

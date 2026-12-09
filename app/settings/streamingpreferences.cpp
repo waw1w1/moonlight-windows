@@ -122,33 +122,56 @@ void StreamingPreferences::reload()
     }
 #endif
 
-    width = settings.value(SER_WIDTH, 1920).toInt();
-    height = settings.value(SER_HEIGHT, 1080).toInt();
+    width = settings.value(SER_WIDTH, 1280).toInt();
+    height = settings.value(SER_HEIGHT, 720).toInt();
     fps = settings.value(SER_FPS, 60).toInt();
+    reduceRefreshRate = settings.value("video/reduceRefreshRate", false).toBool();
+    stretchVideo = settings.value("video/stretch", false).toBool();
+    fullRange = settings.value("fullRange", false).toBool();
     enableYUV444 = settings.value(SER_YUV444, false).toBool();
     bitrateKbps = settings.value(SER_BITRATE, getDefaultBitrate(width, height, fps, enableYUV444)).toInt();
+    unlockFps = settings.value("unlockfps", false).toBool();
     unlockBitrate = settings.value(SER_UNLOCK_BITRATE, false).toBool();
     autoAdjustBitrate = settings.value(SER_AUTOADJUSTBITRATE, true).toBool();
     enableVsync = settings.value(SER_VSYNC, true).toBool();
     gameOptimizations = settings.value(SER_GAMEOPTS, true).toBool();
+    muteHostOnExit = settings.value("muteHostOnExit", false).toBool();
     playAudioOnHost = settings.value(SER_HOSTAUDIO, false).toBool();
     multiController = settings.value(SER_MULTICONT, true).toBool();
     enableMdns = settings.value(SER_MDNS, true).toBool();
     quitAppAfter = settings.value(SER_QUITAPPAFTER, false).toBool();
     absoluteMouseMode = settings.value(SER_ABSMOUSEMODE, false).toBool();
-    absoluteTouchMode = settings.value(SER_ABSTOUCHMODE, true).toBool();
-    framePacing = settings.value(SER_FRAMEPACING, false).toBool();
+    volumeKeysToHost = settings.value("input/volumeKeysToHost", false).toBool();
+    absoluteTouchMode = settings.value(SER_ABSTOUCHMODE, false).toBool();
+    pacingMode = qBound(0, settings.value("pacingMode", settings.value(SER_FRAMEPACING, false).toBool() ? Balanced : LowestLatency).toInt(), 3);
     connectionWarnings = settings.value(SER_CONNWARNINGS, true).toBool();
     configurationWarnings = settings.value(SER_CONFWARNINGS, true).toBool();
     richPresence = settings.value(SER_RICHPRESENCE, true).toBool();
+    stickDeadzone = qBound(0, settings.value("input/stickDeadzone", 7).toInt(), 20);
+    scrollingStick = qBound(0, settings.value("input/scrollStick", 2).toInt(), 2);
+    mouseSideButtons = settings.value("input/sideButtons", false).toBool();
+    gamepadTouchpadMouse = settings.value("gamepadTouchpadMouse", false).toBool();
+    xboxUsbDriver = settings.value("xboxUsbDriver", true).toBool();
+    overrideXboxUsb = settings.value("overrideXboxUsb", false).toBool();
+    gamepadMotionSensors = settings.value("gamepadMotionSensors", true).toBool();
+    deviceMotionFallback = settings.value("deviceMotionFallback", false).toBool();
+    vibrateFallback = settings.value("vibrateFallback", false).toBool();
+    vibrateScreenGamepad = settings.value("vibrateScreenGamepad", true).toBool();
+    vibrateFallbackStrength = qBound(0, settings.value("vibrateFallbackStrength", 100).toInt(), 200);
     gamepadMouse = settings.value(SER_GAMEPADMOUSE, true).toBool();
     detectNetworkBlocking = settings.value(SER_DETECTNETBLOCKING, true).toBool();
+    systemEqualizer = settings.value("systemEqualizer", false).toBool();
+    showLatencyAfterStream = settings.value("showLatencyAfterStream", false).toBool();
     showPerformanceOverlay = settings.value(SER_SHOWPERFOVERLAY, false).toBool();
     packetSize = settings.value(SER_PACKETSIZE, 0).toInt();
     swapMouseButtons = settings.value(SER_SWAPMOUSEBUTTONS, false).toBool();
     muteOnFocusLoss = settings.value(SER_MUTEONFOCUSLOSS, false).toBool();
     backgroundGamepad = settings.value(SER_BACKGROUNDGAMEPAD, false).toBool();
     reverseScrollDirection = settings.value(SER_REVERSESCROLL, false).toBool();
+    islandF8 = settings.value("island/f8", false).toBool();
+    pipOnMinimize = settings.value("video/pipOnMinimize", false).toBool();
+    smallBoxArt = settings.value("ui/smallBoxArt", false).toBool();
+    islandStart = settings.value("island/start", false).toBool();
     swapFaceButtons = settings.value(SER_SWAPFACEBUTTONS, false).toBool();
     keepAwake = settings.value(SER_KEEPAWAKE, true).toBool();
     enableHdr = settings.value(SER_HDR, false).toBool();
@@ -313,6 +336,12 @@ QString StreamingPreferences::getSuffixFromLanguage(StreamingPreferences::Langua
         return "eo";
     case LANG_TA:
         return "ta";
+    case LANG_RO:
+        return "ro";
+    case LANG_ID:
+        return "id";
+    case LANG_LV:
+        return "lv";
     case LANG_AUTO:
     default:
         return QLocale::system().name();
@@ -327,26 +356,46 @@ void StreamingPreferences::save()
     settings.setValue(SER_HEIGHT, height);
     settings.setValue(SER_FPS, fps);
     settings.setValue(SER_BITRATE, bitrateKbps);
+    settings.setValue("unlockfps", unlockFps);
     settings.setValue(SER_UNLOCK_BITRATE, unlockBitrate);
     settings.setValue(SER_AUTOADJUSTBITRATE, autoAdjustBitrate);
     settings.setValue(SER_VSYNC, enableVsync);
     settings.setValue(SER_GAMEOPTS, gameOptimizations);
+    settings.setValue("muteHostOnExit", muteHostOnExit);
     settings.setValue(SER_HOSTAUDIO, playAudioOnHost);
     settings.setValue(SER_MULTICONT, multiController);
     settings.setValue(SER_MDNS, enableMdns);
     settings.setValue(SER_QUITAPPAFTER, quitAppAfter);
     settings.setValue(SER_ABSMOUSEMODE, absoluteMouseMode);
+    settings.setValue("input/volumeKeysToHost", volumeKeysToHost);
     settings.setValue(SER_ABSTOUCHMODE, absoluteTouchMode);
-    settings.setValue(SER_FRAMEPACING, framePacing);
+    settings.setValue("pacingMode", pacingMode);
+    settings.setValue(SER_FRAMEPACING, pacingMode != LowestLatency);
     settings.setValue(SER_CONNWARNINGS, connectionWarnings);
     settings.setValue(SER_CONFWARNINGS, configurationWarnings);
     settings.setValue(SER_RICHPRESENCE, richPresence);
+    settings.setValue("input/stickDeadzone", stickDeadzone);
+    settings.setValue("input/scrollStick", scrollingStick);
+    settings.setValue("input/sideButtons", mouseSideButtons);
+    settings.setValue("gamepadTouchpadMouse", gamepadTouchpadMouse);
+    settings.setValue("xboxUsbDriver", xboxUsbDriver);
+    settings.setValue("overrideXboxUsb", overrideXboxUsb);
+    settings.setValue("gamepadMotionSensors", gamepadMotionSensors);
+    settings.setValue("deviceMotionFallback", deviceMotionFallback);
+    settings.setValue("vibrateFallback", vibrateFallback);
+    settings.setValue("vibrateScreenGamepad", vibrateScreenGamepad);
+    settings.setValue("vibrateFallbackStrength", vibrateFallbackStrength);
     settings.setValue(SER_GAMEPADMOUSE, gamepadMouse);
     settings.setValue(SER_PACKETSIZE, packetSize);
     settings.setValue(SER_DETECTNETBLOCKING, detectNetworkBlocking);
+    settings.setValue("systemEqualizer", systemEqualizer);
+    settings.setValue("showLatencyAfterStream", showLatencyAfterStream);
     settings.setValue(SER_SHOWPERFOVERLAY, showPerformanceOverlay);
     settings.setValue(SER_AUDIOCFG, static_cast<int>(audioConfig));
     settings.setValue(SER_HDR, enableHdr);
+    settings.setValue("video/reduceRefreshRate", reduceRefreshRate);
+    settings.setValue("video/stretch", stretchVideo);
+    settings.setValue("fullRange", fullRange);
     settings.setValue(SER_YUV444, enableYUV444);
     settings.setValue(SER_VIDEOCFG, static_cast<int>(videoCodecConfig));
     settings.setValue(SER_VIDEODEC, static_cast<int>(videoDecoderSelection));
@@ -359,6 +408,10 @@ void StreamingPreferences::save()
     settings.setValue(SER_MUTEONFOCUSLOSS, muteOnFocusLoss);
     settings.setValue(SER_BACKGROUNDGAMEPAD, backgroundGamepad);
     settings.setValue(SER_REVERSESCROLL, reverseScrollDirection);
+    settings.setValue("island/f8", islandF8);
+    settings.setValue("video/pipOnMinimize", pipOnMinimize);
+    settings.setValue("ui/smallBoxArt", smallBoxArt);
+    settings.setValue("island/start", islandStart);
     settings.setValue(SER_SWAPFACEBUTTONS, swapFaceButtons);
     settings.setValue(SER_CAPTURESYSKEYS, captureSysKeysMode);
     settings.setValue(SER_KEEPAWAKE, keepAwake);
@@ -418,4 +471,27 @@ int StreamingPreferences::getDefaultBitrate(int width, int height, int fps, bool
     }
 
     return qRound(resolutionFactor * frameRateFactor) * 1000;
+}
+
+QVariantMap StreamingPreferences::screenControllerSettings() const
+{
+    QSettings settings;
+    settings.beginGroup("controller");
+    return {{"enabled", settings.value("enabled", false)}, {"compact", settings.value("compact", false)},
+            {"guide", settings.value("guide", true)}, {"opacity", settings.value("opacity", 90)}};
+}
+
+void StreamingPreferences::saveScreenControllerSettings(bool enabled, bool compact, bool guide, int opacity)
+{
+    QSettings settings;
+    settings.beginGroup("controller");
+    settings.setValue("enabled", enabled);
+    settings.setValue("compact", compact);
+    settings.setValue("guide", guide);
+    settings.setValue("opacity", qBound(0, opacity, 100));
+}
+
+void StreamingPreferences::resetScreenControllerLayout()
+{
+    QSettings().remove("controller/layout");
 }

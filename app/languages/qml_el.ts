@@ -667,6 +667,18 @@
 <context>
     <name>SettingsView</name>
     <message>
+        <source>Stretch video to full-screen</source>
+        <translation>Επέκταση βίντεο σε πλήρη οθόνη</translation>
+    </message>
+    <message>
+        <source>Enable HDR (Experimental)</source>
+        <translation>Ενεργοποίηση HDR (πειραματικό)</translation>
+    </message>
+    <message>
+        <source>Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</source>
+        <translation>Μεταδώστε HDR όταν το παιχνίδι και η GPU του υπολογιστή το υποστηρίζουν. Το HDR απαιτεί GPU της σειράς GTX 1000 ή νεότερη.</translation>
+    </message>
+    <message>
         <location filename="../gui/SettingsView.qml" line="13"/>
         <source>Settings</source>
         <translation>Ρυθμίσεις</translation>
@@ -1191,6 +1203,214 @@
         <location filename="../gui/SettingsView.qml" line="1729"/>
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>Αυτόματος εντοπισμός αποκλεισμένων συνδέσεων (Συνιστάται)</translation>
+    </message>
+    <message>
+        <source>Emulate rumble support with vibration</source>
+        <translation>Μιμηθείτε την υποστήριξη rumble με δόνηση</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble if your gamepad does not support it</source>
+        <translation>Δονεί τη συσκευή σας για να μιμηθεί το rumble αν το gamepad σας δεν το υποστηρίζει</translation>
+    </message>
+    <message>
+        <source>Enable vibration</source>
+        <translation>Ενεργοποίηση δόνησης</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble for the on-screen controls</source>
+        <translation>Δονεί τη συσκευή σας για να μιμηθεί το rumble για τα χειριστήρια στην οθόνη</translation>
+    </message>
+    <message>
+        <source>Xbox 360/One USB gamepad driver</source>
+        <translation>Πρόγραμμα οδήγησης για Xbox 360/One USB gamepad</translation>
+    </message>
+    <message>
+        <source>Enables a built-in USB driver for devices without native Xbox controller support</source>
+        <translation>Ενεργοποιεί ένα ενσωματωμένο πρόγραμμα οδήγησης USB για συσκευές χωρίς εγγενή υποστήριξη χειριστηρίου Xbox</translation>
+    </message>
+    <message>
+        <source>Override native Xbox gamepad support</source>
+        <translation>Παράκαμψη εγγενούς υποστήριξης του Xbox gamepad</translation>
+    </message>
+    <message>
+        <source>Use Moonbeam's USB driver for all supported gamepads, even if native Xbox controller support is present</source>
+        <translation>Χρησιμοποιήστε το πρόγραμμα οδήγησης USB του Moonbeam για όλα τα υποστηριζόμενα gamepad, ακόμα και αν υπάρχει υποστήριξη εγγενούς ελεγκτή Xbox</translation>
+    </message>
+    <message>
+        <source>Video resolution</source>
+        <translation>Ανάλυση βίντεο</translation>
+    </message>
+    <message>
+        <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+        <translation>Αυξήστε για να βελτιώσετε την ευκρίνεια της εικόνας. Μειώστε για καλύτερη απόδοση σε συσκευές χαμηλότερων επιδόσεων και σε πιο αργά δίκτυα.</translation>
+    </message>
+    <message>
+        <source>Video frame rate</source>
+        <translation>Ρυθμός καρέ βίντεο</translation>
+    </message>
+    <message>
+        <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
+        <translation>Αύξηση για πιο ομαλή ροή βίντεο. Μειώστε για καλύτερες επιδόσεις σε συσκευές χαμηλότερων προδιαγραφών.</translation>
+    </message>
+    <message>
+        <source>Video bitrate</source>
+        <translation>Ρυθμός bit βίντεο</translation>
+    </message>
+    <message>
+        <source>Increase for better image quality. Decrease to improve performance on slower connections.</source>
+        <translation>Αυξήστε για καλύτερη ποιότητα εικόνας. Μείωση για τη βελτίωση των επιδόσεων σε πιο αργές συνδέσεις.</translation>
+    </message>
+    <message>
+        <source>Surround sound configuration</source>
+        <translation>Ρύθμιση παραμέτρων ήχου surround</translation>
+    </message>
+    <message>
+        <source>Enable 5.1 or 7.1 surround sound for home-theater systems</source>
+        <translation>Ενεργοποίηση ήχου surround 5.1 ή 7.1 για συστήματα οικιακού κινηματογράφου</translation>
+    </message>
+    <message>
+        <source>Optimize game settings</source>
+        <translation>Βελτιστοποίηση ρυθμίσεων παιχνιδιού</translation>
+    </message>
+    <message>
+        <source>Allow GFE to modify game settings for optimal streaming</source>
+        <translation>Επιτρέψτε στη GFE να τροποποιήσει τις ρυθμίσεις του παιχνιδιού για βέλτιστη ροή</translation>
+    </message>
+    <message>
+        <source>Play audio on PC</source>
+        <translation>Αναπαραγωγή ήχου στον υπολογιστή</translation>
+    </message>
+    <message>
+        <source>Play audio from the computer and this device</source>
+        <translation>Αναπαραγωγή ήχου από τον υπολογιστή και αυτή τη συσκευή</translation>
+    </message>
+    <message>
+        <source>Enable Picture-in-Picture observer mode</source>
+        <translation>Ενεργοποίηση της λειτουργίας παρατηρητή εικόνας μέσα σε εικόνα</translation>
+    </message>
+    <message>
+        <source>Language to use for Moonbeam</source>
+        <translation>Γλώσσα που χρησιμοποιείται για το Moonbeam</translation>
+    </message>
+    <message>
+        <source>Use small box art</source>
+        <translation>Χρησιμοποιήστε μικρά κουτιά</translation>
+    </message>
+    <message>
+        <source>Smaller box art in the app grid allows more apps to be visible on screen</source>
+        <translation>Το μικρότερο box art στο πλέγμα εφαρμογών επιτρέπει σε περισσότερες εφαρμογές να είναι ορατές στην οθόνη</translation>
+    </message>
+    <message>
+        <source>Use the touchscreen as a trackpad</source>
+        <translation>Χρήση της οθόνης αφής ως trackpad</translation>
+    </message>
+    <message>
+        <source>If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</source>
+        <translation>Εάν είναι ενεργοποιημένη, η οθόνη αφής λειτουργεί σαν trackpad. Εάν είναι απενεργοποιημένη, η οθόνη αφής ελέγχει απευθείας τον κέρσορα του ποντικιού.</translation>
+    </message>
+    <message>
+        <source>Enable back and forward mouse buttons</source>
+        <translation>Ενεργοποίηση κουμπιών ποντικιού πίσω και εμπρός</translation>
+    </message>
+    <message>
+        <source>Enabling this option may break right clicking on some buggy devices</source>
+        <translation>Η ενεργοποίηση αυτής της επιλογής μπορεί να διακόψει το δεξί κλικ σε ορισμένες συσκευές με σφάλματα</translation>
+    </message>
+    <message>
+        <source>Adjust analog stick deadzone</source>
+        <translation>Ρύθμιση της νεκρής ζώνης του αναλογικού μοχλού</translation>
+    </message>
+    <message>
+        <source>Automatic gamepad presence detection</source>
+        <translation>Αυτόματη ανίχνευση παρουσίας gamepad</translation>
+    </message>
+    <message>
+        <source>Unchecking this option forces a gamepad to always be present</source>
+        <translation>Η απενεργοποίηση αυτής της επιλογής αναγκάζει ένα gamepad να είναι πάντα παρόν</translation>
+    </message>
+    <message>
+        <source>Mouse emulation via gamepad</source>
+        <translation>Εξομοίωση ποντικιού μέσω gamepad</translation>
+    </message>
+    <message>
+        <source>Long pressing the Start button will switch the gamepad into mouse mode</source>
+        <translation>Με παρατεταμένο πάτημα του κουμπιού Έναρξη θα αλλάξει το gamepad σε λειτουργία ποντικιού</translation>
+    </message>
+    <message>
+        <source>Flip face buttons</source>
+        <translation>Αναστροφή κουμπιών πρόσωψης</translation>
+    </message>
+    <message>
+        <source>Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</source>
+        <translation>Αλλάζει τα κουμπιά πρόσοψης A/B και X/Y για τα gamepad και τα χειριστήρια στην οθόνη</translation>
+    </message>
+    <message>
+        <source>Show on-screen controls</source>
+        <translation>Εμφάνιση στοιχείων ελέγχου στην οθόνη</translation>
+    </message>
+    <message>
+        <source>Show virtual controller overlay on touchscreen</source>
+        <translation>Εμφάνιση επικάλυψης εικονικού ελεγκτή στην οθόνη αφής</translation>
+    </message>
+    <message>
+        <source>Only show L3 and R3</source>
+        <translation>Εμφάνιση μόνο των L3 και R3</translation>
+    </message>
+    <message>
+        <source>Hide all virtual buttons except L3 and R3</source>
+        <translation>Απόκρυψη όλων των εικονικών κουμπιών εκτός των L3 και R3</translation>
+    </message>
+    <message>
+        <source>Change opacity</source>
+        <translation>Αλλαγή αδιαφάνειας</translation>
+    </message>
+    <message>
+        <source>Make the on-screen controls more/less transparent</source>
+        <translation>Κάντε τα στοιχεία ελέγχου στην οθόνη περισσότερο/λιγότερο διαφανή</translation>
+    </message>
+    <message>
+        <source>Clear saved on-screen controls layout</source>
+        <translation>Εκκαθάριση αποθηκευμένης διάταξης στοιχείων ελέγχου στην οθόνη</translation>
+    </message>
+    <message>
+        <source>Resets all on-screen controls to their default size and position</source>
+        <translation>Επαναφέρει όλα τα στοιχεία ελέγχου στην οθόνη στο προεπιλεγμένο μέγεθος και τη θέση τους</translation>
+    </message>
+    <message>
+        <source>Unlock all possible frame rates</source>
+        <translation>Ξεκλειδώστε όλους τους πιθανούς ρυθμούς καρέ</translation>
+    </message>
+    <message>
+        <source>Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can't support it</source>
+        <translation>Η ροή στα 90 ή 120 FPS μπορεί να μειώσει τον λανθάνοντα χρόνο σε συσκευές υψηλών προδιαγραφών, αλλά μπορεί να προκαλέσει καθυστέρηση ή αστάθεια σε συσκευές που δεν μπορούν να την υποστηρίξουν</translation>
+    </message>
+    <message>
+        <source>Change codec settings</source>
+        <translation>Αλλαγή ρυθμίσεων HEVC</translation>
+    </message>
+    <message>
+        <source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source>
+        <translation>Το HEVC μειώνει τις απαιτήσεις εύρους ζώνης βίντεο, αλλά απαιτεί μια νεότερη συσκευή</translation>
+    </message>
+    <message>
+        <source>Disable warning messages</source>
+        <translation>Απενεργοποίηση προειδοποιητικών μηνυμάτων</translation>
+    </message>
+    <message>
+        <source>Disable on-screen connection warning messages while streaming</source>
+        <translation>Απενεργοποίηση των προειδοποιητικών μηνυμάτων σύνδεσης στην οθόνη κατά τη ροή</translation>
+    </message>
+    <message>
+        <source>Display real-time stream performance information while streaming</source>
+        <translation>Εμφάνιση πληροφοριών απόδοσης ροής σε πραγματικό χρόνο κατά τη ροή</translation>
+    </message>
+    <message>
+        <source>Show latency message after streaming</source>
+        <translation>Εμφάνιση μηνύματος λανθάνοντος χρόνου μετά τη ροή</translation>
+    </message>
+    <message>
+        <source>Display a latency information message after the stream ends</source>
+        <translation>Εμφάνιση ενός μηνύματος πληροφοριών καθυστέρησης μετά το τέλος της ροής</translation>
     </message>
 </context>
 <context>

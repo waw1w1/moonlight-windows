@@ -667,6 +667,26 @@
 <context>
     <name>SettingsView</name>
     <message>
+        <source>Prefer HEVC</source>
+        <translation>Luôn sử dụng HEVC (có thể gây crash)</translation>
+    </message>
+    <message>
+        <source>Prefer smoothest video (may significantly increase latency)</source>
+        <translation>Ưu tiên video mượt nhất (có thể tăng độ trễ đáng kể)</translation>
+    </message>
+    <message>
+        <source>Stretch video to full-screen</source>
+        <translation>Kéo giãn video ra toàn màn hình</translation>
+    </message>
+    <message>
+        <source>Enable HDR (Experimental)</source>
+        <translation>Bật HDR (Thử nghiệm)</translation>
+    </message>
+    <message>
+        <source>Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</source>
+        <translation>Stream HDR khi trò chơi và GPU của PC hỗ trợ nó. HDR yêu cầu GPU GTX series 1000 hoặc mới hơn.</translation>
+    </message>
+    <message>
         <location filename="../gui/SettingsView.qml" line="13"/>
         <source>Settings</source>
         <translation>Cài đặt</translation>
@@ -1191,6 +1211,230 @@
         <location filename="../gui/SettingsView.qml" line="1729"/>
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>Tự động phát hiện các kết nối bị chặn (Được khuyến nghị)</translation>
+    </message>
+    <message>
+        <source>Enable system equalizer support</source>
+        <translation>Hỗ trợ bộ cân bằng của hệ thống</translation>
+    </message>
+    <message>
+        <source>Allows audio effects to function while streaming, but may increase audio latency</source>
+        <translation>Cho phép hiệu ứng âm thanh hoạt động khi stream, nhưng có thể tăng độ trễ âm thanh</translation>
+    </message>
+    <message>
+        <source>Emulate rumble support with vibration</source>
+        <translation>Giả lập hỗ trợ rumble bằng rung</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble if your gamepad does not support it</source>
+        <translation>Làm thiết bị của bạn rung để giả lập rumble nếu tay cầm điều khiển của bạn không hỗ trợ nó</translation>
+    </message>
+    <message>
+        <source>Enable vibration</source>
+        <translation>Bật rung</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble for the on-screen controls</source>
+        <translation>Làm thiết bị rung để giả lập rumble đối với điều khiển trên màn hình</translation>
+    </message>
+    <message>
+        <source>Xbox 360/One USB gamepad driver</source>
+        <translation>Driver tay cầm điều khiển USB Xbox 360/One</translation>
+    </message>
+    <message>
+        <source>Enables a built-in USB driver for devices without native Xbox controller support</source>
+        <translation>Bật một driver USB được tích hợp cho các thiết bị không hỗ trợ tay cầm điều khiển Xbox</translation>
+    </message>
+    <message>
+        <source>Override native Xbox gamepad support</source>
+        <translation>Ghi đè lên sự hỗ trợ tay cầm điều khiển Xbox</translation>
+    </message>
+    <message>
+        <source>Use Moonbeam's USB driver for all supported gamepads, even if native Xbox controller support is present</source>
+        <translation>Sử dụng driver USB của Moonbeam cho tất cả tay cầm điều khiển được hỗ trợ, kể cả nếu có hỗ trợ tay cầm điều khiển Xbox</translation>
+    </message>
+    <message>
+        <source>Video resolution</source>
+        <translation>Độ phân giải video</translation>
+    </message>
+    <message>
+        <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+        <translation>Tăng để cải thiện độ rõ của hình ảnh. Giảm để có hiệu năng tốt hơn trên các thiết bị tầm thấp hơn và các mạng chậm hơn.</translation>
+    </message>
+    <message>
+        <source>Video frame rate</source>
+        <translation>Tốc độ khung hình video</translation>
+    </message>
+    <message>
+        <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
+        <translation>Tăng để stream video mượt mà hơn. Giảm để có hiệu năng tốt hơn trên các thiết bị tầm thấp hơn.</translation>
+    </message>
+    <message>
+        <source>Video bitrate</source>
+        <translation>Tốc độ bit video</translation>
+    </message>
+    <message>
+        <source>Increase for better image quality. Decrease to improve performance on slower connections.</source>
+        <translation>Tăng để có chất lượng hình ảnh tốt hơn. Giảm để cải thiện hiệu năng trên các kết nối chậm hơn.</translation>
+    </message>
+    <message>
+        <source>Video frame pacing</source>
+        <translation>Nhịp độ khung hình video</translation>
+    </message>
+    <message>
+        <source>Specify how to balance video latency and smoothness</source>
+        <translation>Chỉ ra cách cân bằng giữa độ trễ video và độ mượt mà</translation>
+    </message>
+    <message>
+        <source>Surround sound configuration</source>
+        <translation>Thiết lập âm thanh bao quanh</translation>
+    </message>
+    <message>
+        <source>Enable 5.1 or 7.1 surround sound for home-theater systems</source>
+        <translation>Bật âm thanh bao quanh 5.1 hoặc 7.1 cho các hệ thống rạp phim tại nhà</translation>
+    </message>
+    <message>
+        <source>Optimize game settings</source>
+        <translation>Tối ưu hoá cài đặt trò chơi</translation>
+    </message>
+    <message>
+        <source>Allow GFE to modify game settings for optimal streaming</source>
+        <translation>Cho phép GFE sửa đổi cài đặt trò chơi để stream tối ưu</translation>
+    </message>
+    <message>
+        <source>Play audio on PC</source>
+        <translation>Phát âm thanh trên PC</translation>
+    </message>
+    <message>
+        <source>Play audio from the computer and this device</source>
+        <translation>Phát âm thanh từ máy tính và thiết bị này</translation>
+    </message>
+    <message>
+        <source>Enable Picture-in-Picture observer mode</source>
+        <translation>Bật chế độ quan sát Hình-trong-Hình</translation>
+    </message>
+    <message>
+        <source>Language to use for Moonbeam</source>
+        <translation>Ngôn ngữ để sử dụng cho Moonbeam</translation>
+    </message>
+    <message>
+        <source>Use small box art</source>
+        <translation>Sử dụng bìa nhỏ</translation>
+    </message>
+    <message>
+        <source>Smaller box art in the app grid allows more apps to be visible on screen</source>
+        <translation>Bìa nhỏ trong lưới ứng dụng cho phép hiển thị nhiều ứng dụng hơn trên màn hình</translation>
+    </message>
+    <message>
+        <source>Use the touchscreen as a trackpad</source>
+        <translation>Sử dụng màn hình cảm ứng làm trackpad</translation>
+    </message>
+    <message>
+        <source>If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</source>
+        <translation>Nếu bật, màn hình cảm ứng hoạt động như một trackpad. Nếu tắt, màn hình cảm ứng trực tiếp điều khiển con trỏ chuột.</translation>
+    </message>
+    <message>
+        <source>Enable back and forward mouse buttons</source>
+        <translation>Bật các nút quay lại và đi trước của chuột</translation>
+    </message>
+    <message>
+        <source>Enabling this option may break right clicking on some buggy devices</source>
+        <translation>Việc bật tuỳ chọn này có thể sẽ làm hỏng việc nhấn chuột phải trên một số thiết bị có lỗi</translation>
+    </message>
+    <message>
+        <source>Adjust analog stick deadzone</source>
+        <translation>Điều chỉnh vùng chết của cần analog</translation>
+    </message>
+    <message>
+        <source>Automatic gamepad presence detection</source>
+        <translation>Tự động phát hiện sự có mặt của tay cầm điều khiển</translation>
+    </message>
+    <message>
+        <source>Unchecking this option forces a gamepad to always be present</source>
+        <translation>Việc không đánh dấu sẽ buộc một tay cầm điều khiển luôn có mặt</translation>
+    </message>
+    <message>
+        <source>Mouse emulation via gamepad</source>
+        <translation>Giả lập chuột qua tay cầm điều khiển</translation>
+    </message>
+    <message>
+        <source>Long pressing the Start button will switch the gamepad into mouse mode</source>
+        <translation>Việc nhấn giữ nút Start sẽ chuyển tay cầm điều khiển vào chế độ chuột</translation>
+    </message>
+    <message>
+        <source>Flip face buttons</source>
+        <translation>Đảo các nút ở mặt</translation>
+    </message>
+    <message>
+        <source>Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</source>
+        <translation>Chuyển các nút ở mặt A/B và X/Y đối với tay cầm điều khiển và điều khiển trên màn hình</translation>
+    </message>
+    <message>
+        <source>Show on-screen controls</source>
+        <translation>Hiện điều khiển trên màn hình</translation>
+    </message>
+    <message>
+        <source>Show virtual controller overlay on touchscreen</source>
+        <translation>Hiện bộ điều khiển ảo trên màn hình cảm ứng</translation>
+    </message>
+    <message>
+        <source>Only show L3 and R3</source>
+        <translation>Chỉ hiện L3 và R3</translation>
+    </message>
+    <message>
+        <source>Hide all virtual buttons except L3 and R3</source>
+        <translation>Ẩn tất cả nút ảo trừ L3 và R3</translation>
+    </message>
+    <message>
+        <source>Change opacity</source>
+        <translation>Thay đổi độ trong suốt</translation>
+    </message>
+    <message>
+        <source>Make the on-screen controls more/less transparent</source>
+        <translation>Làm cho điều khiển trên màn hình (ít) trong suốt hơn</translation>
+    </message>
+    <message>
+        <source>Clear saved on-screen controls layout</source>
+        <translation>Xoá bộ cục điều khiển trên màn hình đã lưu</translation>
+    </message>
+    <message>
+        <source>Resets all on-screen controls to their default size and position</source>
+        <translation>Đặt lại tất cả điều khiển trên màn hình về kích thước và vị trí mặc định</translation>
+    </message>
+    <message>
+        <source>Unlock all possible frame rates</source>
+        <translation>Mở khoá tất cả tốc độ khung hình có thể có</translation>
+    </message>
+    <message>
+        <source>Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can't support it</source>
+        <translation>Việc stream tại 90 hoặc 120 FPS có thể sẽ giảm độ trễ trên các thiết bị tầm cao nhưng có thể sẽ gây ra lag hoặc mất ổn định trên các thiết bị không thể hỗ trợ việc đó</translation>
+    </message>
+    <message>
+        <source>Change codec settings</source>
+        <translation>Thay đổi cài đặt HEVC</translation>
+    </message>
+    <message>
+        <source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source>
+        <translation>HEVC làm giảm yêu cầu băng thông video nhưng yêu cầu một thiết bị mới hơn</translation>
+    </message>
+    <message>
+        <source>Disable warning messages</source>
+        <translation>Tắt các thông báo cảnh báo</translation>
+    </message>
+    <message>
+        <source>Disable on-screen connection warning messages while streaming</source>
+        <translation>Tắt các thông báo cảnh báo kết nối trên màn hình trong khi stream</translation>
+    </message>
+    <message>
+        <source>Display real-time stream performance information while streaming</source>
+        <translation>Hiển thị thông tin hiệu năng stream theo thời gian thực trong khi stream</translation>
+    </message>
+    <message>
+        <source>Show latency message after streaming</source>
+        <translation>Hiện thông báo độ trễ sau khi stream</translation>
+    </message>
+    <message>
+        <source>Display a latency information message after the stream ends</source>
+        <translation>Hiển thị một thông báo thông tin độ trễ sau khi kết thúc stream</translation>
     </message>
 </context>
 <context>

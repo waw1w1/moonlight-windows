@@ -667,6 +667,54 @@
 <context>
     <name>SettingsView</name>
     <message>
+        <source>Allow refresh rate reduction</source>
+        <translation>A frissítési sebesség csökkentésének engedélyezése</translation>
+    </message>
+    <message>
+        <source>Lower display refresh rates can save power at the expense of some additional video latency</source>
+        <translation>Az alacsonyabb kijelzőfrissítési frekvencia energiát takaríthat meg további videókésleltetés árán</translation>
+    </message>
+    <message>
+        <source>Prefer AV1 (Experimental)</source>
+        <translation>AV1 előnyben részesítése (Kísérleti)</translation>
+    </message>
+    <message>
+        <source>Prefer HEVC</source>
+        <translation>HEVC előnyben részesítése</translation>
+    </message>
+    <message>
+        <source>Prefer H.264</source>
+        <translation>H.264 előnyben részesítése</translation>
+    </message>
+    <message>
+        <source>Balanced with FPS limit</source>
+        <translation>Kiegyensúlyozott FPS-korlátozással</translation>
+    </message>
+    <message>
+        <source>Prefer smoothest video (may significantly increase latency)</source>
+        <translation>Simább videó előnyben részesítése (jelentősen növelheti a késleltetést)</translation>
+    </message>
+    <message>
+        <source>Stretch video to full-screen</source>
+        <translation>Nyújtsa a videót teljes képernyősre</translation>
+    </message>
+    <message>
+        <source>Enable HDR (Experimental)</source>
+        <translation>HDR engedélyezése (Kísérleti)</translation>
+    </message>
+    <message>
+        <source>Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</source>
+        <translation>HDR streamelés, ha a játék és a számítógép GPU-ja támogatja. A HDR-hez HEVC Main 10 kódolási támogatással rendelkező GPU szükséges.</translation>
+    </message>
+    <message>
+        <source>Force full range video (Experimental)</source>
+        <translation>Teljes színtartomány kényszerítése (Kísérleti)</translation>
+    </message>
+    <message>
+        <source>This will cause loss of detail in light and dark areas if your device doesn't properly display full range video content.</source>
+        <translation>Ez részletvesztést okoz a világos és sötét területeken, ha a készülék nem jeleníti meg megfelelően a teljes színtartományú videotartalmat.</translation>
+    </message>
+    <message>
         <location filename="../gui/SettingsView.qml" line="13"/>
         <source>Settings</source>
         <translation>Beállítások</translation>
@@ -1191,6 +1239,278 @@
         <location filename="../gui/SettingsView.qml" line="1729"/>
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>Automatikusan észleli a blokkolt kapcsolatokat (Ajánlott)</translation>
+    </message>
+    <message>
+        <source>Enable system equalizer support</source>
+        <translation>Rendszeres kiegyenlítő támogatás engedélyezése</translation>
+    </message>
+    <message>
+        <source>Allows audio effects to function while streaming, but may increase audio latency</source>
+        <translation>Lehetővé teszi az audioeffektek működését streamelés közben, de növelheti a hang késleltetését</translation>
+    </message>
+    <message>
+        <source>Emulate gamepad motion sensor support</source>
+        <translation>Gamepad mozgásérzékelő szimulálása</translation>
+    </message>
+    <message>
+        <source>Allow use of gamepad motion sensors</source>
+        <translation>Gamepad mozgásérzékelők használatának engedélyezése</translation>
+    </message>
+    <message>
+        <source>Enables supported hosts to request motion sensor data when emulating a gamepad with motion sensors. Disabling may slightly reduce power and network usage if motion sensors are not being used in game.</source>
+        <translation>Lehetővé teszi a támogatott gazdagépek számára, hogy mozgásérzékelős adatokat kérjenek, amikor mozgásérzékelőkkel ellátott gamepadot emulálnak. A letiltás némileg csökkentheti az energia- és hálózathasználatot, ha a játékban nem használnak mozgásérzékelőket.</translation>
+    </message>
+    <message>
+        <source>Always control mouse with touchpad</source>
+        <translation>Az egeret mindig az érintőpaddal vezérelje</translation>
+    </message>
+    <message>
+        <source>Forces gamepad touchpad input to control the host mouse, even when emulating a gamepad with a touchpad.</source>
+        <translation>Kényszeríti a gamepad touchpad bevitelét a gazdagép egér vezérlésére, még akkor is, ha egy touchpaddal ellátott gamepadot emulál.</translation>
+    </message>
+    <message>
+        <source>Emulate rumble support with vibration</source>
+        <translation>A rumble funkció utánzása rezgéssel</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble if your gamepad does not support it</source>
+        <translation>A készüléked rezgésével utánozza a kontroller rázkódását, ha az nem támogatja azt</translation>
+    </message>
+    <message>
+        <source>Adjust emulated rumble intensity</source>
+        <translation>Emulált rezgés intenzitásának beállítása</translation>
+    </message>
+    <message>
+        <source>Enable vibration</source>
+        <translation>Rezgés engedélyezése</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble for the on-screen controls</source>
+        <translation>A kijelzőn megjelenő vezérlőhöz rezgést használ, hogy utánozza a rázkódást</translation>
+    </message>
+    <message>
+        <source>Xbox 360/One USB gamepad driver</source>
+        <translation>Xbox 360/One USB gamepad illesztőprogram</translation>
+    </message>
+    <message>
+        <source>Enables a built-in USB driver for devices without native Xbox controller support</source>
+        <translation>Beépített USB-illesztőprogramot engedélyez natív Xbox-vezérlő támogatás nélküli eszközökhöz</translation>
+    </message>
+    <message>
+        <source>Override native Xbox gamepad support</source>
+        <translation>Natív Xbox játéktámogatás felülbírálása</translation>
+    </message>
+    <message>
+        <source>Use Moonbeam's USB driver for all supported gamepads, even if native Xbox controller support is present</source>
+        <translation>A Moonbeam USB-illesztőprogramjának használata az összes támogatott játékvezérlőhöz, még akkor is, ha natív Xbox-vezérlő támogatás van jelen</translation>
+    </message>
+    <message>
+        <source>Video resolution</source>
+        <translation>Videó felbontás</translation>
+    </message>
+    <message>
+        <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+        <translation>Növeld a jobb képélességhez, csökkentsd a jobb teljesítményhez az alsóbb kategóriás eszközökön és a lassabb hálózatokon.</translation>
+    </message>
+    <message>
+        <source>Video frame rate</source>
+        <translation>Videó képkockasebessége</translation>
+    </message>
+    <message>
+        <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
+        <translation>Növeld a gördülékenyebb videofolyamért, csökkentsd a jobb teljesítményért az alsó kategóriás eszközökön.</translation>
+    </message>
+    <message>
+        <source>Video bitrate</source>
+        <translation>Videó bitráta</translation>
+    </message>
+    <message>
+        <source>Increase for better image quality. Decrease to improve performance on slower connections.</source>
+        <translation>Növeld a jobb képminőséghez, csökkentsd a lassabb kapcsolatok teljesítményének javításához.</translation>
+    </message>
+    <message>
+        <source>Video frame pacing</source>
+        <translation>A videó képkocka-ütemezése</translation>
+    </message>
+    <message>
+        <source>Specify how to balance video latency and smoothness</source>
+        <translation>Add meg a videók késleltetésének és simaságának egyensúlyát</translation>
+    </message>
+    <message>
+        <source>Surround sound configuration</source>
+        <translation>Térhatású hang konfigurációja</translation>
+    </message>
+    <message>
+        <source>Enable 5.1 or 7.1 surround sound for home-theater systems</source>
+        <translation>Engedélyezze az 5.1 vagy 7.1 térhatású hangot házimozi rendszerekhez</translation>
+    </message>
+    <message>
+        <source>Optimize game settings</source>
+        <translation>Optimalizálja a játék beállításait</translation>
+    </message>
+    <message>
+        <source>Allow GFE to modify game settings for optimal streaming</source>
+        <translation>Engedélyezi, hogy a GFE módosítsa a játékbeállításokat az optimális streameléshez</translation>
+    </message>
+    <message>
+        <source>Play audio on PC</source>
+        <translation>Hang lejátszása számítógépen</translation>
+    </message>
+    <message>
+        <source>Play audio from the computer and this device</source>
+        <translation>Hang lejátszása a számítógépről és erről az eszközről</translation>
+    </message>
+    <message>
+        <source>Enable Picture-in-Picture observer mode</source>
+        <translation>Kép a képben megfigyelő mód engedélyezése</translation>
+    </message>
+    <message>
+        <source>Language to use for Moonbeam</source>
+        <translation>A Moonbeam-hoz használt nyelv</translation>
+    </message>
+    <message>
+        <source>Use small box art</source>
+        <translation>Kis dobozos rajzok használata</translation>
+    </message>
+    <message>
+        <source>Smaller box art in the app grid allows more apps to be visible on screen</source>
+        <translation>Az alkalmazásrács kisebbik rajza lehetővé teszi, hogy több alkalmazás is látható legyen a képernyőn</translation>
+    </message>
+    <message>
+        <source>Use the touchscreen as a trackpad</source>
+        <translation>Használja az érintőképernyőt trackpadként</translation>
+    </message>
+    <message>
+        <source>If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</source>
+        <translation>Ha be van kapcsolva, az érintőképernyő úgy működik, mint egy trackpad. Ha ki van kapcsolva, az érintőképernyő közvetlenül vezérli az egér kurzort.</translation>
+    </message>
+    <message>
+        <source>Enable back and forward mouse buttons</source>
+        <translation>Az előre és hátra gombok engedélyezése</translation>
+    </message>
+    <message>
+        <source>Enabling this option may break right clicking on some buggy devices</source>
+        <translation>Ha ezt bekapcsolod, lehet, hogy a jobb egérgombbal való kattintás nem fog működni néhány hibás eszközön</translation>
+    </message>
+    <message>
+        <source>Remote desktop mouse mode</source>
+        <translation>Távoli asztali egér mód</translation>
+    </message>
+    <message>
+        <source>This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</source>
+        <translation>Ez természetesebbé teheti az egérgyorsítást távoli asztalhoz, viszont sok játékkal nem kompatibilis.</translation>
+    </message>
+    <message>
+        <source>Adjust analog stick deadzone</source>
+        <translation>Holtzóna beállítása</translation>
+    </message>
+    <message>
+        <source>Note: Some games can enforce a larger deadzone than what Moonbeam is configured to use.</source>
+        <translation>Megjegyzés: Egyes játékok nagyobb holtteret kényszeríthetnek ki, mint amire a Moonbeam be van állítva.</translation>
+    </message>
+    <message>
+        <source>Automatic gamepad presence detection</source>
+        <translation>Automatikus gamepad jelenlét-észlelés</translation>
+    </message>
+    <message>
+        <source>Unchecking this option forces a gamepad to always be present</source>
+        <translation>Ennek az opciónak a kikapcsolása arra kényszeríti a gamepadot, hogy mindig csatlakoztatva legyen</translation>
+    </message>
+    <message>
+        <source>Mouse emulation via gamepad</source>
+        <translation>Az egér emulációja a gamepadon keresztül</translation>
+    </message>
+    <message>
+        <source>Long pressing the Start button will switch the gamepad into mouse mode</source>
+        <translation>A Start gomb hosszan tartó megnyomásával egér üzemmódba kapcsol a gamepad</translation>
+    </message>
+    <message>
+        <source>Use an analog stick to scroll</source>
+        <translation>Analóg kar használata a görgetéshez</translation>
+    </message>
+    <message>
+        <source>Select an analog stick to scroll when in mouse emulation mode</source>
+        <translation>Válaszd ki, melyik analóg karral szeretnél görgetni egéremulációs módban</translation>
+    </message>
+    <message>
+        <source>Amplify or reduce the vibration intensity on your device</source>
+        <translation>Fel tudod tekerni vagy lejjebb veheted a rezgés erősségét</translation>
+    </message>
+    <message>
+        <source>Flip face buttons</source>
+        <translation>Arcgombok felcserélése</translation>
+    </message>
+    <message>
+        <source>Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</source>
+        <translation>Átkapcsolja az A/B és X/Y arcgombokat a gamepadekhez és a képernyőn megjelenő vezérlőkhöz</translation>
+    </message>
+    <message>
+        <source>Show on-screen controls</source>
+        <translation>A képernyőn megjelenő vezérlők megjelenítése</translation>
+    </message>
+    <message>
+        <source>Show virtual controller overlay on touchscreen</source>
+        <translation>Mutassa a virtuális kontroller overlayt az érintőképernyőn</translation>
+    </message>
+    <message>
+        <source>Only show L3 and R3</source>
+        <translation>Csak L3 és a R3 megjelenítése</translation>
+    </message>
+    <message>
+        <source>Hide all virtual buttons except L3 and R3</source>
+        <translation>Az összes virtuális gomb elrejtése az L3 és az R3 kivételével</translation>
+    </message>
+    <message>
+        <source>Change opacity</source>
+        <translation>Átlátszóság módosítása</translation>
+    </message>
+    <message>
+        <source>Make the on-screen controls more/less transparent</source>
+        <translation>A képernyőn megjelenő vezérlők átláthatóbbá vagy kevésbé átláthatóvá tétele</translation>
+    </message>
+    <message>
+        <source>Clear saved on-screen controls layout</source>
+        <translation>A képernyőn lévő mentett vezérlők elrendezésének törlése</translation>
+    </message>
+    <message>
+        <source>Resets all on-screen controls to their default size and position</source>
+        <translation>Az összes képernyőn megjelenő vezérlő visszaállítása az alapértelmezett méretre és helyzetre</translation>
+    </message>
+    <message>
+        <source>Unlock all possible frame rates</source>
+        <translation>Az összes lehetséges képkockasebesség feloldása</translation>
+    </message>
+    <message>
+        <source>Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can't support it</source>
+        <translation>A 90 vagy 120 FPS-en történő streamelés csökkentheti a csúcskategóriás eszközök késleltetését, de akadozást vagy instabilitást okozhat azokon az eszközökön, amelyek ezt nem támogatják</translation>
+    </message>
+    <message>
+        <source>Change codec settings</source>
+        <translation>Kodekbeállítások módosítása</translation>
+    </message>
+    <message>
+        <source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source>
+        <translation>Az újabb kodekek csökkenthetik a videó sávszélességigényét, ha a készülék támogatja őket. A codec-kiválasztások figyelmen kívül hagyhatók, ha a gazdaszoftver vagy a GPU nem támogatja őket.</translation>
+    </message>
+    <message>
+        <source>Disable warning messages</source>
+        <translation>Figyelmeztető üzenetek kikapcsolása</translation>
+    </message>
+    <message>
+        <source>Disable on-screen connection warning messages while streaming</source>
+        <translation>Streamelés közben a képernyőn megjelenő csatlakozási figyelmeztető üzenetek kikapcsolása</translation>
+    </message>
+    <message>
+        <source>Display real-time stream performance information while streaming</source>
+        <translation>Valós idejű stream teljesítmény adatok mutatása streamelés közben</translation>
+    </message>
+    <message>
+        <source>Show latency message after streaming</source>
+        <translation>A késleltetési üzenet megjelenítése streamelés után</translation>
+    </message>
+    <message>
+        <source>Display a latency information message after the stream ends</source>
+        <translation>Késleltetési információs üzenet megjelenítése a stream végén</translation>
     </message>
 </context>
 <context>

@@ -22,6 +22,10 @@ public:
     Q_PROPERTY(bool isDarwin MEMBER isDarwin CONSTANT)
     Q_PROPERTY(QString friendlyNativeArchName MEMBER friendlyNativeArchName CONSTANT)
     Q_PROPERTY(bool hasDesktopEnvironment MEMBER hasDesktopEnvironment CONSTANT)
+    Q_PROPERTY(int vibrationCapabilities MEMBER vibrationCapabilities NOTIFY vibrationCapabilitiesChanged)
+    Q_PROPERTY(bool hasTouchscreen READ hasTouchscreen CONSTANT)
+    static bool hasTouchscreen();
+    Q_PROPERTY(bool hasDeviceMotionSensors MEMBER hasDeviceMotionSensors CONSTANT)
     Q_PROPERTY(bool hasBrowser MEMBER hasBrowser CONSTANT)
     Q_PROPERTY(bool hasDiscordIntegration MEMBER hasDiscordIntegration CONSTANT)
     Q_PROPERTY(bool usesMaterial3Theme MEMBER usesMaterial3Theme CONSTANT)
@@ -37,14 +41,17 @@ public:
     // Either startAsyncLoad()+waitForAsyncLoad() or refreshDisplays() must be invoked first
     Q_INVOKABLE QRect getNativeResolution(int displayIndex);
     Q_INVOKABLE QRect getSafeAreaResolution(int displayIndex);
+    Q_INVOKABLE QList<QSize> supportedDisplaySizes() const { return monitorModeSizes; }
     Q_INVOKABLE int getRefreshRate(int displayIndex);
 
     Q_INVOKABLE void startAsyncLoad();
     Q_INVOKABLE void waitForAsyncLoad();
     Q_INVOKABLE void refreshDisplays();
+    Q_INVOKABLE bool prefersReducedMotion() const;
 
 signals:
     void unmappedGamepadsChanged();
+    void vibrationCapabilitiesChanged();
     void hasHardwareAccelerationChanged();
     void rendererAlwaysFullScreenChanged();
     void maximumResolutionChanged();
@@ -63,6 +70,8 @@ private:
     bool isWow64;
     QString friendlyNativeArchName;
     bool hasDesktopEnvironment;
+    int vibrationCapabilities = 0;
+    bool hasDeviceMotionSensors = false;
     bool hasBrowser;
     bool hasDiscordIntegration;
     QString versionString;
@@ -80,5 +89,6 @@ private:
     QList<QRect> monitorNativeResolutions;
     QList<QRect> monitorSafeAreaResolutions;
     QList<int> monitorRefreshRates;
+    QList<QSize> monitorModeSizes;
 };
 

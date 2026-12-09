@@ -16,6 +16,10 @@ public:
 
     Q_INVOKABLE void save();
 
+    Q_INVOKABLE QVariantMap screenControllerSettings() const;
+    Q_INVOKABLE void saveScreenControllerSettings(bool enabled, bool compact, bool guide, int opacity);
+    Q_INVOKABLE void resetScreenControllerLayout();
+
     void reload();
 
     enum AudioConfig
@@ -108,6 +112,9 @@ public:
         LANG_BG,
         LANG_EO,
         LANG_TA,
+        LANG_RO,
+        LANG_ID,
+        LANG_LV,
     };
     Q_ENUM(Language);
 
@@ -123,26 +130,47 @@ public:
     Q_PROPERTY(int height MEMBER height NOTIFY displayModeChanged)
     Q_PROPERTY(int fps MEMBER fps NOTIFY displayModeChanged)
     Q_PROPERTY(int bitrateKbps MEMBER bitrateKbps NOTIFY bitrateChanged)
+    Q_PROPERTY(bool unlockFps MEMBER unlockFps NOTIFY unlockFpsChanged)
     Q_PROPERTY(bool unlockBitrate MEMBER unlockBitrate NOTIFY unlockBitrateChanged)
     Q_PROPERTY(bool autoAdjustBitrate MEMBER autoAdjustBitrate NOTIFY autoAdjustBitrateChanged)
     Q_PROPERTY(bool enableVsync MEMBER enableVsync NOTIFY enableVsyncChanged)
     Q_PROPERTY(bool gameOptimizations MEMBER gameOptimizations NOTIFY gameOptimizationsChanged)
+    Q_PROPERTY(bool volumeKeysToHost MEMBER volumeKeysToHost NOTIFY volumeKeysToHostChanged)
+    Q_PROPERTY(bool muteHostOnExit MEMBER muteHostOnExit NOTIFY playAudioOnHostChanged)
     Q_PROPERTY(bool playAudioOnHost MEMBER playAudioOnHost NOTIFY playAudioOnHostChanged)
     Q_PROPERTY(bool multiController MEMBER multiController NOTIFY multiControllerChanged)
     Q_PROPERTY(bool enableMdns MEMBER enableMdns NOTIFY enableMdnsChanged)
     Q_PROPERTY(bool quitAppAfter MEMBER quitAppAfter NOTIFY quitAppAfterChanged)
     Q_PROPERTY(bool absoluteMouseMode MEMBER absoluteMouseMode NOTIFY absoluteMouseModeChanged)
     Q_PROPERTY(bool absoluteTouchMode MEMBER absoluteTouchMode NOTIFY absoluteTouchModeChanged)
-    Q_PROPERTY(bool framePacing MEMBER framePacing NOTIFY framePacingChanged)
+    enum PacingMode { LowestLatency, Balanced, CapFps, Smoothest };
+    Q_ENUM(PacingMode)
+    Q_PROPERTY(int pacingMode MEMBER pacingMode NOTIFY framePacingChanged)
     Q_PROPERTY(bool connectionWarnings MEMBER connectionWarnings NOTIFY connectionWarningsChanged)
     Q_PROPERTY(bool configurationWarnings MEMBER configurationWarnings NOTIFY configurationWarningsChanged)
     Q_PROPERTY(bool richPresence MEMBER richPresence NOTIFY richPresenceChanged)
+    Q_PROPERTY(int stickDeadzone MEMBER stickDeadzone NOTIFY analogSettingsChanged)
+    Q_PROPERTY(int scrollingStick MEMBER scrollingStick NOTIFY analogSettingsChanged)
+    Q_PROPERTY(bool mouseSideButtons MEMBER mouseSideButtons NOTIFY analogSettingsChanged)
+    Q_PROPERTY(bool gamepadTouchpadMouse MEMBER gamepadTouchpadMouse NOTIFY gamepadTouchpadMouseChanged)
+    Q_PROPERTY(bool xboxUsbDriver MEMBER xboxUsbDriver NOTIFY xboxUsbDriverChanged)
+    Q_PROPERTY(bool overrideXboxUsb MEMBER overrideXboxUsb NOTIFY overrideXboxUsbChanged)
+    Q_PROPERTY(bool gamepadMotionSensors MEMBER gamepadMotionSensors NOTIFY gamepadMotionSensorsChanged)
+    Q_PROPERTY(bool deviceMotionFallback MEMBER deviceMotionFallback NOTIFY deviceMotionFallbackChanged)
+    Q_PROPERTY(bool vibrateFallback MEMBER vibrateFallback NOTIFY vibrateFallbackChanged)
+    Q_PROPERTY(bool vibrateScreenGamepad MEMBER vibrateScreenGamepad NOTIFY vibrateScreenGamepadChanged)
+    Q_PROPERTY(int vibrateFallbackStrength MEMBER vibrateFallbackStrength NOTIFY vibrateFallbackStrengthChanged)
     Q_PROPERTY(bool gamepadMouse MEMBER gamepadMouse NOTIFY gamepadMouseChanged)
     Q_PROPERTY(bool detectNetworkBlocking MEMBER detectNetworkBlocking NOTIFY detectNetworkBlockingChanged)
+    Q_PROPERTY(bool systemEqualizer MEMBER systemEqualizer NOTIFY systemEqualizerChanged)
+    Q_PROPERTY(bool showLatencyAfterStream MEMBER showLatencyAfterStream NOTIFY showLatencyAfterStreamChanged)
     Q_PROPERTY(bool showPerformanceOverlay MEMBER showPerformanceOverlay NOTIFY showPerformanceOverlayChanged)
     Q_PROPERTY(AudioConfig audioConfig MEMBER audioConfig NOTIFY audioConfigChanged)
     Q_PROPERTY(VideoCodecConfig videoCodecConfig MEMBER videoCodecConfig NOTIFY videoCodecConfigChanged)
     Q_PROPERTY(bool enableHdr MEMBER enableHdr NOTIFY enableHdrChanged)
+    Q_PROPERTY(bool reduceRefreshRate MEMBER reduceRefreshRate NOTIFY reduceRefreshRateChanged)
+    Q_PROPERTY(bool stretchVideo MEMBER stretchVideo NOTIFY stretchVideoChanged)
+    Q_PROPERTY(bool fullRange MEMBER fullRange NOTIFY fullRangeChanged)
     Q_PROPERTY(bool enableYUV444 MEMBER enableYUV444 NOTIFY enableYUV444Changed)
     Q_PROPERTY(VideoDecoderSelection videoDecoderSelection MEMBER videoDecoderSelection NOTIFY videoDecoderSelectionChanged)
     Q_PROPERTY(RendererSelection rendererSelection MEMBER rendererSelection NOTIFY rendererSelectionChanged)
@@ -153,6 +181,10 @@ public:
     Q_PROPERTY(bool muteOnFocusLoss MEMBER muteOnFocusLoss NOTIFY muteOnFocusLossChanged)
     Q_PROPERTY(bool backgroundGamepad MEMBER backgroundGamepad NOTIFY backgroundGamepadChanged)
     Q_PROPERTY(bool reverseScrollDirection MEMBER reverseScrollDirection NOTIFY reverseScrollDirectionChanged)
+    Q_PROPERTY(bool islandF8 MEMBER islandF8 NOTIFY islandBindingsChanged)
+    Q_PROPERTY(bool pipOnMinimize MEMBER pipOnMinimize NOTIFY interfaceOptionsChanged)
+    Q_PROPERTY(bool smallBoxArt MEMBER smallBoxArt NOTIFY interfaceOptionsChanged)
+    Q_PROPERTY(bool islandStart MEMBER islandStart NOTIFY islandBindingsChanged)
     Q_PROPERTY(bool swapFaceButtons MEMBER swapFaceButtons NOTIFY swapFaceButtonsChanged)
     Q_PROPERTY(bool keepAwake MEMBER keepAwake NOTIFY keepAwakeChanged)
     Q_PROPERTY(CaptureSysKeysMode captureSysKeysMode MEMBER captureSysKeysMode NOTIFY captureSysKeysModeChanged)
@@ -165,33 +197,56 @@ public:
     int height;
     int fps;
     int bitrateKbps;
+    bool unlockFps;
     bool unlockBitrate;
     bool autoAdjustBitrate;
     bool enableVsync;
     bool gameOptimizations;
+    bool volumeKeysToHost = false;
+    bool muteHostOnExit = false;
     bool playAudioOnHost;
     bool multiController;
     bool enableMdns;
     bool quitAppAfter;
     bool absoluteMouseMode;
     bool absoluteTouchMode;
-    bool framePacing;
+    int pacingMode;
     bool connectionWarnings;
     bool configurationWarnings;
     bool richPresence;
+    int stickDeadzone = 7;
+    int scrollingStick = 2;
+    bool mouseSideButtons = false;
+    bool gamepadTouchpadMouse;
+    bool xboxUsbDriver;
+    bool overrideXboxUsb;
+    bool gamepadMotionSensors;
+    bool deviceMotionFallback;
+    bool vibrateFallback;
+    bool vibrateScreenGamepad;
+    int vibrateFallbackStrength;
     bool gamepadMouse;
     bool detectNetworkBlocking;
+    bool systemEqualizer;
+    bool showLatencyAfterStream;
     bool showPerformanceOverlay;
     bool swapMouseButtons;
     bool muteOnFocusLoss;
     bool backgroundGamepad;
     bool reverseScrollDirection;
+    bool islandF8 = false;
+    bool pipOnMinimize = false;
+    bool smallBoxArt = false;
+    bool islandStart = false;
     bool swapFaceButtons;
     bool keepAwake;
     int packetSize;
     AudioConfig audioConfig;
     VideoCodecConfig videoCodecConfig;
     bool enableHdr;
+    bool reduceRefreshRate;
+    bool stretchVideo;
+    bool fullRange;
     bool enableYUV444;
     VideoDecoderSelection videoDecoderSelection;
     WindowMode windowMode;
@@ -210,7 +265,7 @@ signals:
     void gameOptimizationsChanged();
     void playAudioOnHostChanged();
     void multiControllerChanged();
-    void unsupportedFpsChanged();
+    void unlockFpsChanged();
     void enableMdnsChanged();
     void quitAppAfterChanged();
     void absoluteMouseModeChanged();
@@ -218,6 +273,9 @@ signals:
     void audioConfigChanged();
     void videoCodecConfigChanged();
     void enableHdrChanged();
+    void reduceRefreshRateChanged();
+    void stretchVideoChanged();
+    void fullRangeChanged();
     void enableYUV444Changed();
     void videoDecoderSelectionChanged();
     void uiDisplayModeChanged();
@@ -226,13 +284,27 @@ signals:
     void connectionWarningsChanged();
     void configurationWarningsChanged();
     void richPresenceChanged();
+    void analogSettingsChanged();
+    void gamepadTouchpadMouseChanged();
+    void xboxUsbDriverChanged();
+    void overrideXboxUsbChanged();
+    void gamepadMotionSensorsChanged();
+    void deviceMotionFallbackChanged();
+    void vibrateFallbackChanged();
+    void vibrateScreenGamepadChanged();
+    void vibrateFallbackStrengthChanged();
     void gamepadMouseChanged();
     void detectNetworkBlockingChanged();
+    void systemEqualizerChanged();
+    void showLatencyAfterStreamChanged();
     void showPerformanceOverlayChanged();
     void mouseButtonsChanged();
     void muteOnFocusLossChanged();
+    void volumeKeysToHostChanged();
     void backgroundGamepadChanged();
     void reverseScrollDirectionChanged();
+    void interfaceOptionsChanged();
+    void islandBindingsChanged();
     void swapFaceButtonsChanged();
     void captureSysKeysModeChanged();
     void keepAwakeChanged();

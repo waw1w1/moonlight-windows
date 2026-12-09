@@ -11,8 +11,12 @@ public:
     static
     SDL_Window* createTestWindow();
 
+    static void setStretchVideo(bool enabled);
+    static bool stretchVideo();
+    static bool preferDisplayRefreshRate(int candidate, int current, int fps, bool reduce);
+
     static
-    void scaleSourceToDestinationSurface(SDL_Rect* src, SDL_Rect* dst);
+    void scaleSourceToDestinationSurface(SDL_Rect* src, SDL_Rect* dst, bool allowStretch = true);
 
     static
     void screenSpaceToNormalizedDeviceCoords(SDL_FRect* rect, int viewportWidth, int viewportHeight);

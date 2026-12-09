@@ -1,9 +1,27 @@
 <RCC>
     <qresource prefix="/">
+        <file>gui/GlassFocus.qml</file>
+        <file>gui/SettingChoices.qml</file>
+        <file>gui/SettingsEditorReveal.qml</file>
+        <file>gui/SettingHeading.qml</file>
+        <file>gui/RangeEditor.qml</file>
+        <file>gui/ClearGlass.qml</file>
+        <file>gui/GlassSwitch.qml</file>
+        <file>gui/PearlBackground.qml</file>
+        <file>gui/PageTransition.qml</file>
+        <file>gui/PageLayers.qml</file>
+        <file>gui/SpringPosition.qml</file>
         <file>gui/main.qml</file>
         <file>gui/PcView.qml</file>
         <file>gui/AppView.qml</file>
         <file>gui/SettingsView.qml</file>
+        <file>gui/TouchController.qml</file>
+        <file>gui/StreamIsland.qml</file>
+        <file>gui/IslandAction.qml</file>
+        <file>gui/IslandChoice.qml</file>
+        <file>gui/IslandRange.qml</file>
+        <file>gui/IslandNumber.qml</file>
+        <file>gui/DisplayModes.js</file>
         <file>gui/StreamSegue.qml</file>
         <file>gui/GamepadMapper.qml</file>
         <file>gui/QuitSegue.qml</file>

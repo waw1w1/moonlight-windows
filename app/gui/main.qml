@@ -13,24 +13,18 @@ import SdlGamepadKeyNavigation 1.0
 ApplicationWindow {
     property bool pollingActive: false
 
-    // Set by SettingsView to force the back operation to pop all
-    // pages except the initial view. This is required when doing
-    // a retranslate() because AppView breaks for some reason.
-    property bool clearOnBack: false
-
     id: window
     width: 1280
     height: 600
 
-    // This function runs prior to creation of the initial StackView item
-    function doEarlyInit() {
-        // Override the background color to Material 2 colors for Qt 6.5+
-        // in order to improve contrast between GFE's placeholder box art
-        // and the background of the app grid.
-        if (SystemProperties.usesMaterial3Theme) {
-            Material.background = "#303030"
-        }
+    title: "Moonbeam"
+    Material.theme: Material.Light
+    Material.foreground: "#192d43"
+    Material.accent: "#22768a"
+    Material.background: "#fafcff"
+    background: PearlBackground {}
 
+    function doEarlyInit() {
         SdlGamepadKeyNavigation.enable()
     }
 
@@ -51,33 +45,7 @@ ApplicationWindow {
         }
 
         if (isGuiLaunch) {
-            // Display any modal dialogs for configuration warnings
-            if (StreamingPreferences.configurationWarnings) {
-                if (SystemProperties.isWow64) {
-                    wow64Dialog.open()
-                }
-
-                // Hardware acceleration and unmapped gamepads are checked asynchronously
-                SystemProperties.hasHardwareAccelerationChanged.connect(hasHardwareAccelerationChanged)
-                SystemProperties.unmappedGamepadsChanged.connect(hasUnmappedGamepadsChanged)
-            }
-
-            // We still need to load the remaining properties even if config warnings are disabled,
-            // since some of them are used by the SettingsView to enable/disable certain options.
             SystemProperties.startAsyncLoad()
-        }
-    }
-
-    function hasHardwareAccelerationChanged() {
-        if (!SystemProperties.hasHardwareAcceleration && StreamingPreferences.videoDecoderSelection !== StreamingPreferences.VDS_FORCE_SOFTWARE) {
-            noHwDecoderDialog.open()
-        }
-    }
-
-    function hasUnmappedGamepadsChanged() {
-        if (SystemProperties.unmappedGamepads) {
-            unmappedGamepadDialog.unmappedGamepads = SystemProperties.unmappedGamepads
-            unmappedGamepadDialog.open()
         }
     }
 
@@ -86,24 +54,35 @@ ApplicationWindow {
     // causing unexpected line breaks to be inserted
     Text {
         id: tooltipTextLayoutHelper
+        ToolTip.toolTip.contentWidth: Math.min(width, 400)
         visible: false
         font: ToolTip.toolTip.font
         text: ToolTip.toolTip.text
     }
 
-    // This configures the maximum width of the singleton attached QML ToolTip. If left unconstrained,
-    // it will never insert a line break and just extend on forever.
-    ToolTip.toolTip.contentWidth: Math.min(tooltipTextLayoutHelper.width, 400)
-
     function goBack() {
-        if (clearOnBack) {
-            // Pop all items except the first one
-            stackView.pop(null)
-            clearOnBack = false
-        }
-        else {
-            stackView.pop()
-        }
+        if (stackView.currentItem instanceof SettingsView && stackView.currentItem.clearSearch()) return
+        stackView.pop()
+    }
+
+    function showLatencyMessage(message, exitWhenHidden) {
+        latencyNotice.text = message
+        latencyNotice.exitWhenHidden = exitWhenHidden
+        latencyNotice.open()
+    }
+    ToolTip {
+        id: latencyNotice
+        property bool exitWhenHidden: false
+        parent: window.contentItem
+        x: Math.round((parent.width - width) / 2)
+        y: Math.max(0, parent.height - height - 32)
+        width: Math.min(implicitWidth, parent.width - 20)
+        timeout: 3500
+        onClosed: if (exitWhenHidden) Qt.quit()
+    }
+
+    function returnToLibrary() {
+        stackView.pop(null)
     }
 
     StackView {
@@ -155,10 +134,12 @@ ApplicationWindow {
         }
     }
 
+    GlassFocus { surface: stackView }
+
     // This timer keeps us polling for 5 minutes of inactivity
-    // to allow the user to work with Moonlight on a second display
+    // to allow the user to work with Moonbeam on a second display
     // while dealing with configuration issues. This will ensure
-    // machines come online even if the input focus isn't on Moonlight.
+    // machines come online even if the input focus isn't on Moonbeam.
     Timer {
         id: inactivityTimer
         interval: 5 * 60000
@@ -184,9 +165,10 @@ ApplicationWindow {
                     pollingActive = false
                 }
             }
-            else if (active) {
-                // When we become visible and active again, start polling
-                inactivityTimer.stop()
+            else {
+                // A visible window can open without being granted input focus.
+                if (active) inactivityTimer.stop()
+                else inactivityTimer.restart()
 
                 // Restart polling if it was stopped
                 if (!pollingActive) {
@@ -243,15 +225,17 @@ ApplicationWindow {
 
     header: ToolBar {
         id: toolBar
-        height: 60
+        background: Item {}
+        height: stackView.currentItem instanceof SettingsView ? 0 : 80
+        clip: true
         anchors.topMargin: 5
         anchors.bottomMargin: 5
 
         Label {
             id: titleLabel
-            visible: toolBar.width > 700
+            visible: toolBar.width > 700 && !(stackView.currentItem instanceof PcView)
             anchors.fill: parent
-            text: stackView.currentItem.objectName
+            text: stackView.currentItem ? stackView.currentItem.objectName : ""
             font.pointSize: 20
             elide: Label.ElideRight
             horizontalAlignment: Qt.AlignHCenter
@@ -259,9 +243,10 @@ ApplicationWindow {
         }
 
         RowLayout {
+            visible: !(stackView.currentItem instanceof SettingsView)
             spacing: 10
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
+            anchors.leftMargin: 20
+            anchors.rightMargin: 20
             anchors.fill: parent
 
             NavigableToolButton {
@@ -281,16 +266,17 @@ ApplicationWindow {
             // we need to ensure the toolbar controls don't collide
             Label {
                 id: titleRowLabel
-                font.pointSize: titleLabel.font.pointSize
+                font.pixelSize: stackView.currentItem instanceof PcView ? 22 : 24
+                font.bold: stackView.currentItem instanceof PcView
                 elide: Label.ElideRight
-                horizontalAlignment: Qt.AlignHCenter
+                horizontalAlignment: stackView.currentItem instanceof PcView ? Qt.AlignLeft : Qt.AlignHCenter
                 verticalAlignment: Qt.AlignVCenter
                 Layout.fillWidth: true
 
                 // We need this label to always be visible so it can occupy
                 // the remaining space in the RowLayout. To "hide" it, we
                 // just set the text to empty string.
-                text: !titleLabel.visible ? stackView.currentItem.objectName : ""
+                text: stackView.currentItem instanceof PcView ? "Moonbeam" : (!titleLabel.visible && stackView.currentItem ? stackView.currentItem.objectName : "")
             }
 
             Label {
@@ -324,7 +310,7 @@ ApplicationWindow {
 
             NavigableToolButton {
                 id: addPcButton
-                visible: stackView.currentItem instanceof PcView
+                visible: false
 
                 iconSource:  "qrc:/res/ic_add_to_queue_white_48px.svg"
 
@@ -340,7 +326,8 @@ ApplicationWindow {
                 }
 
                 onClicked: {
-                    addPcDialog.open()
+                    if (stackView.currentItem.openAdd) stackView.currentItem.openAdd()
+                    else addPcDialog.open()
                 }
 
                 Keys.onDownPressed: {
@@ -371,7 +358,7 @@ ApplicationWindow {
 
                 function updateAvailable(version, url)
                 {
-                    ToolTip.text = qsTr("Update available for Moonlight: Version %1").arg(version)
+                    ToolTip.text = qsTr("Update available for Moonbeam: Version %1").arg(version)
                     updateButton.browserUrl = url
                     updateButton.visible = true
                 }
@@ -388,7 +375,7 @@ ApplicationWindow {
 
             NavigableToolButton {
                 id: helpButton
-                visible: SystemProperties.hasBrowser
+                visible: SystemProperties.hasBrowser && !(stackView.currentItem instanceof PcView)
 
                 iconSource: "qrc:/res/question_mark.svg"
 
@@ -431,6 +418,14 @@ ApplicationWindow {
 
             NavigableToolButton {
                 id: settingsButton
+                visible: !(stackView.currentItem instanceof SettingsView)
+                text: qsTr("Settings")
+                leftPadding: 15
+                rightPadding: 15
+                icon.width: 17
+                icon.height: 17
+                Layout.preferredHeight: 48
+                background: ClearGlass { radius: 24 }
 
                 iconSource:  "qrc:/res/settings.svg"
 
@@ -454,32 +449,6 @@ ApplicationWindow {
         }
     }
 
-    ErrorMessageDialog {
-        id: noHwDecoderDialog
-        text: qsTr("No functioning hardware accelerated video decoder was detected by Moonlight. " +
-                   "Your streaming performance may be severely degraded in this configuration.")
-        helpText: qsTr("Click the Help button for more information on solving this problem.")
-        helpUrl: "https://github.com/moonlight-stream/moonlight-docs/wiki/Fixing-Hardware-Decoding-Problems"
-    }
-
-    NavigableMessageDialog {
-        id: wow64Dialog
-        standardButtons: Dialog.Ok | Dialog.Cancel
-        text: qsTr("This version of Moonlight isn't optimized for your PC. Please download the '%1' version of Moonlight for the best streaming performance.").arg(SystemProperties.friendlyNativeArchName)
-        onAccepted: {
-            Qt.openUrlExternally("https://github.com/moonlight-stream/moonlight-qt/releases");
-        }
-    }
-
-    ErrorMessageDialog {
-        id: unmappedGamepadDialog
-        property string unmappedGamepads : ""
-        text: qsTr("Moonlight detected gamepads without a mapping:") + "\n" + unmappedGamepads
-        helpTextSeparator: "\n\n"
-        helpText: qsTr("Click the Help button for information on how to map your gamepads.")
-        helpUrl: "https://github.com/moonlight-stream/moonlight-docs/wiki/Gamepad-Mapping"
-    }
-
     // This dialog appears when quitting via keyboard or gamepad button
     NavigableMessageDialog {
         id: quitConfirmationDialog
@@ -487,29 +456,6 @@ ApplicationWindow {
         text: qsTr("Are you sure you want to quit?")
         // For keyboard/gamepad navigation
         onAccepted: Qt.quit()
-    }
-
-    // HACK: This belongs in StreamSegue but keeping a dialog around after the parent
-    // dies can trigger bugs in Qt 5.12 that cause the app to crash. For now, we will
-    // host this dialog in a QML component that is never destroyed.
-    //
-    // To repro: Start a stream, cut the network connection to trigger the "Connection
-    // terminated" dialog, wait until the app grid times out back to the PC grid, then
-    // try to dismiss the dialog.
-    ErrorMessageDialog {
-        id: streamSegueErrorDialog
-
-        property bool quitAfter: false
-
-        onClosed: {
-            if (quitAfter) {
-                Qt.quit()
-            }
-
-            // StreamSegue assumes its dialog will be re-created each time we
-            // start streaming, so fake it by wiping out the text each time.
-            text = ""
-        }
     }
 
     NavigableDialog {

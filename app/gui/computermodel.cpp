@@ -1,6 +1,55 @@
 #include "computermodel.h"
 
 #include <QThreadPool>
+#include "settings/superscreen.h"
+
+static int desktopIndex(const NvComputer* computer)
+{
+    int first = -1;
+    for (int i = 0; i < computer->appList.size(); ++i) {
+        const auto& app = computer->appList[i];
+        QString name = app.name.trimmed().toLower();
+        if (name == "desktop" || name == "windows desktop" || name == QStringLiteral("桌面") || name == QStringLiteral("windows 桌面")) {
+            if (app.id == computer->currentGameId) return i;
+            if (first < 0) first = i;
+        }
+    }
+    return first;
+}
+
+QVariantMap ComputerModel::superScreen(QString uuid) const
+{
+    return SuperScreen::load(uuid).values();
+}
+
+void ComputerModel::saveSuperScreen(QString uuid, bool enabled, QString mode, int width, int height, int hz)
+{
+    SuperScreen config{enabled, mode, width, height, hz};
+    if (config.valid() && !uuid.isEmpty()) QSettings().setValue("superScreen/" + uuid, config.values());
+}
+
+void ComputerModel::retryApps(int index)
+{
+    if (index < 0 || index >= m_Computers.size()) return;
+    auto host = m_Computers[index];
+    QWriteLocker lock(&host->lock);
+    host->retryAppList = true;
+    host->appListFailed = false;
+    lock.unlock();
+    emit dataChanged(this->index(index, 0), this->index(index, 0), {AppListFailedRole});
+}
+
+Session* ComputerModel::desktopSession(int index)
+{
+    if (index < 0 || index >= m_Computers.size()) return nullptr;
+    auto computer = m_Computers[index];
+    QReadLocker locker(&computer->lock);
+    int app = desktopIndex(computer);
+    if (app < 0 || (computer->currentGameId && computer->currentGameId != computer->appList[app].id)) return nullptr;
+    NvApp desktop = computer->appList[app];
+    locker.unlock();
+    return new Session(computer, desktop);
+}
 
 ComputerModel::ComputerModel(QObject* object)
     : QAbstractListModel(object) {}
@@ -34,14 +83,27 @@ QVariant ComputerModel::data(const QModelIndex& index, int role) const
         return computer->state == NvComputer::CS_ONLINE;
     case PairedRole:
         return computer->pairState == NvComputer::PS_PAIRED;
+    case AppListLoadedRole: return computer->appListLoaded;
+    case RunningNameRole:
+        for (const auto& app : computer->appList)
+            if (app.id == computer->currentGameId) return app.name;
+        return QString();
+    case AppListFailedRole: return computer->appListFailed;
+    case CurrentGameRole: return computer->currentGameId;
     case BusyRole:
         return computer->currentGameId != 0;
     case WakeableRole:
-        return !computer->macAddress.isEmpty();
+        return computer->macAddress.size() == 6;
+    case WakeStatusRole:
+        return int(m_WakeStatus.value(computer->uuid, Idle));
     case StatusUnknownRole:
         return computer->state == NvComputer::CS_UNKNOWN;
     case ServerSupportedRole:
         return computer->isSupportedServerVersion;
+    case UuidRole: return computer->uuid;
+    case NvidiaServerRole: return computer->isNvidiaServerSoftware;
+    case SuperScreenRole: return computer->supportsSuperScreen || SuperScreen::load(computer->uuid).enabled;
+    case DesktopRole: return desktopIndex(computer) >= 0;
     case DetailsRole: {
         QString state, pairState;
 
@@ -105,10 +167,19 @@ QHash<int, QByteArray> ComputerModel::roleNames() const
     names[NameRole] = "name";
     names[OnlineRole] = "online";
     names[PairedRole] = "paired";
+    names[AppListLoadedRole] = "appListLoaded";
+    names[RunningNameRole] = "runningName";
+    names[AppListFailedRole] = "appListFailed";
+    names[CurrentGameRole] = "currentGameId";
     names[BusyRole] = "busy";
+    names[WakeStatusRole] = "wakeStatus";
     names[WakeableRole] = "wakeable";
     names[StatusUnknownRole] = "statusUnknown";
     names[ServerSupportedRole] = "serverSupported";
+    names[UuidRole] = "uuid";
+    names[NvidiaServerRole] = "nvidiaServer";
+    names[SuperScreenRole] = "supportsSuperScreen";
+    names[DesktopRole] = "hasDesktop";
     names[DetailsRole] = "details";
 
     return names;
@@ -116,21 +187,17 @@ QHash<int, QByteArray> ComputerModel::roleNames() const
 
 Session* ComputerModel::createSessionForCurrentGame(int computerIndex)
 {
-    Q_ASSERT(computerIndex >= 0 && computerIndex < m_Computers.count());
-
-    NvComputer* computer = m_Computers[computerIndex];
-
-    // We must currently be streaming a game to use this function
-    Q_ASSERT(computer->currentGameId != 0);
-
-    for (NvApp& app : computer->appList) {
-        if (app.id == computer->currentGameId) {
-            return new Session(computer, app);
+    if (computerIndex < 0 || computerIndex >= m_Computers.size()) return nullptr;
+    auto host = m_Computers[computerIndex];
+    QReadLocker locker(&host->lock);
+    if (!host->currentGameId) return nullptr;
+    for (const auto& app : host->appList) {
+        if (app.id == host->currentGameId) {
+            auto selected = app;
+            locker.unlock();
+            return new Session(host, selected);
         }
     }
-
-    // We have a current running app but it's not in our app list
-    Q_ASSERT(false);
     return nullptr;
 }
 
@@ -138,6 +205,7 @@ void ComputerModel::deleteComputer(int computerIndex)
 {
     Q_ASSERT(computerIndex >= 0 && computerIndex < m_Computers.count());
 
+    updateWakeStatus(m_Computers[computerIndex]->uuid, Idle);
     beginRemoveRows(QModelIndex(), computerIndex, computerIndex);
 
     // m_Computer[computerIndex] will be deleted by this call
@@ -149,27 +217,53 @@ void ComputerModel::deleteComputer(int computerIndex)
     endRemoveRows();
 }
 
-class DeferredWakeHostTask : public QRunnable
+void ComputerModel::updateWakeStatus(const QString& uuid, WakeStatus status)
 {
-public:
-    DeferredWakeHostTask(NvComputer* computer)
-        : m_Computer(computer) {}
-
-    void run()
-    {
-        m_Computer->wake();
+    if (status == Idle || status == SendFailed || status == TimedOut) {
+        if (auto timer = m_WakeTimers.take(uuid)) {
+            timer->stop();
+            timer->deleteLater();
+        }
     }
-
-private:
-    NvComputer* m_Computer;
-};
+    if (m_WakeStatus.value(uuid, Idle) == status) return;
+    if (status == Idle) m_WakeStatus.remove(uuid);
+    else m_WakeStatus.insert(uuid, status);
+    for (int i = 0; i < m_Computers.size(); ++i) {
+        if (m_Computers[i]->uuid == uuid) {
+            emit dataChanged(index(i, 0), index(i, 0), {WakeStatusRole});
+            break;
+        }
+    }
+}
 
 void ComputerModel::wakeComputer(int computerIndex)
 {
-    Q_ASSERT(computerIndex >= 0 && computerIndex < m_Computers.count());
+    if (computerIndex < 0 || computerIndex >= m_Computers.size()) return;
+    auto computer = m_Computers[computerIndex];
+    QReadLocker lock(&computer->lock);
+    if (computer->state != NvComputer::CS_OFFLINE || computer->macAddress.size() != 6 ||
+        m_WakeTimers.contains(computer->uuid)) return;
+    const NvComputer host = *computer;
+    lock.unlock();
 
-    DeferredWakeHostTask* wakeTask = new DeferredWakeHostTask(m_Computers[computerIndex]);
-    QThreadPool::globalInstance()->start(wakeTask);
+    auto timer = new QTimer(this);
+    timer->setSingleShot(true);
+    m_WakeTimers.insert(host.uuid, timer);
+    updateWakeStatus(host.uuid, Sending);
+    connect(timer, &QTimer::timeout, this, [this, uuid = host.uuid] {
+        updateWakeStatus(uuid, TimedOut);
+    });
+
+    auto sent = std::make_shared<bool>(false);
+    auto worker = QThread::create([host, sent] { *sent = host.wake(); });
+    // Tying the callback to this attempt also handles host deletion during DNS lookup.
+    connect(worker, &QThread::finished, timer, [this, uuid = host.uuid, timer, sent] {
+        if (m_WakeTimers.value(uuid) != timer) return;
+        updateWakeStatus(uuid, *sent ? Waiting : SendFailed);
+        if (*sent) timer->start(30000);
+    });
+    connect(worker, &QThread::finished, worker, &QObject::deleteLater);
+    worker->start();
 }
 
 void ComputerModel::renameComputer(int computerIndex, QString name)
@@ -217,17 +311,31 @@ void ComputerModel::pairComputer(int computerIndex, QString pin)
 {
     Q_ASSERT(computerIndex >= 0 && computerIndex < m_Computers.count());
 
-    m_ComputerManager->pairHost(m_Computers[computerIndex], pin);
+    if (m_PairCancellation) return;
+    m_PairHost = m_Computers[computerIndex];
+    m_PairCancellation = std::make_shared<std::atomic_bool>(false);
+    m_ComputerManager->pairHost(m_PairHost, pin, m_PairCancellation);
 }
 
-void ComputerModel::handlePairingCompleted(NvComputer*, QString error)
+void ComputerModel::handlePairingCompleted(NvComputer* host, QString error)
 {
+    if (host != m_PairHost) return;
+    if (m_PairCancellation->load()) error.clear();
+    m_PairHost = nullptr;
+    m_PairCancellation.reset();
     emit pairingCompleted(error.isEmpty() ? QVariant() : error);
 }
 
 void ComputerModel::handleComputerStateChanged(NvComputer* computer)
 {
     QVector<NvComputer*> newComputerList = m_ComputerManager->getComputers();
+
+    if (newComputerList.contains(computer) && m_WakeStatus.contains(computer->uuid)) {
+        QReadLocker lock(&computer->lock);
+        bool online = computer->state == NvComputer::CS_ONLINE;
+        lock.unlock();
+        if (online) updateWakeStatus(computer->uuid, Idle);
+    }
 
     // Reset the model if the structural layout of the list has changed
     if (m_Computers != newComputerList) {

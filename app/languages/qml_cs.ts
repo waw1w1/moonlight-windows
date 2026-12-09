@@ -667,6 +667,38 @@
 <context>
     <name>SettingsView</name>
     <message>
+        <source>Allow refresh rate reduction</source>
+        <translation>Povolit snížení obnovovací frekvence</translation>
+    </message>
+    <message>
+        <source>Lower display refresh rates can save power at the expense of some additional video latency</source>
+        <translation>Menší obnovovací frekvence displeje může šetřit energii výměnou za zvýšení zpoždění videa</translation>
+    </message>
+    <message>
+        <source>Prefer HEVC</source>
+        <translation>Vždy použít HEVC (může padat)</translation>
+    </message>
+    <message>
+        <source>Balanced with FPS limit</source>
+        <translation>Vyvážené s limitem FPS</translation>
+    </message>
+    <message>
+        <source>Prefer smoothest video (may significantly increase latency)</source>
+        <translation>Preferovat plynulejší video (může výrazně zvýšit zpoždění)</translation>
+    </message>
+    <message>
+        <source>Stretch video to full-screen</source>
+        <translation>Natáhnout video na celou obrazovku</translation>
+    </message>
+    <message>
+        <source>Enable HDR (Experimental)</source>
+        <translation>Povolit HDR (experimentální)</translation>
+    </message>
+    <message>
+        <source>Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</source>
+        <translation>Streamovat v HDR, pokud jej hra a GPU počítače podporují. HDR vyžaduje GPU GTX 1000 nebo novější.</translation>
+    </message>
+    <message>
         <location filename="../gui/SettingsView.qml" line="13"/>
         <source>Settings</source>
         <translation>Nastavení</translation>
@@ -1191,6 +1223,242 @@
         <location filename="../gui/SettingsView.qml" line="1729"/>
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>Automaticky detekovat zablokovaná připojení (doporučeno)</translation>
+    </message>
+    <message>
+        <source>Enable system equalizer support</source>
+        <translation>Povolit podporu systémového ekvalizéru</translation>
+    </message>
+    <message>
+        <source>Allows audio effects to function while streaming, but may increase audio latency</source>
+        <translation>Umožňuje fungování zvukových efektů během streamování, ale může zvýšit zpoždění zvuku</translation>
+    </message>
+    <message>
+        <source>Emulate rumble support with vibration</source>
+        <translation>Emulovat podporu vibrací</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble if your gamepad does not support it</source>
+        <translation>Rozvibruje vaše zařízení pro emulaci vibrací ovladače, pokud je váš herní ovladač nepodporuje</translation>
+    </message>
+    <message>
+        <source>Enable vibration</source>
+        <translation>Povolit vibrace</translation>
+    </message>
+    <message>
+        <source>Vibrates your device to emulate rumble for the on-screen controls</source>
+        <translation>Vibruje vašim zařízením pro emulaci vibrací ovladače při použití ovladače na obrazovce</translation>
+    </message>
+    <message>
+        <source>Xbox 360/One USB gamepad driver</source>
+        <translation>Xbox 360/One USB gamepad ovladač</translation>
+    </message>
+    <message>
+        <source>Enables a built-in USB driver for devices without native Xbox controller support</source>
+        <translation>Povolí zabudovaný USB ovladač pro zařízení bez nativní podpory pro Xbox ovladač</translation>
+    </message>
+    <message>
+        <source>Override native Xbox gamepad support</source>
+        <translation>Vynutit nativní podporu herního ovladače Xbox</translation>
+    </message>
+    <message>
+        <source>Use Moonbeam's USB driver for all supported gamepads, even if native Xbox controller support is present</source>
+        <translation>Použít USB ovladač Moonbeamu pro všechny podporované gamepady, i když existuje nativní podpora pro Xbox ovladač</translation>
+    </message>
+    <message>
+        <source>Video resolution</source>
+        <translation>Rozlišení videa</translation>
+    </message>
+    <message>
+        <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+        <translation>Zvyšte přo zlepšení ostrosti obrazu. Snižte pro lepší výkon na levnějších zařízeních nebo pomalejších sítích.</translation>
+    </message>
+    <message>
+        <source>Video frame rate</source>
+        <translation>Snímková frekvence videa</translation>
+    </message>
+    <message>
+        <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
+        <translation>Zvyšte pro plynulejší video stream. Snižte pro lepší výkon na levnějších zařízeních.</translation>
+    </message>
+    <message>
+        <source>Video bitrate</source>
+        <translation>Datový tok videa</translation>
+    </message>
+    <message>
+        <source>Increase for better image quality. Decrease to improve performance on slower connections.</source>
+        <translation>Zvyšte pro lepší kvalitu obrazu. Snižte pro zlepšení výkonu u pomalých připojení.</translation>
+    </message>
+    <message>
+        <source>Video frame pacing</source>
+        <translation>Frame pacing videa</translation>
+    </message>
+    <message>
+        <source>Specify how to balance video latency and smoothness</source>
+        <translation>Zvolte, jak vyvážit zpoždění videa a jeho plynulost</translation>
+    </message>
+    <message>
+        <source>Surround sound configuration</source>
+        <translation>Konfigurace prostorového zvuku</translation>
+    </message>
+    <message>
+        <source>Enable 5.1 or 7.1 surround sound for home-theater systems</source>
+        <translation>Povolit 5.1 nebo 7.1 prostorový zvuk pro systémy domácího kina</translation>
+    </message>
+    <message>
+        <source>Optimize game settings</source>
+        <translation>Optimalizovat herní nastavení</translation>
+    </message>
+    <message>
+        <source>Allow GFE to modify game settings for optimal streaming</source>
+        <translation>Povolit GFE měnit herní nastavení pro optimální streamování</translation>
+    </message>
+    <message>
+        <source>Play audio on PC</source>
+        <translation>Přehrávat zvuk na PC</translation>
+    </message>
+    <message>
+        <source>Play audio from the computer and this device</source>
+        <translation>Přehraje zvuk z počítače a tohoto zařízení</translation>
+    </message>
+    <message>
+        <source>Enable Picture-in-Picture observer mode</source>
+        <translation>Povolit sledovací rezim obraz-v-obraze</translation>
+    </message>
+    <message>
+        <source>Language to use for Moonbeam</source>
+        <translation>Jazyk, který bude Moonbeam používat</translation>
+    </message>
+    <message>
+        <source>Use small box art</source>
+        <translation>Použít malý box art</translation>
+    </message>
+    <message>
+        <source>Smaller box art in the app grid allows more apps to be visible on screen</source>
+        <translation>Díky menšímu box artu v seznamu aplikací uvidíte na obrazovce více aplikací naráz</translation>
+    </message>
+    <message>
+        <source>Use the touchscreen as a trackpad</source>
+        <translation>Použít dotykový displej jako trackpad</translation>
+    </message>
+    <message>
+        <source>If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</source>
+        <translation>Pokud je povoleno, dotykový displej funguje jako trackpad. Pokud je zakázáno, dotykový displej ovládá kurzor myši přímo.</translation>
+    </message>
+    <message>
+        <source>Enable back and forward mouse buttons</source>
+        <translation>Povolit tlačítka myši zpět a vpřed</translation>
+    </message>
+    <message>
+        <source>Enabling this option may break right clicking on some buggy devices</source>
+        <translation>Povolení této možnosti může na některých pochybných zařízeních rozbít klikání pravým tlačítkem</translation>
+    </message>
+    <message>
+        <source>Remote desktop mouse mode</source>
+        <translation>Režim myši pro vzdálenou plochu</translation>
+    </message>
+    <message>
+        <source>This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</source>
+        <translation>Tímto zapnete přirozenější zrychlování myši pro použití ve vzdálené ploše, ale možnost je nekompatibilní se spoustou her.</translation>
+    </message>
+    <message>
+        <source>Adjust analog stick deadzone</source>
+        <translation>Upravit deadzone analogových páček</translation>
+    </message>
+    <message>
+        <source>Note: Some games can enforce a larger deadzone than what Moonbeam is configured to use.</source>
+        <translation>Poznámka: Některé hry mohou vynutit větší deadzone, než jaká je nastavena v Moonbeamu.</translation>
+    </message>
+    <message>
+        <source>Automatic gamepad presence detection</source>
+        <translation>Automatická detekce připojení herního ovladače</translation>
+    </message>
+    <message>
+        <source>Unchecking this option forces a gamepad to always be present</source>
+        <translation>Odškrtnutí této možnosti vynutí, aby byl herní ovladač vždy připojen</translation>
+    </message>
+    <message>
+        <source>Mouse emulation via gamepad</source>
+        <translation>Emulace myši pomocí herního ovladače</translation>
+    </message>
+    <message>
+        <source>Long pressing the Start button will switch the gamepad into mouse mode</source>
+        <translation>Dlouhým podržením tlačítka Start přepnete herní ovladač do režimu myši</translation>
+    </message>
+    <message>
+        <source>Flip face buttons</source>
+        <translation>Přehodit tlačítka A/B, X/Y</translation>
+    </message>
+    <message>
+        <source>Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</source>
+        <translation>Přehodí tlačítka A/B a X/Y na herním ovladači a instrukcích na obrazovce</translation>
+    </message>
+    <message>
+        <source>Show on-screen controls</source>
+        <translation>Zobrazovat ovládání na obrazovce</translation>
+    </message>
+    <message>
+        <source>Show virtual controller overlay on touchscreen</source>
+        <translation>Zobrazit překrytí virtuálního ovladače na dotykovém displeji</translation>
+    </message>
+    <message>
+        <source>Only show L3 and R3</source>
+        <translation>Zobrazit pouze L3 a R3</translation>
+    </message>
+    <message>
+        <source>Hide all virtual buttons except L3 and R3</source>
+        <translation>Skryje veškerá virtuální tlačítka kromě L3 a R3</translation>
+    </message>
+    <message>
+        <source>Change opacity</source>
+        <translation>Změnit průhlednost</translation>
+    </message>
+    <message>
+        <source>Make the on-screen controls more/less transparent</source>
+        <translation>Zmenšete či zvětšete průhlednost ovladače na obrazovce</translation>
+    </message>
+    <message>
+        <source>Clear saved on-screen controls layout</source>
+        <translation>Vymazat uložené rozložení ovladače na obrazovce</translation>
+    </message>
+    <message>
+        <source>Resets all on-screen controls to their default size and position</source>
+        <translation>Resetuje všechna nastavení ovladače na obrazovce na jejich výchozí velikost a pozici</translation>
+    </message>
+    <message>
+        <source>Unlock all possible frame rates</source>
+        <translation>Odemknout všechny možné snímkové frekvence</translation>
+    </message>
+    <message>
+        <source>Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can't support it</source>
+        <translation>Streamování v 90 nebo 120 FPS může snížit zpoždění na dražších zařízeních, ale může způsobit zasekávání nebo nestabilitu na zařízeních, které je nepodporují</translation>
+    </message>
+    <message>
+        <source>Change codec settings</source>
+        <translation>Změnit nastavení HEVC</translation>
+    </message>
+    <message>
+        <source>Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</source>
+        <translation>HEVC sníží datový přenos, ale vyžaduje novější zařízení</translation>
+    </message>
+    <message>
+        <source>Disable warning messages</source>
+        <translation>Zakázat varovací zprávy</translation>
+    </message>
+    <message>
+        <source>Disable on-screen connection warning messages while streaming</source>
+        <translation>Zakáže varování o pomalém připojení během streamování</translation>
+    </message>
+    <message>
+        <source>Display real-time stream performance information while streaming</source>
+        <translation>Zobrazit realtime informace o výkonu streamu během streamování</translation>
+    </message>
+    <message>
+        <source>Show latency message after streaming</source>
+        <translation>Zobrazit informace o zpoždění po streamování</translation>
+    </message>
+    <message>
+        <source>Display a latency information message after the stream ends</source>
+        <translation>Zobrazit informace o zpoždění po skončení streamování</translation>
     </message>
 </context>
 <context>

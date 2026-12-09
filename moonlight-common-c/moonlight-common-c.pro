@@ -37,6 +37,7 @@ unix:if(!macx|disable-prebuilts) {
     PKGCONFIG += openssl
 }
 
+INCLUDEPATH += $$PWD
 COMMON_C_DIR = $$PWD/moonlight-common-c
 ENET_DIR = $$COMMON_C_DIR/enet
 SOURCES += \
@@ -56,7 +57,7 @@ SOURCES += \
     $$COMMON_C_DIR/src/ByteBuffer.c \
     $$COMMON_C_DIR/src/Connection.c \
     $$COMMON_C_DIR/src/ConnectionTester.c \
-    $$COMMON_C_DIR/src/ControlStream.c \
+    $$PWD/sunbeam/control_with_telemetry.c \
     $$COMMON_C_DIR/src/FakeCallbacks.c \
     $$COMMON_C_DIR/src/InputStream.c \
     $$COMMON_C_DIR/src/LinkedBlockingQueue.c \
@@ -65,14 +66,13 @@ SOURCES += \
     $$COMMON_C_DIR/src/PlatformCrypto.c \
     $$COMMON_C_DIR/src/PlatformSockets.c \
     $$COMMON_C_DIR/src/RtpAudioQueue.c \
-    $$COMMON_C_DIR/src/RtpVideoQueue.c \
     $$COMMON_C_DIR/src/RtspConnection.c \
     $$COMMON_C_DIR/src/RtspParser.c \
     $$COMMON_C_DIR/src/SdpGenerator.c \
     $$COMMON_C_DIR/src/SimpleStun.c \
-    $$COMMON_C_DIR/src/VideoDepacketizer.c \
+    $$PWD/sunbeam/depacketizer_with_repair.c \
     $$COMMON_C_DIR/src/VideoFormats.c \
-    $$COMMON_C_DIR/src/VideoStream.c
+    $$PWD/sunbeam/video_with_repair.c
 HEADERS += \
     $$COMMON_C_DIR/src/Limelight.h
 INCLUDEPATH += \

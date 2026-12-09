@@ -1,5 +1,10 @@
 #pragma once
+#ifdef _WIN32
 #include <windows.h>
+#else
+#include <semaphore.h>
+#include <errno.h>
+#endif
 #include <stdatomic.h>
 
 bool sendVideoRepairNow(const uint8_t payload[12], bool retry, uint64_t deadline);
@@ -18,12 +23,51 @@ typedef struct {
 } RepairLane;
 
 static struct {
+#ifdef _WIN32
     HANDLE ready;
+#else
+    sem_t ready;
+#endif
     PLT_THREAD thread;
     _Atomic bool running;
     RepairLane first, retry;
     _Atomic unsigned full, expired, refused;
 } repairSender;
+
+static bool openRepairSignal(void) {
+#ifdef _WIN32
+    repairSender.ready = CreateSemaphoreW(NULL, 0, LONG_MAX, NULL);
+    return repairSender.ready != NULL;
+#else
+    return sem_init(&repairSender.ready, 0, 0) == 0;
+#endif
+}
+
+static bool waitRepairSignal(void) {
+#ifdef _WIN32
+    return WaitForSingleObject(repairSender.ready, INFINITE) == WAIT_OBJECT_0;
+#else
+    int result;
+    do { result = sem_wait(&repairSender.ready); } while (result == -1 && errno == EINTR);
+    return result == 0;
+#endif
+}
+
+static void wakeRepairSender(void) {
+#ifdef _WIN32
+    ReleaseSemaphore(repairSender.ready, 1, NULL);
+#else
+    sem_post(&repairSender.ready);
+#endif
+}
+
+static void closeRepairSignal(void) {
+#ifdef _WIN32
+    CloseHandle(repairSender.ready);
+#else
+    sem_destroy(&repairSender.ready);
+#endif
+}
 
 static bool takeRepair(RepairLane* lane, RepairRequest* request) {
     unsigned read = atomic_load_explicit(&lane->read, memory_order_relaxed);
@@ -35,7 +79,7 @@ static bool takeRepair(RepairLane* lane, RepairRequest* request) {
 
 static void repairSenderLoop(void* unused) {
     while (atomic_load(&repairSender.running)) {
-        if (WaitForSingleObject(repairSender.ready, INFINITE) != WAIT_OBJECT_0) break;
+        if (!waitRepairSignal()) break;
         if (!atomic_load(&repairSender.running)) break;
         RepairRequest request;
         bool retry = !takeRepair(&repairSender.first, &request);
@@ -49,8 +93,7 @@ static void repairSenderLoop(void* unused) {
 }
 
 static bool startRepairSender(void) {
-    repairSender.ready = CreateSemaphoreW(NULL, 0, LONG_MAX, NULL);
-    if (!repairSender.ready) return false;
+    if (!openRepairSignal()) return false;
     atomic_store(&repairSender.first.read, 0);
     atomic_store(&repairSender.first.write, 0);
     atomic_store(&repairSender.retry.read, 0);
@@ -61,7 +104,7 @@ static bool startRepairSender(void) {
     repairSender.running = true;
     if (PltCreateThread("VideoRepair", repairSenderLoop, NULL, &repairSender.thread) != 0) {
         repairSender.running = false;
-        CloseHandle(repairSender.ready);
+        closeRepairSignal();
         Limelog("Repair sender unavailable, using standard video queue\n");
     }
     return repairSender.running;
@@ -80,9 +123,9 @@ void logRepairSenderDrops(void) {
 
 static void stopRepairSender(void) {
     if (!atomic_exchange(&repairSender.running, false)) return;
-    ReleaseSemaphore(repairSender.ready, 1, NULL);
+    wakeRepairSender();
     PltJoinThread(&repairSender.thread);
-    CloseHandle(repairSender.ready);
+    closeRepairSignal();
     logRepairSenderDrops();
 }
 
@@ -102,6 +145,6 @@ bool sendVideoRepair(const uint8_t payload[12], bool retry, uint64_t deadline) {
     request->deadline = deadline;
     request->packets = packets;
     atomic_store_explicit(&lane->write, write + 1, memory_order_release);
-    ReleaseSemaphore(repairSender.ready, 1, NULL);
+    wakeRepairSender();
     return true;
 }

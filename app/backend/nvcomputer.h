@@ -111,6 +111,9 @@ public:
     bool hasCustomName;
     QString uuid;
     QSslCertificate serverCert;
+    bool appListLoaded = false;
+    bool appListFailed = false;
+    bool retryAppList = false;
     QVector<NvApp> appList;
     bool isNvidiaServerSoftware;
     bool supportsSuperScreen = false;

@@ -60,15 +60,18 @@ private:
 
         try {
             appList = http.getAppList();
-            if (appList.isEmpty()) {
-                return false;
-            }
         } catch (...) {
+            QWriteLocker lock(&m_Computer->lock);
+            changed |= !m_Computer->appListFailed;
+            m_Computer->appListFailed = true;
             return false;
         }
 
         QWriteLocker lock(&m_Computer->lock);
-        changed = m_Computer->updateAppList(appList);
+        changed |= m_Computer->appListFailed || !m_Computer->appListLoaded;
+        m_Computer->appListLoaded = true;
+        m_Computer->appListFailed = false;
+        changed |= m_Computer->updateAppList(appList);
         return true;
     }
 
@@ -121,6 +124,13 @@ private:
             }
 
             // Grab the applist if it's empty or it's been long enough that we need to refresh
+            {
+                QWriteLocker lock(&m_Computer->lock);
+                if (m_Computer->retryAppList) {
+                    pollsSinceLastAppListFetch = POLLS_PER_APPLIST_FETCH;
+                    m_Computer->retryAppList = false;
+                }
+            }
             pollsSinceLastAppListFetch++;
             if (m_Computer->state == NvComputer::CS_ONLINE &&
                     m_Computer->pairState == NvComputer::PS_PAIRED &&
@@ -147,6 +157,8 @@ private:
             // FIXME: QWaitCondition would be better.
             for (int i = 0; i < 30 && !isInterruptionRequested(); i++) {
                 QThread::msleep(100);
+                QReadLocker lock(&m_Computer->lock);
+                if (m_Computer->retryAppList) break;
             }
         }
     }

@@ -41,6 +41,7 @@ public:
     // Either startAsyncLoad()+waitForAsyncLoad() or refreshDisplays() must be invoked first
     Q_INVOKABLE QRect getNativeResolution(int displayIndex);
     Q_INVOKABLE QRect getSafeAreaResolution(int displayIndex);
+    Q_INVOKABLE QList<QSize> supportedDisplaySizes() const { return monitorModeSizes; }
     Q_INVOKABLE int getRefreshRate(int displayIndex);
 
     Q_INVOKABLE void startAsyncLoad();
@@ -87,6 +88,7 @@ private:
     // Properties set by refreshDisplays()
     QList<QRect> monitorNativeResolutions;
     QList<QRect> monitorSafeAreaResolutions;
+    QList<QSize> monitorModeSizes;
     QList<int> monitorRefreshRates;
 };
 

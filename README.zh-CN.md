@@ -71,6 +71,8 @@ Windows 平板配备加速度计或陀螺仪时，可以开启 **手柄无体感
 3. 从项目根目录，在 x64 Qt 命令环境运行 `scripts\build-arch.bat Release`。ARM64 使用对应的交叉编译 Qt 环境重复此步。
 4. 两个架构均构建后，运行 `scripts\generate-bundle.bat Release`。通用安装器在 `build/installer-Release/MoonbeamSetup-*.exe`。只构建了 x64 时，用 `scripts\generate-bundle.bat Release x64` 产生 x64 安装器。具体工具版本与完整命令见 [Windows 构建工作流](.github/workflows/build-win-mac.yml)。
 
+跨平台构建入口是 `moonbeam.pro`。Linux AppImage、Steam Link 和 macOS 的打包脚本分别是 `scripts/build-appimage.sh`、`scripts/build-steamlink-app.sh` 和 `scripts/generate-dmg.sh`。
+
 ## 致谢
 
 感谢 [Moonlight Qt](https://github.com/moonlight-stream/moonlight-qt)、[Moonbeam Android](https://github.com/waw1w1/moonbeam-android)、moonlight-common-c 和 Sunshine 的作者与贡献者。

@@ -47,6 +47,8 @@ QVariant ComputerModel::data(const QModelIndex& index, int role) const
         for (const auto& app : computer->appList)
             if (app.id == computer->currentGameId) return app.name;
         return QString::number(computer->currentGameId);
+    case AppListLoadedRole: return computer->appListLoaded;
+    case AppListFailedRole: return computer->appListFailed;
     case DesktopIdRole: {
         int first = 0;
         for (const auto& app : computer->appList) {
@@ -141,6 +143,8 @@ QHash<int, QByteArray> ComputerModel::roleNames() const
     names[RunningIdRole] = "runningId";
     names[RunningNameRole] = "runningName";
     names[SuperScreenRole] = "supportsSuperScreen";
+    names[AppListLoadedRole] = "appListLoaded";
+    names[AppListFailedRole] = "appListFailed";
     names[DesktopIdRole] = "desktopId";
     names[NameRole] = "name";
     names[OnlineRole] = "online";
@@ -173,6 +177,18 @@ Session* ComputerModel::createSessionForCurrentGame(int computerIndex)
     // We have a current running app but it's not in our app list
     Q_ASSERT(false);
     return nullptr;
+}
+
+void ComputerModel::retryApps(int index)
+{
+    if (index < 0 || index >= m_Computers.size()) return;
+    auto host = m_Computers[index];
+    QWriteLocker lock(&host->lock);
+    host->retryAppList = true;
+    host->appListFailed = false;
+    host->appListLoaded = false;
+    lock.unlock();
+    emit dataChanged(this->index(index, 0), this->index(index, 0), {AppListFailedRole, AppListLoadedRole});
 }
 
 Session* ComputerModel::desktopSession(QString uuid, int desktopId, int confirmedId)

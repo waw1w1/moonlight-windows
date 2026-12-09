@@ -247,6 +247,7 @@ void SystemProperties::refreshDisplays()
 
     monitorNativeResolutions.clear();
     monitorSafeAreaResolutions.clear();
+    monitorModeSizes.clear();
     monitorRefreshRates.clear();
 
     SDL_DisplayMode bestMode;
@@ -274,6 +275,9 @@ void SystemProperties::refreshDisplays()
             for (int i = 0; i < numDisplayModes; i++) {
                 SDL_DisplayMode mode;
                 if (SDL_GetDisplayMode(displayIndex, i, &mode) == 0) {
+                    const QSize size(mode.w, mode.h);
+                    if (!size.isEmpty() && mode.w <= 8192 && mode.h <= 8192 && !monitorModeSizes.contains(size))
+                        monitorModeSizes.append(size);
                     if (mode.w == desktopMode.w && mode.h == desktopMode.h) {
                         if (mode.refresh_rate > bestMode.refresh_rate) {
                             bestMode = mode;

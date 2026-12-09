@@ -1,5 +1,6 @@
 #include "session.h"
-#ifdef Q_OS_WIN
+#include "backend/boxartmanager.h"
+#if defined(Q_OS_WIN) || defined(Q_OS_LINUX)
 #include "../../moonlight-common-c/sunbeam/extensions.h"
 #endif
 #ifdef Q_OS_WIN
@@ -584,6 +585,11 @@ bool Session::populateDecoderProperties(SDL_Window* window)
     delete decoder;
 
     return true;
+}
+
+QUrl Session::cachedCover() const
+{
+    return BoxArtManager::cachedBoxArt(m_Computer, m_App.id);
 }
 
 Session::Session(NvComputer* computer, NvApp& app, StreamingPreferences *preferences)
@@ -1727,7 +1733,7 @@ bool Session::startConnectionAsync()
                 return false;
             }
             bool nvidia = NvHTTP::getXmlString(info, "state").contains("MJOLNIR");
-#ifdef Q_OS_WIN
+#if defined(Q_OS_WIN) || defined(Q_OS_LINUX)
             MoonbeamConfigure(!nvidia && NvHTTP::getXmlString(info, "SunshineTelemetryVersion") == "1",
                              !nvidia && NvHTTP::getXmlString(info, "SunshineVideoRepairVersion") == "1");
 #endif

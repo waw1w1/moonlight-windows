@@ -9,6 +9,7 @@
 #include <QNetworkProxyFactory>
 #include <QPalette>
 #include <QFont>
+#include <QFontDatabase>
 #include <QCursor>
 #include <QElapsedTimer>
 #include <QTemporaryFile>
@@ -1047,6 +1048,15 @@ int main(int argc, char *argv[])
     }
 
     if (hasGUI) {
+#ifndef Q_OS_WIN
+        const int fontId = QFontDatabase::addApplicationFont(":/res/roboto/Roboto.ttf");
+        const auto families = QFontDatabase::applicationFontFamilies(fontId);
+        if (!families.isEmpty()) {
+            auto font = app.font();
+            font.setFamily(families.first());
+            app.setFont(font);
+        }
+#endif
         engine.rootContext()->setContextProperty("initialView", initialView);
         engine.rootContext()->setContextProperty("isGuiLaunch", commandLineParserResult == GlobalCommandLineParser::NormalStartRequested);
 

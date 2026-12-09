@@ -17,7 +17,7 @@ class ComputerModel : public QAbstractListModel
         StatusUnknownRole,
         ServerSupportedRole,
         UuidRole, RunningIdRole, DesktopIdRole, RunningNameRole,
-        SuperScreenRole, DetailsRole
+        SuperScreenRole, DetailsRole, AppListLoadedRole, AppListFailedRole
     };
 
 public:
@@ -32,6 +32,7 @@ public:
 
     virtual QHash<int, QByteArray> roleNames() const override;
 
+    Q_INVOKABLE void retryApps(int index);
     Q_INVOKABLE Session* desktopSession(QString uuid, int desktopId, int confirmedId);
     Q_INVOKABLE QVariantMap desktopSettings(QString uuid);
     Q_INVOKABLE void saveDesktopSettings(QString uuid, bool enabled, QString mode, int width, int height, int hz);

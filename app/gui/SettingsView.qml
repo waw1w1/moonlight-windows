@@ -235,6 +235,10 @@ FocusScope {
                                     addDetectedResolution(qsTr("Native (Excluding Notch)"), safeAreaRect)
                                 }
 
+                                var modes = SystemProperties.supportedDisplaySizes()
+                                for (var k = 0; k < modes.length; ++k)
+                                    addDetectedResolution(qsTr("Display"), modes[k])
+
                                 // Prune resolutions that are over the decoder's maximum
                                 var max_pixels = SystemProperties.maximumResolution.width * SystemProperties.maximumResolution.height;
                                 if (max_pixels > 0) {

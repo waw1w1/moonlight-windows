@@ -447,6 +447,18 @@
     <message><source>Quit %1</source><translation>退出 %1</translation></message>
     <message><source>Unpair host</source><translation>解除配对</translation></message>
     <message><source>Press again to unpair</source><translation>再次按下解除配对</translation></message>
+    <message>
+        <source>Retry</source>
+        <translation>重试</translation>
+    </message>
+    <message>
+        <source>Could not load the application list.</source>
+        <translation>无法载入应用列表。</translation>
+    </message>
+    <message>
+        <source>Checking for the desktop entry…</source>
+        <translation>正在检查桌面入口…</translation>
+    </message>
 </context>
 <context>
     <name>PendingPairingTask</name>
@@ -1814,6 +1826,10 @@
     <message><source>Send keyboard volume keys to the host while streaming. Turn off to keep volume control on this PC.</source><translation>串流时将键盘音量键发送给主机。关闭后，音量仍由本机控制。</translation></message>
     <message><source>Use this PC's sensors for the first player if the controller has no active motion sensors. The host may present it as a PlayStation controller.</source><translation>一号手柄没有启用的体感传感器时，使用本机传感器。主机可能将它显示为 PlayStation 手柄。</translation></message>
     <message><source>Allow the host to optimize game settings for streaming.</source><translation>允许主机为串流优化游戏设置。</translation></message>
+    <message>
+        <source>Display</source>
+        <translation>显示器</translation>
+    </message>
 </context>
 <context>
     <name>StreamSegue</name>

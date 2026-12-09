@@ -1,8 +1,8 @@
 [Desktop Entry]
-Name=Moonlight
+Name=Moonbeam
 Comment=Stream games and other applications from another PC running Sunshine or GeForce Experience
-Exec=moonlight
-Icon=moonlight
+Exec=moonbeam
+Icon=moonbeam
 Terminal=false
 Type=Application
 Categories=Qt;Game;Network;RemoteAccess;

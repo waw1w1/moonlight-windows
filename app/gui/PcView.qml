@@ -251,6 +251,8 @@ FocusScope {
                             property string hostName: model.name
                             property string detailsText: model.details
                             property bool checking: model.statusUnknown
+                            property bool appsFailed: model.appListFailed
+                            property bool appsLoaded: model.appListLoaded
                             property int desktopEntry: model.desktopId
                             property int runningApp: model.runningId
                             property string appName: model.runningName
@@ -323,7 +325,9 @@ FocusScope {
                                         errorDialog.open()
                                     }
                                     else if (model.paired) {
-                                        if (!model.desktopId) {
+                                        if (model.appListFailed) {
+                                            computerModel.retryApps(index)
+                                        } else if (!model.desktopId) {
                                             errorDialog.text = qsTr("No desktop entry is available. Check the host application list.")
                                             errorDialog.helpText = ""
                                             errorDialog.open()
@@ -526,9 +530,9 @@ FocusScope {
                     width: parent.width; height: 54; visible: !expanded
                     topInset: 0; bottomInset: 0
                     tint: enabled ? "#5584d2e6" : "#0fffffff"
-                    enabled: !!pairingPin || !activeHost || (!activeHost.checking && (activeHost.online ? !activeHost.paired || activeHost.desktopEntry > 0 : activeHost.wakeable && !activeHost.wakeState))
+                    enabled: !!pairingPin || !activeHost || (!activeHost.checking && (activeHost.online ? !activeHost.paired || activeHost.appsFailed || activeHost.desktopEntry > 0 : activeHost.wakeable && !activeHost.wakeState))
                     text: pcGrid.pairingPin ? qsTr("Cancel pairing") : !activeHost ? qsTr("Add PC manually") : !activeHost.online ? activeHost.wakeLabel :
-                          activeHost.paired ? qsTr("Connect to desktop") + (enabled ? "  ›" : "") : qsTr("Pair host")
+                          activeHost.paired && activeHost.appsFailed ? qsTr("Retry") : activeHost.paired ? qsTr("Connect to desktop") + (enabled ? "  ›" : "") : qsTr("Pair host")
                     onClicked: { if (pcGrid.pairingPin) computerModel.cancelPairing(); else if (activeHost) activeHost.connectDesktop(); else openAddHost() }
                     Keys.onUpPressed: hostSelector.forceActiveFocus()
                 }
@@ -544,12 +548,14 @@ FocusScope {
                     text: pcGrid.pairingPin ? qsTr("Enter this PIN on your host PC: %1").arg(pcGrid.pairingPin) : pcGrid.pairError
                 }
                 Label {
-                    visible: !expanded && !!activeHost && activeHost.online && activeHost.paired && !activeHost.desktopEntry
+                    visible: !expanded && !!activeHost && activeHost.online && activeHost.paired && (activeHost.appsFailed || !activeHost.desktopEntry)
                     width: parent.width
                     wrapMode: Text.Wrap
                     font.pixelSize: 13
                     color: "#44596e"
-                    text: qsTr("No desktop entry is available. Check the host application list.")
+                    text: activeHost && activeHost.appsFailed ? qsTr("Could not load the application list.") :
+                          activeHost && !activeHost.appsLoaded ? qsTr("Checking for the desktop entry…") :
+                          qsTr("No desktop entry is available. Check the host application list.")
                 }
             }
         }
@@ -557,7 +563,7 @@ FocusScope {
 
     function launchDesktop(uuid, id, confirmed) {
         var session = computerModel.desktopSession(uuid, id, confirmed)
-        if (session) stackView.push(Qt.resolvedUrl("StreamSegue.qml"), {session: session, appName: qsTr("Desktop")})
+        if (session) stackView.push(Qt.resolvedUrl("StreamSegue.qml"), {session: session, desktopCover: true, appName: qsTr("Desktop")})
     }
 
     NavigableMessageDialog {

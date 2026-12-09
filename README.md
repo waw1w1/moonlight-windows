@@ -71,6 +71,8 @@ Compatible NVIDIA GameStream hosts also support basic streaming. Super Screen re
 3. From the repository root in an x64 Qt command environment, run `scripts\build-arch.bat Release`. Repeat with the ARM64 cross-build Qt environment.
 4. After both architectures build, run `scripts\generate-bundle.bat Release`. Find the universal installer at `build/installer-Release/MoonbeamSetup-*.exe`. For an x64-only build, use `scripts\generate-bundle.bat Release x64` to package that architecture. See the [Windows workflow](.github/workflows/build-win-mac.yml) for tool versions and commands.
 
+Use `moonbeam.pro` for cross-platform builds. The packaging scripts for Linux AppImage, Steam Link and macOS are `scripts/build-appimage.sh`, `scripts/build-steamlink-app.sh` and `scripts/generate-dmg.sh`, respectively.
+
 ## Credits
 
 Thanks to the authors and contributors of [Moonlight Qt](https://github.com/moonlight-stream/moonlight-qt), [Moonbeam Android](https://github.com/waw1w1/moonbeam-android), moonlight-common-c and Sunshine.

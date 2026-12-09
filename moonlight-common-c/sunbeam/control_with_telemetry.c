@@ -87,7 +87,16 @@ void MoonbeamSendRepairStats(uint32_t seq) {
 
 // The reporter outlives neither the video stream nor the control connection.
 // Counters continue to produce a window even when no new frames arrive.
+#ifdef _WIN32
 static SRWLOCK sampleLock = SRWLOCK_INIT;
+static void lockSample(void) { AcquireSRWLockExclusive(&sampleLock); }
+static void unlockSample(void) { ReleaseSRWLockExclusive(&sampleLock); }
+#else
+#include <pthread.h>
+static pthread_mutex_t sampleLock = PTHREAD_MUTEX_INITIALIZER;
+static void lockSample(void) { pthread_mutex_lock(&sampleLock); }
+static void unlockSample(void) { pthread_mutex_unlock(&sampleLock); }
+#endif
 static struct {
     uint64_t decodeUs, lastReceive, lastRender, maxGap;
     uint32_t received, rendered, decoded, lost, maxLoss;
@@ -97,38 +106,38 @@ static bool reporterStarted;
 
 void MoonbeamFrameReceived(uint32_t lost) {
     if (!atomic_load(&telemetryEnabled)) return;
-    AcquireSRWLockExclusive(&sampleLock);
+    lockSample();
     sample.received++;
     sample.lost += lost;
     if (lost > sample.maxLoss) sample.maxLoss = lost;
     sample.lastReceive = PltGetMillis();
-    ReleaseSRWLockExclusive(&sampleLock);
+    unlockSample();
 }
 
 void MoonbeamFrameDecoded(uint64_t durationUs) {
     if (!atomic_load(&telemetryEnabled)) return;
-    AcquireSRWLockExclusive(&sampleLock);
+    lockSample();
     sample.decoded++;
     sample.decodeUs += durationUs;
-    ReleaseSRWLockExclusive(&sampleLock);
+    unlockSample();
 }
 
 void MoonbeamFrameRendered(void) {
     if (!atomic_load(&telemetryEnabled)) return;
-    AcquireSRWLockExclusive(&sampleLock);
+    lockSample();
     uint64_t now = PltGetMillis();
     if (sample.lastRender && now - sample.lastRender > sample.maxGap)
         sample.maxGap = now - sample.lastRender;
     sample.lastRender = now;
     sample.rendered++;
-    ReleaseSRWLockExclusive(&sampleLock);
+    unlockSample();
 }
 
 static uint32_t roundedRatio(uint64_t numerator, uint64_t denominator) {
     return denominator ? (uint32_t)((numerator + denominator / 2) / denominator) : UINT32_MAX;
 }
 
-static void reportWindows(void* context) {
+static void reportStream(void* context) {
     uint32_t sequence = 0;
     uint64_t start = PltGetMillis();
     while (!PltIsThreadInterrupted(&reporter)) {
@@ -137,7 +146,7 @@ static void reportWindows(void* context) {
         if (atomic_load(&telemetryEnabled)) {
             uint32_t rtt, jitter;
             bool haveRtt = LiGetEstimatedRttInfo(&rtt, &jitter);
-            AcquireSRWLockExclusive(&sampleLock);
+            lockSample();
             uint64_t now = PltGetMillis();
             uint32_t window = (uint32_t)(now - start), total = sample.received + sample.lost;
             uint64_t gap = now - sample.lastRender;
@@ -152,7 +161,7 @@ static void reportWindows(void* context) {
             sample.received = sample.rendered = sample.decoded = sample.lost = sample.maxLoss = 0;
             sample.decodeUs = sample.maxGap = 0;
             start = now;
-            ReleaseSRWLockExclusive(&sampleLock);
+            unlockSample();
             MoonbeamSendTelemetry(fields);
         }
         if (repairAdvertised) MoonbeamSendRepairStats(sequence);
@@ -162,10 +171,10 @@ static void reportWindows(void* context) {
 
 void MoonbeamStartReporter(void) {
     if (atomic_load(&telemetryEnabled) || repairAdvertised) {
-        AcquireSRWLockExclusive(&sampleLock);
+        lockSample();
         memset(&sample, 0, sizeof(sample));
-        ReleaseSRWLockExclusive(&sampleLock);
-        reporterStarted = PltCreateThread("SunbeamStats", reportWindows, NULL, &reporter) == 0;
+        unlockSample();
+        reporterStarted = PltCreateThread("SunbeamStats", reportStream, NULL, &reporter) == 0;
     }
 }
 

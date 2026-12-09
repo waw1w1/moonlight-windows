@@ -18,6 +18,8 @@ public:
     QUrl
     loadBoxArt(NvComputer* computer, NvApp& app);
 
+    static QUrl cachedBoxArt(NvComputer* computer, int appId);
+
     static
     void
     deleteBoxArt(NvComputer* computer);

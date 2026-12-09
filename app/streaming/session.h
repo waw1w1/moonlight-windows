@@ -114,6 +114,8 @@ public:
     explicit Session(NvComputer* computer, NvApp& app, StreamingPreferences *preferences = nullptr);
     virtual ~Session();
 
+    Q_PROPERTY(QUrl cachedCover READ cachedCover CONSTANT)
+    QUrl cachedCover() const;
     Q_INVOKABLE bool initialize(QQuickWindow* qtWindow);
     Q_INVOKABLE void start();
 #ifdef Q_OS_WIN

@@ -1,5 +1,5 @@
 #include "pacer.h"
-#ifdef Q_OS_WIN
+#if defined(Q_OS_WIN) || defined(Q_OS_LINUX)
 #include "../../../../../moonlight-common-c/sunbeam/extensions.h"
 #endif
 #include "streaming/streamutils.h"
@@ -398,7 +398,7 @@ void Pacer::renderFrame(AVFrame* frame)
 #endif
 
     m_VideoStats->totalRenderTimeUs += (afterRender - beforeRender);
-#ifdef Q_OS_WIN
+#if defined(Q_OS_WIN) || defined(Q_OS_LINUX)
     MoonbeamFrameRendered();
 #endif
     m_VideoStats->renderedFrames++;

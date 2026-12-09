@@ -8,6 +8,7 @@ import SystemProperties 1.0
 
 Item {
     property Session session
+    property bool desktopCover: false
     property string appName
     property string stageText : isResume ? qsTr("Resuming %1...").arg(appName) :
                                            qsTr("Starting %1...").arg(appName)
@@ -153,7 +154,8 @@ Item {
     function wireSession(captureCover) {
         if (captureCover && window.visible && Qt.platform.os === "windows" && !SystemProperties.reducedMotion && window.background && window.width > 0) {
             var target = session
-            window.background.grabToImage(function(result) {
+            var cover = gameCover.status === Image.Ready ? gameCover : window.background
+            cover.grabToImage(function(result) {
                 if (session && session === target) target.setConnectionCover(result.image)
             }, Qt.size(320, Math.max(1, Math.round(320 * window.height/window.width))))
         }
@@ -239,6 +241,14 @@ Item {
         }
 
         sourceComponent: Item {}
+    }
+
+    Image {
+        id: gameCover
+        anchors.fill: parent
+        source: session && !desktopCover ? session.cachedCover : ""
+        fillMode: Image.PreserveAspectCrop
+        opacity: 0.28
     }
 
     GlassSurface {

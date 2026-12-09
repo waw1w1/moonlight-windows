@@ -1,0 +1,1 @@
+include(moonlight-qt.pro)

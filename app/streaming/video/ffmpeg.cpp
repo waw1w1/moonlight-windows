@@ -1,6 +1,6 @@
 #include <Limelight.h>
 #include <QtGlobal>
-#ifdef Q_OS_WIN
+#if defined(Q_OS_WIN) || defined(Q_OS_LINUX)
 #include "../../../moonlight-common-c/sunbeam/extensions.h"
 #endif
 #include "ffmpeg.h"
@@ -2058,7 +2058,7 @@ void FFmpegVideoDecoder::decoderThreadProc()
                         // queue because that's directly caused by decoder latency.
                         const auto decodeUs = LiGetMicroseconds() - du.enqueueTimeUs;
                         m_ActiveWndVideoStats.totalDecodeTimeUs += decodeUs;
-#ifdef Q_OS_WIN
+#if defined(Q_OS_WIN) || defined(Q_OS_LINUX)
                         MoonbeamFrameDecoded(decodeUs);
 #endif
 
@@ -2135,7 +2135,7 @@ int FFmpegVideoDecoder::submitDecodeUnit(PDECODE_UNIT du)
         return DR_NEED_IDR;
     }
 
-#ifdef Q_OS_WIN
+#if defined(Q_OS_WIN) || defined(Q_OS_LINUX)
     MoonbeamFrameReceived(m_LastFrameNumber && du->frameNumber > m_LastFrameNumber
                          ? du->frameNumber - m_LastFrameNumber - 1 : 0);
 #endif

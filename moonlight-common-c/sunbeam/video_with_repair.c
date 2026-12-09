@@ -3,6 +3,9 @@
 #include "repair_queue.h"
 #include "repair_sender.h"
 
+#ifdef __linux__
+#include "repair_receive.h"
+#else
 // Winsock supplies read time here, so apply the conservative no-kernel-timestamp
 // path used by Android. Only wait until the next repair timer or socket event.
 static int startRepairSocket(SOCKET s, int timeout) {
@@ -31,7 +34,12 @@ static int receiveWithRepair(PRTP_VIDEO_QUEUE q, SOCKET s, char* data, int size,
     return n;
 }
 
+#define addWithRepairBatch repairAdd
+#define discardRepairBatch() ((void)0)
+#endif
+
 static void cleanupWithRepair(PRTP_VIDEO_QUEUE q) {
+    discardRepairBatch();
     repairClear();
     RtpvCleanupQueue(q);
 }
@@ -41,7 +49,7 @@ static void cleanupWithRepair(PRTP_VIDEO_QUEUE q) {
 #define stopVideoStream stopUpstreamVideo
 #define setNonFatalRecvTimeoutMs startRepairSocket
 #define recvUdpSocket(...) receiveWithRepair(&rtpQueue, __VA_ARGS__)
-#define RtpvAddPacket repairAdd
+#define RtpvAddPacket addWithRepairBatch
 #define RtpvCleanupQueue cleanupWithRepair
 #include "../moonlight-common-c/src/VideoStream.c"
 #undef startVideoStream

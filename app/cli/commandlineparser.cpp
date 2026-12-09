@@ -488,6 +488,10 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
 
     // Resolve --yuv444 and --no-yuv444 options
     preferences->enableYUV444 = parser.getToggleOptionValue("yuv444", preferences->enableYUV444);
+    if (!parser.isSet("bitrate") && preferences->autoAdjustBitrate && (displaySet || parser.isSet("fps"))) {
+        preferences->bitrateKbps = preferences->getDefaultBitrate(
+            preferences->width, preferences->height, preferences->fps, preferences->enableYUV444);
+    }
     
     // Resolve --capture-system-keys option
     if (parser.isSet("capture-system-keys")) {

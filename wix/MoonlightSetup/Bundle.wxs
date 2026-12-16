@@ -26,7 +26,9 @@
     <?ifdef X64Only ?>
     <bal:Condition Message="This Moonbeam installer requires x64 Windows." Condition="NativeMachine = 34404 OR (VersionNT64 AND NOT NativeMachine)" />
     <?endif?>
-    <Variable Name="InstallFolder" Type="formatted" Value="[ProgramFiles6432Folder]Moonbeam" />
+    <Variable Name="InstallFolder" Type="formatted" Value="[ProgramFiles6432Folder]Moonbeam" bal:Overridable="yes" />
+    <!-- Reuse the installed location for maintenance and upgrades. -->
+    <util:RegistrySearch Variable="InstallFolder" Root="HKLM" Key="Software\Moonbeam" Value="InstallFolder" Bitness="always64" />
 
     <!-- Define "Add desktop shortcut" -checkbox's state by defining a variable
          which has same name as the checkbox has. Value 1 means that checkbox

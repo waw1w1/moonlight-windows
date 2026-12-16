@@ -96,9 +96,13 @@ jobs:
         shell: pwsh
         run: |
           $installer = Get-Item "build/installer-Release/MoonbeamSetup-$env:CI_VERSION.exe"
-          $result = Start-Process $installer.FullName -ArgumentList '/install /quiet /norestart' -Wait -PassThru
+          $folder = Join-Path $env:RUNNER_TEMP 'Moonbeam Custom Folder'
+          $arguments = '/install /quiet /norestart "InstallFolder={0}"' -f $folder
+          $result = Start-Process $installer.FullName -ArgumentList $arguments -Wait -PassThru
           if ($result.ExitCode -notin 0,3010) { throw "Install failed ($($result.ExitCode))" }
-          $binary = Join-Path $env:ProgramFiles 'Moonbeam/Moonbeam.exe'
+          $saved = Get-ItemPropertyValue 'HKLM:\Software\Moonbeam' -Name InstallFolder
+          if ($saved.TrimEnd('\') -ne $folder) { throw "Incorrect install location saved ($saved)" }
+          $binary = Join-Path $folder 'Moonbeam.exe'
           $built = Get-FileHash 'build/deploy-x64-release/Moonbeam.exe'
           if ((Get-FileHash $binary).Hash -ne $built.Hash) { throw 'Installed executable differs from Release' }
           $app = Start-Process $binary -PassThru

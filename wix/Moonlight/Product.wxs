@@ -84,6 +84,7 @@
 
     <DirectoryRef Id="INSTALLFOLDER">
       <Component Id="Moonlight">
+        <RegistryValue Root="HKLM" Key="Software\Moonbeam" Name="InstallFolder" Type="string" Value="[INSTALLFOLDER]" />
         <File Id="MoonlightExe"
               KeyPath="yes"
               Checksum="yes"

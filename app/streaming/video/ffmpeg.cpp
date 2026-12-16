@@ -734,6 +734,15 @@ bool FFmpegVideoDecoder::completeInitialization(const AVCodec* decoder, enum AVP
             return false;
         }
 
+#ifdef Q_OS_WIN
+        Overlay::StreamSample info;
+        info.size = QSize(params->width, params->height);
+        info.decoder = QString::fromUtf8(m_VideoDecoderCtx->codec->name);
+        if (isHardwareAccelerated() && m_BackendRenderer)
+            info.decoder += QStringLiteral(" · ") + QString::fromUtf8(m_BackendRenderer->getRendererName());
+        Session::get()->getOverlayManager().publishSample(info);
+#endif
+
         // Only create the decoder thread when instantiating the decoder for real. It will use APIs from
         // moonlight-common-c that can only be legally called with an established connection.
         m_DecoderThread = SDL_CreateThread(FFmpegVideoDecoder::decoderThreadProcThunk, "FFDecoder", (void*)this);
@@ -2137,7 +2146,7 @@ int FFmpegVideoDecoder::submitDecodeUnit(PDECODE_UNIT du)
 
 #if defined(Q_OS_WIN) || defined(Q_OS_LINUX)
     MoonbeamFrameReceived(m_LastFrameNumber && du->frameNumber > m_LastFrameNumber
-                         ? du->frameNumber - m_LastFrameNumber - 1 : 0);
+                         ? du->frameNumber - m_LastFrameNumber - 1 : 0, du->frameHostProcessingLatency);
 #endif
     if (!m_LastFrameNumber) {
         m_ActiveWndVideoStats.measurementStartUs = LiGetMicroseconds();
@@ -2154,28 +2163,7 @@ int FFmpegVideoDecoder::submitDecodeUnit(PDECODE_UNIT du)
 
     // Flip stats windows roughly every second
     if (LiGetMicroseconds() > m_ActiveWndVideoStats.measurementStartUs + 1000000) {
-#ifdef Q_OS_WIN
-        VIDEO_STATS recent = {};
-        if (m_LastWndVideoStats.measurementStartUs) addVideoStats(m_LastWndVideoStats, recent);
-        addVideoStats(m_ActiveWndVideoStats, recent);
-        Overlay::StreamSample sample;
-        sample.timeMs = LiGetMicroseconds() / 1000;
-        sample.received = recent.receivedFps;
-        sample.rendered = recent.renderedFps;
-        if (recent.totalFrames) sample.loss = 100.0 * recent.networkDroppedFrames / recent.totalFrames;
-        if (recent.lastRtt) {
-            sample.networkMs = recent.lastRtt;
-            sample.jitterMs = recent.lastRttVariance;
-        }
-        if (recent.decodedFrames) sample.decodeMs = recent.totalDecodeTimeUs / (1000.0 * recent.decodedFrames);
-        if (recent.framesWithHostProcessingLatency)
-            sample.hostMs = recent.totalHostProcessingLatency / (10.0 * recent.framesWithHostProcessingLatency);
-        sample.size = QSize(m_VideoDecoderCtx->width, m_VideoDecoderCtx->height);
-        sample.decoder = QString::fromUtf8(m_VideoDecoderCtx->codec->name);
-        if (isHardwareAccelerated() && m_BackendRenderer)
-            sample.decoder += QStringLiteral(" · ") + QString::fromUtf8(m_BackendRenderer->getRendererName());
-        Session::get()->getOverlayManager().publishSample(sample);
-#else
+#ifndef Q_OS_WIN
         // Update overlay stats if it's enabled
         if (Session::get()->getOverlayManager().isOverlayEnabled(Overlay::OverlayDebug)) {
             VIDEO_STATS lastTwoWndStats = {};
@@ -2267,6 +2255,9 @@ int FFmpegVideoDecoder::submitDecodeUnit(PDECODE_UNIT du)
         return DR_NEED_IDR;
     }
 
+#if defined(Q_OS_WIN) || defined(Q_OS_LINUX)
+    MoonbeamFrameSubmitted(du->frameNumber);
+#endif
     m_FrameInfoQueue.enqueue(*du);
 
     m_FramesIn++;

@@ -30,6 +30,7 @@ struct StreamSample {
     QSize size;
     QString decoder;
     double received = -1, rendered = -1, loss = -1;
+    double receiveMbps = -1, localUpdates = -1;
     double hostMs = -1, networkMs = -1, jitterMs = -1, decodeMs = -1;
     double intervalMs() const { return rendered > 0 ? 1000.0 / rendered : -1; }
 };

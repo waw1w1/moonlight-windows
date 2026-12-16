@@ -392,7 +392,12 @@ config_SL {
         streaming/video/slvid.h \
         streaming/audio/renderers/slaud.h
 }
+win32|linux {
+    HEADERS += streaming/sunbeamfeatures.h
+}
 win32 {
+    SOURCES += streaming/audio/streammicrophone.cpp
+    HEADERS += streaming/audio/streammicrophone.h streaming/audio/imablock.h
     HEADERS += streaming/video/ffmpeg-renderers/dxutil.h
 }
 win32:!winrt {

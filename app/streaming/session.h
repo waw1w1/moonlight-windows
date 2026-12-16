@@ -9,6 +9,7 @@
 #include <QPicture>
 #include "islandmotion.h"
 #include "touchgamepad.h"
+#include "audio/streammicrophone.h"
 class WindowsPenInput;
 #endif
 
@@ -323,6 +324,8 @@ private:
     QList<QPair<quint64, double>> m_History;
     std::atomic_bool m_PoorConnection{false};
     bool m_Pinned = false;
+    bool m_PinTraffic = true;
+    StreamMicrophone m_Microphone;
     bool m_EditingPicture = false;
     int m_ExpandedChoice = -1;
     int m_VisibleChoices = -1;

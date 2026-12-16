@@ -1,7 +1,7 @@
 #include "session.h"
 #include "backend/boxartmanager.h"
 #if defined(Q_OS_WIN) || defined(Q_OS_LINUX)
-#include "../../moonlight-common-c/sunbeam/extensions.h"
+#include "sunbeamfeatures.h"
 #endif
 #ifdef Q_OS_WIN
 #include "backend/systemproperties.h"
@@ -714,6 +714,7 @@ bool Session::initialize(QQuickWindow* qtWindow)
         m_LegacyIslandPosition = settings.value("controlIslandPosition").toPoint();
     StreamUtils::setStretchVideo(m_Preferences->stretchVideo);
     m_Pinned = m_Preferences->showPerformanceOverlay;
+    m_PinTraffic = settings.value("pinTraffic", true).toBool();
     m_ReducedMotion = SystemProperties::reducedMotion();
 #endif
     settings.beginGroup("superScreen/" + m_Computer->uuid);
@@ -1734,8 +1735,10 @@ bool Session::startConnectionAsync()
             }
             bool nvidia = NvHTTP::getXmlString(info, "state").contains("MJOLNIR");
 #if defined(Q_OS_WIN) || defined(Q_OS_LINUX)
-            MoonbeamConfigure(!nvidia && NvHTTP::getXmlString(info, "SunshineTelemetryVersion") == "1",
-                             !nvidia && NvHTTP::getXmlString(info, "SunshineVideoRepairVersion") == "1");
+            auto features = sunbeamFeatures(nvidia, [&](const char* key) {
+                return NvHTTP::getXmlString(info, QString::fromLatin1(key));
+            });
+            MoonbeamConfigure(&features);
 #endif
             bool super = !nvidia && NvHTTP::getXmlString(info, "SunshineSuperScreenVersion") == "1";
             bool audio = !nvidia && NvHTTP::getXmlString(info, "SunshineAudioExitVersion") == "1";
@@ -2184,6 +2187,7 @@ void Session::exec()
         // and other problems.
         int waitMs = coasting ? 8 : 1000;
 #ifdef Q_OS_WIN
+        if (m_Microphone.enabled()) waitMs = qMin(waitMs, 50);
         if (m_CompactFocusLoss.isValid() || m_TouchGamepad.repeatingNavigation()) waitMs = 32;
         if (m_CoverFade.isValid() || m_MotionActive || m_IslandTransition.isValid() || m_PageTransition.isValid()) waitMs = 16;
 #endif
@@ -2209,6 +2213,12 @@ void Session::exec()
         }
 #endif
 #ifdef Q_OS_WIN
+        if (event.type == SDL_WINDOWEVENT && event.window.windowID == SDL_GetWindowID(m_Window) &&
+            (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST || event.window.event == SDL_WINDOWEVENT_MINIMIZED ||
+             event.window.event == SDL_WINDOWEVENT_HIDDEN) && m_Microphone.enabled()) {
+            m_Microphone.stop();
+            drawIsland();
+        }
         if (handleIslandEvent(event) || handleStreamTextInput(event)) continue;
 #endif
         switch (event.type) {
@@ -2221,7 +2231,12 @@ void Session::exec()
             switch (event.user.code) {
 #ifdef Q_OS_WIN
             case SDL_CODE_FIRST_FRAME_PRESENTED:
-                if (!m_SessionTime.isValid()) m_SessionTime.start();
+                if (!m_SessionTime.isValid()) {
+                    m_SessionTime.start();
+                    if (!m_RequestedFps && !m_Compact && m_Preferences->streamMicrophone &&
+                        SDL_GetKeyboardFocus() == m_Window)
+                        m_Microphone.start();
+                }
                 if (!m_IslandReady && m_Preferences->touchGamepadEnabled) m_TouchGamepad.enable();
                 m_TouchGamepad.dirty = true;
                 m_IslandReady = true;
@@ -2568,6 +2583,7 @@ void Session::exec()
 
 DispatchDeferredCleanup:
 #ifdef Q_OS_WIN
+    m_Microphone.stop();
     stopStreamTextInput();
     m_TouchGamepad.disable();
 #endif

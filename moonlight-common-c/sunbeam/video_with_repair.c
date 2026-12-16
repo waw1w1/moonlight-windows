@@ -38,6 +38,38 @@ static int receiveWithRepair(PRTP_VIDEO_QUEUE q, SOCKET s, char* data, int size,
 #define discardRepairBatch() ((void)0)
 #endif
 
+// Both socket implementations count each datagram once, before FEC and
+// decryption. Reordering is measured only after the upstream RTP checks.
+static int receiveVideo(SOCKET s, char* data, int size, bool useSelect,
+                        struct sockaddr_storage* remote, SOCKADDR_LEN* addrLen, PRTP_VIDEO_QUEUE q) {
+    int result = receiveWithRepair(q, s, data, size, useSelect, remote, addrLen);
+    MoonbeamCountStreamBytes(result);
+    if (feedbackReporter.running && result >= 0) {
+        feedback.window.bytes += (uint32_t)result;
+        feedbackPoll(PltGetMillis());
+    }
+    return result;
+}
+
+static int addVideoPacket(PRTP_VIDEO_QUEUE q, PRTP_PACKET p, int length, PRTPV_QUEUE_ENTRY e) {
+    if (feedbackReporter.running) {
+        if (feedback.haveHighest && isBefore16(p->sequenceNumber, feedback.highest))
+            feedback.window.reordered++;
+        else {
+            feedback.highest = p->sequenceNumber;
+            feedback.haveHighest = true;
+        }
+    }
+    return addWithRepairBatch(q, p, length, e);
+}
+
+// Authenticate recent late packets to measure late repairs. The queue still
+// rejects them, and unauthenticated header values never affect feedback.
+static uint32_t feedbackFrameFloor(PRTP_VIDEO_QUEUE q) {
+    uint32_t current = RtpvGetCurrentFrameNumber(q);
+    return feedbackReporter.running && repair.enabled ? (current > 8 ? current - 8 : 0) : current;
+}
+
 static void cleanupWithRepair(PRTP_VIDEO_QUEUE q) {
     discardRepairBatch();
     repairClear();
@@ -48,20 +80,25 @@ static void cleanupWithRepair(PRTP_VIDEO_QUEUE q) {
 #define startVideoStream startUpstreamVideo
 #define stopVideoStream stopUpstreamVideo
 #define setNonFatalRecvTimeoutMs startRepairSocket
-#define recvUdpSocket(...) receiveWithRepair(&rtpQueue, __VA_ARGS__)
-#define RtpvAddPacket addWithRepairBatch
+#define recvUdpSocket(...) receiveVideo(__VA_ARGS__, &rtpQueue)
+#define RtpvAddPacket addVideoPacket
+#define RtpvGetCurrentFrameNumber feedbackFrameFloor
 #define RtpvCleanupQueue cleanupWithRepair
 #include "../moonlight-common-c/src/VideoStream.c"
+#undef RtpvGetCurrentFrameNumber
 #undef startVideoStream
 #undef stopVideoStream
 
 int startVideoStream(void* rendererContext, int drFlags) {
+    startFeedback();
     if (videoRepairAvailable()) startRepairSender();
     MoonbeamStartReporter();
     int result = startUpstreamVideo(rendererContext, drFlags);
     if (result != 0) {
         MoonbeamStopReporter();
+        discardRepairBatch();
         stopRepairSender();
+        stopFeedback();
     }
     return result;
 }
@@ -69,6 +106,8 @@ int startVideoStream(void* rendererContext, int drFlags) {
 void stopVideoStream(void) {
     MoonbeamStopReporter();
     stopUpstreamVideo();
+    discardRepairBatch();
     // The receive thread is joined. Discard stale work and join before control teardown.
     stopRepairSender();
+    stopFeedback();
 }

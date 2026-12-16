@@ -12,6 +12,7 @@
 #include <chrono>
 
 #ifdef Q_OS_WIN
+#include "../../moonlight-common-c/sunbeam/extensions.h"
 #include "input/devicevibration.h"
 #include "input/windowspen.h"
 #include "input/xboxusb.h"
@@ -21,6 +22,8 @@ namespace
 enum Action {
     Tabs,
     Pin,
+    PinTraffic,
+    Microphone,
     EditPicture,
     Resolution,
     FrameRate,
@@ -58,6 +61,11 @@ constexpr int PanelWidth = 392;
 QString number(double value, int digits = 1)
 {
     return value < 0 || !std::isfinite(value) ? QStringLiteral("—") : QLocale().toString(value, 'f', digits);
+}
+
+QString receiveRate(double mbps)
+{
+    return number(mbps, mbps < 1 ? 3 : 2) + QStringLiteral(" Mbps");
 }
 
 void glass(QPainter& p, QRectF box, qreal radius, QColor tint, bool focused = false)
@@ -209,17 +217,23 @@ void Session::drawPinnedStats()
             m_OverlayManager.setGraphicSurface(Overlay::OverlayDebug, nullptr);
         return;
     }
-    const QString value = tr("%1 FPS · %2 ms · Dropped %3%")
-                              .arg(number(m_Sample.rendered, 0), number(m_Sample.networkMs, 0), number(m_Sample.loss));
-    const int width = qCeil(QFontMetricsF(islandFont(14, true)).horizontalAdvance(value)) + 30;
-    QImage image(qCeil((width + 17) * m_IslandScale), qCeil(53 * m_IslandScale), QImage::Format_ARGB32);
+    QStringList lines{tr("%1 FPS · %2 ms · Dropped %3%")
+                      .arg(number(m_Sample.rendered, 0), number(m_Sample.networkMs, 0), number(m_Sample.loss))};
+    if (m_Sample.localUpdates >= 0)
+        lines << tr("Local updates  %1/s").arg(number(m_Sample.localUpdates, 0));
+    if (m_PinTraffic) lines << tr("Received  %1").arg(receiveRate(m_Sample.receiveMbps));
+    QFontMetricsF metrics(islandFont(14, true));
+    int width = 0;
+    for (const auto& line : lines) width = qMax(width, qCeil(metrics.horizontalAdvance(line)) + 30);
+    const int height = 16 + 20 * lines.size();
+    QImage image(qCeil((width + 17) * m_IslandScale), qCeil((height + 17) * m_IslandScale), QImage::Format_ARGB32);
     image.fill(Qt::transparent);
     QPainter p(&image);
     p.scale(m_IslandScale, m_IslandScale);
     p.setRenderHint(QPainter::Antialiasing);
-    QRectF box(16, 16, width, 36);
-    glass(p, box, 18, QColor(16, 22, 32, 24));
-    label(p, box, value, 14, true, Qt::AlignCenter);
+    glass(p, QRectF(16, 16, width, height), 18, QColor(16, 22, 32, 24));
+    for (int i = 0; i < lines.size(); ++i)
+        label(p, QRectF(30, 24 + 20 * i, width - 28, 20), lines[i], 14, true);
     p.end();
     if (auto* surface = toSurface(image))
         m_OverlayManager.setGraphicSurface(Overlay::OverlayDebug, surface);
@@ -227,7 +241,25 @@ void Session::drawPinnedStats()
 
 void Session::refreshIslandSample()
 {
-    const auto sample = m_OverlayManager.latestSample();
+    // The reporter advances during video silence too. Redrawing an overlay
+    // never counts as another video frame.
+    const auto window = MoonbeamLatestSample();
+    auto sample = m_OverlayManager.latestSample();
+    if (window.durationMs) {
+        sample.timeMs = window.endMs;
+        const double scale = 1000. / window.durationMs;
+        sample.received = window.received * scale;
+        sample.rendered = window.rendered * scale;
+        sample.receiveMbps = window.bytes * .008 / window.durationMs;
+        const auto total = window.received + window.lost;
+        sample.loss = total ? window.lost * 100. / total : 0.;
+        if (window.haveRtt) {
+            sample.networkMs = window.rtt;
+            sample.jitterMs = window.jitter;
+        }
+        if (window.decoded) sample.decodeMs = window.decodeUs / (1000. * window.decoded);
+        if (window.hostSamples) sample.hostMs = window.hostTenths / (10. * window.hostSamples);
+    }
     const bool updated = sample.timeMs && sample.timeMs != m_Sample.timeMs;
     if (updated) {
         m_Sample = sample;
@@ -243,7 +275,7 @@ void Session::refreshIslandSample()
     else if (sample.timeMs) {
         if (sample.decodeMs > 10 || sample.received - sample.rendered > 10)
             alert = StreamAlert::Decode;
-        else if (sample.hostMs > 12 || sample.received < m_ActiveVideoFrameRate * .85)
+        else if (sample.hostMs > 12 || (sample.localUpdates < 0 && sample.received < m_ActiveVideoFrameRate * .85))
             alert = StreamAlert::Host;
     }
     const bool changed = alert != m_Alert;
@@ -258,6 +290,12 @@ void Session::refreshIslandSample()
 
 void Session::pollIsland()
 {
+    if (m_Microphone.enabled()) {
+        const auto before = m_Microphone.state();
+        if (m_Compact || SDL_GetKeyboardFocus() != m_Window) m_Microphone.stop();
+        else m_Microphone.poll();
+        if (before != m_Microphone.state()) drawIsland();
+    }
     XboxUsb::refresh();
     m_TouchGamepad.pollNavigation(m_LastWindowSize, SDL_GetTicks());
     if (m_TouchGamepad.editing() && m_TouchGamepad.dirty) drawTouchGamepad();
@@ -604,6 +642,20 @@ QPicture Session::paintIslandPage(qreal inner, qreal dt, qreal& contentHeight)
             label(b, { 30, 0, inner - 38, 29 }, title, 22, true);
             label(b, { 30, 29, inner - 38, 22 }, detail, 13, false, left, Secondary);
             y = 60;
+            if (MoonbeamCanUseMicrophone()) {
+                QString mic = tr("Share microphone");
+                switch (m_Microphone.state()) {
+                case StreamMicrophone::State::Connecting: mic = tr("Microphone · Connecting…"); break;
+                case StreamMicrophone::State::Recording: mic = tr("Microphone · Sharing"); break;
+                case StreamMicrophone::State::Timeout: mic = tr("Microphone · Host timed out"); break;
+                case StreamMicrophone::State::NoCable: mic = tr("Install VB-CABLE on the host"); break;
+                case StreamMicrophone::State::DeviceError: mic = tr("Check microphone access"); break;
+                case StreamMicrophone::State::Off: break;
+                }
+                button(Microphone, mic, {}, m_Microphone.enabled());
+            } else {
+                metric(tr("Microphone"), tr("Requires encrypted Sunbeam"));
+            }
             const QStringList names { host, network, decoder };
             const double readings[] { m_Sample.hostMs, m_Sample.networkMs, m_Sample.decodeMs };
             const StreamAlert alerts[] { StreamAlert::Host, StreamAlert::Network, StreamAlert::Decode };
@@ -656,12 +708,16 @@ QPicture Session::paintIslandPage(qreal inner, qreal dt, qreal& contentHeight)
             y += 118;
             metric(tr("Frame rate"),
                 tr("Received %1 · Rendered %2").arg(number(m_Sample.received, 0), number(m_Sample.rendered, 0)));
+            if (m_Sample.localUpdates >= 0)
+                metric(tr("Local updates"), tr("%1/s").arg(number(m_Sample.localUpdates, 0)));
             metric(tr("Dropped frames"), number(m_Sample.loss) + "%");
             metric(tr("Picture"),
                 m_Sample.size.isValid() ? dimensions(m_Sample.size) + " · " + m_Sample.decoder : QStringLiteral("—"));
             metric(tr("Configured bitrate"), number(m_StreamConfig.bitrate / 1000.) + " Mbps");
             y += 4;
+            metric(tr("Receive rate"), receiveRate(m_Sample.receiveMbps));
             button(Pin, tr("Pin readings in the screen corner"), {}, m_Pinned);
+            if (m_Pinned) button(PinTraffic, tr("Include receive rate"), {}, m_PinTraffic);
         } else if (m_Page == IslandPage::Picture && !m_EditingPicture) {
             metric(tr("Resolution"), dimensions(resolution));
             metric(tr("Target frame rate"), QString::number(m_DraftFps) + " FPS");
@@ -898,6 +954,7 @@ void Session::toggleCompactWindow()
     m_InputHandler->suspendDeviceMotion(m_Compact);
     m_TouchGamepad.dirty = true;
     if (m_Compact) {
+        m_Microphone.stop();
         stopStreamTextInput();
         if (m_PenInput) m_PenInput->cancel();
         m_TouchGamepad.release();
@@ -1010,7 +1067,7 @@ void Session::drawIsland()
         m_AppearanceStarted = true;
     }
     const double show = spring(m_Appearance, 1, 260, .62);
-    const double idle = spring(m_IdleOpacity, m_OrbDimmed && !m_IslandOpen && !alerted ? .42 : 1., 220, .85);
+    const double idle = spring(m_IdleOpacity, m_OrbDimmed && !m_IslandOpen && !alerted && !m_Microphone.enabled() ? .42 : 1., 220, .85);
     p.setOpacity(qBound(0., show * idle, 1.));
     const qreal cx = width / 2, cy = height / 2;
     const qreal speed = m_IslandDragging ? qMin(.22, std::hypot(m_DragVelocity.x(), m_DragVelocity.y()) / 3200.) : 0;
@@ -1033,6 +1090,11 @@ void Session::drawIsland()
         p.setBrush(Qt::NoBrush);
         p.setPen(QPen(alerted ? statusColor : Ink, 2));
         p.drawEllipse(QRectF(x, height / 2 - 9, 18, 18));
+        if (m_Microphone.enabled()) {
+            p.setPen(Qt::NoPen);
+            p.setBrush(m_Microphone.state() == StreamMicrophone::State::Recording ? Healthy : Warning);
+            p.drawEllipse(QRectF(x + 4, height / 2 - 5, 10, 10));
+        }
         if (alerted)
             label(p, { x + 26, 0, width - x - 30, height },
                 alertName + (alertMs >= 0 ? " " + number(alertMs, 0) + " ms" : ""), 15, true);
@@ -1282,6 +1344,15 @@ void Session::activateIslandRow(int row, int dir)
         break;
     case Pin:
         togglePinnedStats();
+        break;
+    case Microphone:
+        if (m_Microphone.enabled()) m_Microphone.stop();
+        else if (!m_Compact && SDL_GetKeyboardFocus() == m_Window) m_Microphone.start();
+        break;
+    case PinTraffic:
+        m_PinTraffic = !m_PinTraffic;
+        QSettings().setValue("pinTraffic", m_PinTraffic);
+        drawPinnedStats();
         break;
     case UnlockFps:
         flip("unlockFrameRates");

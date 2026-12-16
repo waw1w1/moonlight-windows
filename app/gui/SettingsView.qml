@@ -1321,7 +1321,7 @@ FocusScope {
                     id: sectionAudioSettings
                     width: parent.width; topPadding: 10; bottomPadding: 2
                     text: qsTr("Audio Settings")
-                    visible: [row_checkbox_mute_host_audio_on_exit, row_list_audio_config, row_checkbox_enable_audiofx].some(function(row) { return row && row.visible })
+                    visible: [row_checkbox_mute_host_audio_on_exit, row_list_audio_config, row_checkbox_enable_audiofx, row_checkbox_stream_microphone].some(function(row) { return row && row.visible })
                     font.pixelSize: 14; color: "#44596e"
                 }
 
@@ -1409,6 +1409,19 @@ FocusScope {
                     text: qsTr("Allow system audio effects")
                     checked: StreamingPreferences.allowSystemAudioEffects
                     onToggled: StreamingPreferences.allowSystemAudioEffects = checked
+                }
+
+                SettingSwitch {
+                    sectionTitle: sectionAudioSettings.text
+                    id: row_checkbox_stream_microphone
+                    objectName: "checkbox_stream_microphone"
+                    text: qsTr("Share this PC's microphone on new streams")
+                    detail: qsTr("Requires encrypted Sunbeam and VB-CABLE on the host. Sharing stops when you leave the stream window or disconnect.")
+                    timing: qsTr("Applies on next connection")
+                    width: parent.width
+                    visible: Qt.platform.os === "windows" && settingsPage.matches(1, text, sectionTitle + " " + detail + " " + timing)
+                    checked: StreamingPreferences.streamMicrophone
+                    onToggled: StreamingPreferences.streamMicrophone = checked
                 }
 
                 Label {

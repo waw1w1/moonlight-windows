@@ -74,9 +74,9 @@ SOURCES += \
     $$COMMON_C_DIR/src/VideoFormats.c \
     $$COMMON_C_DIR/src/VideoStream.c
 win32|linux {
-    SOURCES -= $$COMMON_C_DIR/src/ControlStream.c $$COMMON_C_DIR/src/RtpVideoQueue.c \
+    SOURCES -= $$COMMON_C_DIR/src/AudioStream.c $$COMMON_C_DIR/src/ControlStream.c $$COMMON_C_DIR/src/RtpVideoQueue.c \
                $$COMMON_C_DIR/src/VideoDepacketizer.c $$COMMON_C_DIR/src/VideoStream.c
-    SOURCES += sunbeam/control_with_telemetry.c sunbeam/depacketizer_with_repair.c sunbeam/video_with_repair.c
+    SOURCES += sunbeam/audio_with_traffic.c sunbeam/control_with_telemetry.c sunbeam/depacketizer_with_repair.c sunbeam/video_with_repair.c
 }
 HEADERS += \
     $$COMMON_C_DIR/src/Limelight.h

@@ -152,6 +152,7 @@ public:
     Q_PROPERTY(bool configurationWarnings MEMBER configurationWarnings NOTIFY configurationWarningsChanged)
     Q_PROPERTY(bool richPresence MEMBER richPresence NOTIFY richPresenceChanged)
     Q_PROPERTY(bool allowSystemAudioEffects MEMBER allowSystemAudioEffects NOTIFY allowSystemAudioEffectsChanged)
+    Q_PROPERTY(bool streamMicrophone MEMBER streamMicrophone NOTIFY streamMicrophoneChanged)
     Q_PROPERTY(bool touchGamepadVibration MEMBER touchGamepadVibration NOTIFY touchGamepadVibrationChanged)
     Q_PROPERTY(bool deviceVibrationFallback MEMBER deviceVibrationFallback NOTIFY deviceVibrationFallbackChanged)
     Q_PROPERTY(int deviceVibrationStrength MEMBER deviceVibrationStrength NOTIFY deviceVibrationStrengthChanged)
@@ -222,6 +223,7 @@ public:
     bool configurationWarnings;
     bool richPresence;
     bool allowSystemAudioEffects;
+    bool streamMicrophone;
     bool touchGamepadVibration;
     bool deviceVibrationFallback;
     int deviceVibrationStrength;
@@ -297,6 +299,7 @@ signals:
     void configurationWarningsChanged();
     void richPresenceChanged();
     void allowSystemAudioEffectsChanged();
+    void streamMicrophoneChanged();
     void touchGamepadVibrationChanged();
     void deviceVibrationFallbackChanged();
     void deviceVibrationStrengthChanged();

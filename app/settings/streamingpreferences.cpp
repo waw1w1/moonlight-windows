@@ -199,6 +199,7 @@ void StreamingPreferences::reload()
     configurationWarnings = settings.value(SER_CONFWARNINGS, true).toBool();
     richPresence = settings.value(SER_RICHPRESENCE, true).toBool();
     allowSystemAudioEffects = settings.value("allowSystemAudioEffects", false).toBool();
+    streamMicrophone = settings.value("streamMicrophone", false).toBool();
     touchGamepadVibration = settings.value("touchGamepadVibration", true).toBool();
     deviceVibrationFallback = settings.value("deviceVibrationFallback", false).toBool();
     deviceVibrationStrength = qBound(0, settings.value("deviceVibrationStrength", 100).toInt(), 200);
@@ -489,6 +490,7 @@ void StreamingPreferences::save()
     settings.setValue(SER_CONFWARNINGS, configurationWarnings);
     settings.setValue(SER_RICHPRESENCE, richPresence);
     settings.setValue("allowSystemAudioEffects", allowSystemAudioEffects);
+    settings.setValue("streamMicrophone", streamMicrophone);
     settings.setValue("touchGamepadVibration", touchGamepadVibration);
     settings.setValue("deviceVibrationFallback", deviceVibrationFallback);
     settings.setValue("deviceVibrationStrength", deviceVibrationStrength);

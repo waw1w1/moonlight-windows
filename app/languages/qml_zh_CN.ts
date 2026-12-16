@@ -1125,6 +1125,20 @@
     <message><source>Game vibration on the on-screen gamepad</source><translation>屏幕手柄接收游戏振动</translation></message>
     <message><source>Vibrate this device when the gamepad cannot</source><translation>手柄无法振动时使用本机振动</translation></message>
     <message><source>Device vibration strength</source><translation>本机振动强度</translation></message>
+    <message><source>Microphone</source><translation>麦克风</translation></message>
+    <message><source>Share microphone</source><translation>麦克风回传</translation></message>
+    <message><source>Microphone · Connecting…</source><translation>麦克风 · 正在连接…</translation></message>
+    <message><source>Microphone · Sharing</source><translation>麦克风 · 回传中</translation></message>
+    <message><source>Microphone · Host timed out</source><translation>麦克风 · 主机响应超时</translation></message>
+    <message><source>Install VB-CABLE on the host</source><translation>请在主机上安装 VB-CABLE</translation></message>
+    <message><source>Check microphone access</source><translation>请检查麦克风和录音权限</translation></message>
+    <message><source>Requires encrypted Sunbeam</source><translation>需要 Sunbeam 加密连接</translation></message>
+    <message><source>Local updates  %1/s</source><translation>局部更新  %1 次/秒</translation></message>
+    <message><source>Received  %1</source><translation>接收流量  %1</translation></message>
+    <message><source>Local updates</source><translation>局部更新</translation></message>
+    <message><source>%1/s</source><translation>%1 次/秒</translation></message>
+    <message><source>Receive rate</source><translation>接收流量</translation></message>
+    <message><source>Include receive rate</source><translation>同时显示接收流量</translation></message>
 </context>
 <context>
     <name>SettingsView</name>
@@ -1830,6 +1844,8 @@
         <source>Display</source>
         <translation>显示器</translation>
     </message>
+    <message><source>Share this PC's microphone on new streams</source><translation>新串流自动开启本机麦克风回传</translation></message>
+    <message><source>Requires encrypted Sunbeam and VB-CABLE on the host. Sharing stops when you leave the stream window or disconnect.</source><translation>需要 Sunbeam 加密连接，且主机已安装 VB-CABLE。离开串流窗口或断开连接会自动关麦。</translation></message>
 </context>
 <context>
     <name>StreamSegue</name>

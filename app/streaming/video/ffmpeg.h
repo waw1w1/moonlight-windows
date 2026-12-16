@@ -138,6 +138,15 @@ private:
 
     // Data buffers in the queued DU are not valid
     QQueue<DECODE_UNIT> m_FrameInfoQueue;
+#ifdef HAVE_LOCAL_UPDATES
+    // Packet PTS follows the decoded picture even after reordering. Keep a
+    // bounded lookup for the corresponding submission time, as on Android.
+    struct Submission {
+        uint32_t number = 0, rtpTimestamp = 0;
+        uint64_t sentUs = 0, enqueueTimeUs = 0;
+    };
+    std::array<Submission, 128> m_Submissions{};
+#endif
 
     static const uint8_t k_H264TestFrame[];
     static const uint8_t k_HEVCMainTestFrame[];

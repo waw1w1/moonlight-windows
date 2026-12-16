@@ -23,6 +23,7 @@ public:
     bool start(unsigned width, unsigned height, std::function<void()> wakeRenderer);
     void stop();
     void invalidate();
+    void hostColorChanged(bool hdr);
     void submitted(uint32_t frame);
     void videoPresented(uint32_t frame, uint64_t inputUs, Color color);
 
@@ -62,6 +63,7 @@ private:
     uint32_t m_Generation = 0, m_Displayed = 0, m_Latest = 0, m_Submitted = 0;
     uint64_t m_NextReady = 0, m_BaseDeadline = 0, m_DrawDeadline = 0, m_OutputDeadline = 0;
     uint64_t m_StagedAt = 0, m_BaseWait = 0;
+    uint64_t m_LastOutput = 0, m_LastVideo = 0;
     Assembler m_Assembler;
     std::unique_ptr<Transfer> m_Incoming;
     Picture m_Staged, m_Shown, m_Drawing;

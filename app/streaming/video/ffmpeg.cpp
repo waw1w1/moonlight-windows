@@ -83,7 +83,7 @@ void FFmpegVideoDecoder::setHdrMode(bool enabled)
 {
     m_FrontendRenderer->acquireRenderLock();
 #ifdef HAVE_LOCAL_UPDATES
-    if (m_Pacer && m_Pacer->usesLocalUpdates()) Session::get()->localUpdates().invalidate();
+    if (m_Pacer && m_Pacer->usesLocalUpdates()) Session::get()->localUpdates().hostColorChanged(enabled);
 #endif
     m_FrontendRenderer->setHdrMode(enabled);
     m_FrontendRenderer->releaseRenderLock();
@@ -301,6 +301,9 @@ void FFmpegVideoDecoder::reset()
 
     m_FramesIn = m_FramesOut = 0;
     m_FrameInfoQueue.clear();
+#ifdef HAVE_LOCAL_UPDATES
+    m_Submissions.fill({});
+#endif
 
     delete m_Pacer;
     m_Pacer = nullptr;
@@ -2082,8 +2085,14 @@ void FFmpegVideoDecoder::decoderThreadProc()
                         // Packet timestamps follow decoded pictures across codec
                         // reordering. Never attach a patch based on FIFO alone.
                         if (m_Pacer->usesLocalUpdates() && frame->pts > 0 && frame->pts <= UINT32_MAX) {
-                            number = uint32_t(frame->pts);
-                            if (number == uint32_t(du.frameNumber)) inputUs = du.enqueueTimeUs;
+                            const auto id = uint32_t(frame->pts);
+                            const auto& input = m_Submissions[id % m_Submissions.size()];
+                            if (input.number == id) {
+                                number = id;
+                                inputUs = input.sentUs;
+                                du.rtpTimestamp = input.rtpTimestamp;
+                                du.enqueueTimeUs = input.enqueueTimeUs;
+                            }
                         }
 #endif
 
@@ -2244,7 +2253,11 @@ int FFmpegVideoDecoder::submitDecodeUnit(PDECODE_UNIT du)
     m_Pkt->data = reinterpret_cast<uint8_t*>(m_DecodeBuffer.data());
     m_Pkt->size = offset;
 #ifdef HAVE_LOCAL_UPDATES
-    if (m_Pacer->usesLocalUpdates()) m_Pkt->pts = uint32_t(du->frameNumber);
+    if (m_Pacer->usesLocalUpdates()) {
+        const auto id = uint32_t(du->frameNumber);
+        m_Pkt->pts = id;
+        m_Submissions[id % m_Submissions.size()] = {id, du->rtpTimestamp, LiGetMicroseconds(), du->enqueueTimeUs};
+    }
 #endif
 
     if (du->frameType == FRAME_TYPE_IDR) {

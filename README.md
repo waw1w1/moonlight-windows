@@ -50,9 +50,21 @@ By default a new profile uses 720p at 60 FPS, a 7% stick dead zone, right-stick 
 
 Settings follow the Android categories. Each reference setting shows its description and when it takes effect. Search by category, option or description. Back closes an open editor, then clears the search before returning to the home screen.
 
+### Desktop updates
+
+On compatible Sunbeam hosts, Moonbeam can update just the parts of the desktop that change. It keeps the last complete picture when a fragment is missing. New video frames never wait for a repair. The client negotiates this automatically over encrypted control V2. SDR supports versions 1–4. HDR10 requires version 4 and a compatible 10-bit display path. Other configurations keep using regular video.
+
+### Microphone sharing
+
+In the floating control island, open **Status → Share microphone**. Sharing is off by default. The Sunbeam host needs VB-CABLE. In your host chat app, use the system default microphone if Sunbeam switches it automatically, or select **CABLE Output**. Keep your usual speakers or headphones.
+
+The client waits for the host to confirm its audio route before recording. Leaving the stream window, entering picture-in-picture or disconnecting stops sharing. Returning to the window leaves it off. To request sharing on each new connection, enable **Settings → Sound → Share this PC's microphone on new streams**.
+
 ### 📊 Stream diagnostics
 
-The Status tab shows host processing, network round-trip time, decode time and frame interval history. With compatible Sunbeam hosts, Moonbeam can request missing video packets and report receive, decode and render statistics every second. Host packet diagnostics and client frame loss describe different stages of the stream.
+The Status tab shows host processing, network round-trip time, decode time and frame interval history. A static desktop can show zero video FPS. Local updates are counted separately. The receive rate includes video, audio and control traffic, including repairs. When you pin the readings, **Include receive rate** controls whether it appears in the corner.
+
+With compatible Sunbeam hosts, Moonbeam can request missing video packets and report receive, decode and render statistics every second. Host packet diagnostics and client frame loss describe different stages of the stream.
 
 ## Host compatibility
 
@@ -61,6 +73,8 @@ The Status tab shows host processing, network round-trip time, decode time and f
 | Game and desktop streaming, keyboard, mouse and gamepads | ✅ | ✅ |
 | Live client statistics | ✅ | ✅ |
 | Super Screen, packet repair and joint diagnostics | — | Requires the corresponding host capability |
+| Lossless desktop updates | — | Requires encrypted control V2 and compatible rendering |
+| Microphone sharing | — | Requires encrypted control V2, Stream Assist v1 and VB-CABLE |
 
 Compatible NVIDIA GameStream hosts also support basic streaming. Super Screen requires a virtual display driver. If it is enabled for a host that no longer advertises it, turn it off in the host menu before connecting.
 
@@ -72,6 +86,8 @@ Compatible NVIDIA GameStream hosts also support basic streaming. Super Screen re
 4. After both architectures build, run `scripts\generate-bundle.bat Release`. Find the universal installer at `build/installer-Release/MoonbeamSetup-*.exe`. For an x64-only build, use `scripts\generate-bundle.bat Release x64` to package that architecture. See the [Windows workflow](.github/workflows/build-win-mac.yml) for tool versions and commands.
 
 Use `moonbeam.pro` for cross-platform builds. The packaging scripts for Linux AppImage, Steam Link and macOS are `scripts/build-appimage.sh`, `scripts/build-steamlink-app.sh` and `scripts/generate-dmg.sh`, respectively.
+
+Windows setup also verifies and extracts the pinned zlib source for local updates. Linux builds with this feature need zlib development headers. See the [protocol tests](tests/sunbeam/README.md) for local checks and optional integration with Sunbeam.
 
 ## Credits
 

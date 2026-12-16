@@ -11,6 +11,11 @@ namespace LocalUpdate {
 
 inline bool newer(uint32_t a, uint32_t b) { return a != b && a - b < 0x80000000u; }
 
+inline uint32_t u32(const uint8_t* p)
+{
+    return uint32_t(p[0]) << 24 | uint32_t(p[1]) << 16 | uint32_t(p[2]) << 8 | p[3];
+}
+
 struct Format {
     uint32_t version, patternVersion;
     unsigned width, height;

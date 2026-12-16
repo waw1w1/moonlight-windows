@@ -181,7 +181,7 @@ static bool decryptWithExtensions(PPLT_CRYPTO_CONTEXT ctx, int algorithm, int fl
 }
 
 void MoonbeamSendUpdateStatus(uint32_t status, uint32_t seq, uint32_t frame, uint32_t width, uint32_t height) {
-    if (!MoonbeamCanUpdate() || status < 1 || status > (features.localVersion >= 2 ? 4 : 3)) return;
+    if (!MoonbeamCanUpdate() || status < 1 || status > (features.localVersion >= 2 ? 4u : 3u)) return;
     uint32_t fields[] = { BE32(features.localVersion), BE32((uint32_t)status), BE32((uint32_t)seq),
                           BE32((uint32_t)frame), BE32((uint32_t)width), BE32((uint32_t)height) };
     uint8_t channel = LOCAL_STATE_CHANNEL;
@@ -301,6 +301,7 @@ static struct {
 } sample;
 static MoonbeamStreamSample latest;
 static PLT_THREAD reporter;
+static uint32_t initialControlBytes;
 static bool reporterStarted;
 
 MoonbeamStreamSample MoonbeamLatestSample(void) {
@@ -345,8 +346,7 @@ static uint32_t roundedRatio(uint64_t numerator, uint64_t denominator) {
 }
 
 static void reportStream(void* context) {
-    uint32_t sequence = 0, control = 0;
-    takeStreamBytes(&control); // Discard setup traffic and the previous session's tail.
+    uint32_t sequence = 0, control = initialControlBytes;
     uint64_t start = PltGetMillis();
     while (!PltIsThreadInterrupted(&reporter)) {
         PltSleepMsInterruptible(&reporter, 1000);
@@ -387,6 +387,9 @@ static void reportStream(void* context) {
 }
 
 void MoonbeamStartReporter(void) {
+    // Set the baseline before the receive thread can contribute to the first window.
+    initialControlBytes = 0;
+    takeStreamBytes(&initialControlBytes);
     lockSample();
     memset(&sample, 0, sizeof(sample));
     memset(&latest, 0, sizeof(latest));

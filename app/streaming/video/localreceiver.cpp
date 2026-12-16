@@ -30,7 +30,7 @@ void Receiver::configure(MoonbeamFeatures& features)
 
 bool Receiver::start(unsigned width, unsigned height, std::function<void()> wakeRenderer)
 {
-    if (!MoonbeamCanUpdate() || !width || !height || width > 65535 || height > 65535) return false;
+    if (!MoonbeamCanUpdate() || !wakeRenderer || !width || !height || width > 65535 || height > 65535) return false;
     std::lock_guard<std::mutex> lock(m_Lock);
     if (m_Running) return false;
     m_Format.width = width;
@@ -76,6 +76,7 @@ void Receiver::resetLocked(Receipt failed)
     m_Ready = false;
     m_Rate = -1.;
     m_Displayed = m_Submitted = m_Latest = 0;
+    m_LastOutput = m_LastVideo = 0;
     m_OutputDeadline = m_DrawDeadline = m_BaseDeadline = 0;
     m_Applied.reset();
     m_Incoming.reset();
@@ -94,12 +95,20 @@ void Receiver::invalidate()
     if (m_Ready) resetLocked({});
 }
 
+void Receiver::hostColorChanged(bool hdr)
+{
+    std::lock_guard<std::mutex> lock(m_Lock);
+    // A metadata refresh within the same color mode keeps the reference.
+    if (m_Ready && m_Format.hdr != hdr) resetLocked({});
+}
+
 void Receiver::submitted(uint32_t frame)
 {
     std::lock_guard<std::mutex> lock(m_Lock);
     m_Submitted = frame;
+    m_LastOutput = LiGetMicroseconds();
     if (!m_OutputDeadline && m_Shown && m_Shown->visible() && newer(frame, m_Displayed)) {
-        m_OutputDeadline = LiGetMicroseconds() + OutputTimeoutUs;
+        m_OutputDeadline = m_LastOutput + OutputTimeoutUs;
         m_Changed.notify_one();
     }
 }
@@ -118,6 +127,7 @@ void Receiver::videoPresented(uint32_t frame, uint64_t inputUs, Color color)
     if (m_Ready && !newer(frame, m_Displayed)) return;
     if (inputUs && inputUs <= now) m_Stats.video.add(now - inputUs);
     m_Displayed = frame;
+    m_LastVideo = now;
     m_OutputDeadline = 0;
     m_Shown.reset();
     m_Drawing.reset();
@@ -196,18 +206,25 @@ void Receiver::receive(const uint8_t* data, size_t length)
         auto complete = m_Assembler.receive(m_Format, data, length, m_Displayed, now);
         if (complete) {
             ++m_Stats.received;
-            if (m_Incoming && m_Incoming->sequence != complete->sequence) ++m_Stats.replaced;
+            if (m_Incoming) {
+                if (m_Incoming->sequence == complete->sequence) return;
+                ++m_Stats.replaced;
+            }
             m_Incoming = std::move(complete);
         }
         m_Changed.notify_one();
     } catch (const std::exception&) {
-        resetLocked({});
+        // A late, malformed retry must not tear down a newer reference.
+        const Receipt failed{length >= 8 ? u32(data + 4) : 0, length >= 12 ? u32(data + 8) : 0};
+        if ((failed.base && newer(m_Displayed, failed.base)) ||
+            (failed.sequence && m_Latest && !newer(failed.sequence, m_Latest))) return;
+        resetLocked(failed);
     }
 }
 
 void Receiver::stageLocked(Picture picture, uint64_t now)
 {
-    if (m_Staged) ++m_Stats.replaced;
+    if (m_Staged && m_Staged != m_Drawing) ++m_Stats.replaced;
     m_Staged = std::move(picture);
     m_Latest = m_Staged->sequence;
     m_StagedAt = now;
@@ -224,7 +241,7 @@ void Receiver::stageLocked(Picture picture, uint64_t now)
 
 void Receiver::Latencies::add(uint64_t us)
 {
-    if (count < values.size()) values[count] = uint32_t(std::min<uint64_t>(INT32_MAX, us));
+    if (count < values.size()) values[count] = uint32_t(std::min<uint64_t>(10000000, us));
     ++count;
 }
 
@@ -305,6 +322,13 @@ void Receiver::run()
         }
         if (m_Ready) {
             if (m_NextReady <= now) {
+                // Silence on a static desktop is normal. A newer video output
+                // waiting on a stuck renderer must retire the old base.
+                if (m_LastOutput > m_LastVideo + 10000 && now - m_LastVideo > CommitTimeoutUs &&
+                    newer(m_Submitted, m_Displayed)) {
+                    resetLocked({});
+                    continue;
+                }
                 m_NextReady = now + SecondUs;
                 ++m_Stats.ready;
                 send(MB_READY, {m_Format.hdr ? 1u : 0u, m_Displayed});

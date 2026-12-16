@@ -1037,7 +1037,7 @@ void D3D11VARenderer::bindVideoVertexBuffer(bool frameChanged, AVFrame* frame)
     m_RenderDeviceContext->IASetVertexBuffers(0, 1, m_VideoVertexBuffer.GetAddressOf(), &stride, &offset);
 }
 
-void D3D11VARenderer::bindColorConversion(bool frameChanged, AVFrame* frame)
+bool D3D11VARenderer::bindColorConversion(bool frameChanged, AVFrame* frame)
 {
     bool yuv444 = (m_DecoderParams.videoFormat & VIDEO_FORMAT_MASK_YUV444);
     auto framesContext = (AVHWFramesContext*)frame->hw_frames_ctx->data;
@@ -1054,6 +1054,7 @@ void D3D11VARenderer::bindColorConversion(bool frameChanged, AVFrame* frame)
             break;
         default:
             SDL_assert(false);
+            return false;
         }
     }
     else {
@@ -1063,7 +1064,7 @@ void D3D11VARenderer::bindColorConversion(bool frameChanged, AVFrame* frame)
 
     // If nothing has changed since last frame, we're done
     if (!frameChanged) {
-        return;
+        return true;
     }
 
     D3D11_BUFFER_DESC constDesc = {};
@@ -1111,8 +1112,9 @@ void D3D11VARenderer::bindColorConversion(bool frameChanged, AVFrame* frame)
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                      "ID3D11Device::CreateBuffer() failed: %x",
                      hr);
-        return;
+        return false;
     }
+    return true;
 }
 
 bool D3D11VARenderer::renderVideo(AVFrame* frame)
@@ -1153,14 +1155,12 @@ bool D3D11VARenderer::renderVideo(AVFrame* frame)
         srvIndex = 0;
     }
 
-    bool frameChanged = hasFrameFormatChanged(frame);
-
-    // Bind our vertex buffer
+    // Only acknowledge a patch on top of a valid video base. Retry both
+    // buffers on the next frame if the device could not allocate either.
+    const bool frameChanged = hasFrameFormatChanged(frame) || !m_VideoStateValid;
     bindVideoVertexBuffer(frameChanged, frame);
-    if (!m_VideoVertexBuffer) return false;
-
-    // Bind our CSC shader (and constant buffer, if required)
-    bindColorConversion(frameChanged, frame);
+    m_VideoStateValid = m_VideoVertexBuffer && bindColorConversion(frameChanged, frame);
+    if (!m_VideoStateValid) return false;
 
     // Bind SRVs for this frame
     ID3D11ShaderResourceView* frameSrvs[] = { m_VideoTextureResourceViews[srvIndex][0].Get(), m_VideoTextureResourceViews[srvIndex][1].Get() };

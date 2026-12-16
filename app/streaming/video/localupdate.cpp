@@ -16,11 +16,6 @@ unsigned u16(const uint8_t* p)
     return unsigned(p[0]) << 8 | p[1];
 }
 
-uint32_t u32(const uint8_t* p)
-{
-    return uint32_t(u16(p)) << 16 | u16(p + 2);
-}
-
 class Reader
 {
 public:

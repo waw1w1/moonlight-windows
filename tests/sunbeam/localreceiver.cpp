@@ -93,8 +93,13 @@ int main()
     auto first = receiver.acquire(2);
     assert(first && first->sequence == 2);
     noAck(2);
+    receiver.hostColorChanged(false);
     receiver.presented(first, true);
     waitForStatus(MB_APPLIED, 2, 2);
+    auto late = packet(Sdr, 2, 2, solid());
+    late.resize(12);
+    deliver(late);
+    assert(receiver.acquire(2) == first);
     sendPart(0);
     sendPart(1);
     waitForStatus(MB_APPLIED, 2, 2, 2); // Host retry, no redraw.
@@ -125,7 +130,7 @@ int main()
     {
         std::lock_guard<std::mutex> guard(lock);
         assert(report[0] == 2 && report[3] == 5 && report[4] == 4 && report[5] == 4);
-        assert(report[6] <= report[10] && report[7] <= report[11] && report[12] == 2);
+        assert(report[6] <= report[10] && report[7] <= report[11] && report[12] == 2 && report[15] == 0);
     }
     assert(receiver.rate() > 0);
     receiver.submitted(4);
@@ -153,10 +158,20 @@ int main()
     noAck(10);
     receiver.stop();
     assert(receiver.start(96, 54, wake));
+    receiver.videoPresented(10, 0, Color::Sdr);
+    waitForStatus(MB_READY, 0, 10);
+    auto corrupt = packet(Sdr, 11, 10, solid());
+    corrupt.resize(12);
+    deliver(corrupt);
+    waitForStatus(MB_RESET, 11, 10);
     receiver.videoPresented(11, 0, Color::Sdr);
     waitForStatus(MB_READY, 0, 11);
-    receiver.stop();
+    receiver.hostColorChanged(true);
     waitForStatus(MB_RESET, 0, 11);
+    receiver.videoPresented(12, 0, Color::Hdr);
+    waitForStatus(MB_READY, 1, 12);
+    receiver.stop();
+    waitForStatus(MB_RESET, 0, 12);
     deliver(packet(Sdr, 12, 11, solid()));
     assert(receiver.rate() < 0 && !receiver.acquire(11));
     std::puts("Receiver OK: receipts, idle rate, retries, lost base, timeouts, reset and restart");

@@ -46,7 +46,7 @@ private:
     bool setupTexturePoolViews(AVHWFramesContext* framesContext); // for m_BindDecoderOutputTextures
     void renderOverlay(Overlay::OverlayType type);
     bool createOverlayVertexBuffer(Overlay::OverlayType type, int width, int height, Microsoft::WRL::ComPtr<ID3D11Buffer>& newVertexBuffer);
-    void bindColorConversion(bool frameChanged, AVFrame* frame);
+    bool bindColorConversion(bool frameChanged, AVFrame* frame);
     void bindVideoVertexBuffer(bool frameChanged, AVFrame* frame);
     bool renderVideo(AVFrame* frame);
 #ifdef HAVE_LOCAL_UPDATES
@@ -102,6 +102,7 @@ private:
     bool m_AllowTearing;
 
     std::array<Microsoft::WRL::ComPtr<ID3D11PixelShader>, PixelShaders::_COUNT> m_VideoPixelShaders;
+    bool m_VideoStateValid = false;
     Microsoft::WRL::ComPtr<ID3D11Buffer> m_VideoVertexBuffer;
 
     // Only valid if !m_BindDecoderOutputTextures

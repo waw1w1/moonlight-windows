@@ -18,10 +18,11 @@ FocusScope {
     property bool wide: width >= 760
     property string query: search.text.trim().toLocaleLowerCase()
     property var groups: [qsTr("Picture"), qsTr("Sound"), qsTr("Controls"), qsTr("Gamepad"), qsTr("Host"), qsTr("Interface and advanced")]
+    readonly property var searchWords: query.split(/\s+/)
     function matches(group, title, detail) {
         if (!query.length) return group === category
         var searchable = [groups[group], title, detail || ""].join(" ").toLocaleLowerCase()
-        return query.split(/\s+/).every(function(word) { return searchable.indexOf(word) >= 0 })
+        return searchWords.every(function(word) { return searchable.indexOf(word) >= 0 })
     }
     function handleBack() {
         if (openEditor) {
@@ -56,9 +57,7 @@ FocusScope {
         search.clear()
         openEditor = null
         if (category !== i) {
-            slide.from = i > category ? 26 : -26
             category = i
-            if (!SystemProperties.reducedMotion) transition.restart()
         }
         list.contentY = 0
     }
@@ -103,9 +102,6 @@ FocusScope {
             width: targetButton ? targetButton.width : 0
             height: targetButton ? targetButton.height : 0
             radius: 24; tint: "#6684d2e6"; visible: !query && targetButton !== null
-            Behavior on x { enabled: !SystemProperties.reducedMotion; SpringAnimation { spring: 2.15; damping: .52 } }
-            Behavior on y { enabled: !SystemProperties.reducedMotion; SpringAnimation { spring: 2.15; damping: .52 } }
-            Behavior on width { enabled: !SystemProperties.reducedMotion; SpringAnimation { spring: 2.15; damping: .52 } }
         }
         Connections { target: settingsPage; function onCategoryChanged() { categoryButtons.syncSelection() } }
         Flow {
@@ -119,7 +115,11 @@ FocusScope {
                 delegate: GlassButton {
                     width: wide ? categoryRail.width : Math.min(categoryRail.width, Math.max(66,contentItem.implicitWidth + 32))
                     height: 48; corner: 24; text: modelData
-                    background: Item {}
+                    background: GlassSurface {
+                        visible: parent.visualFocus || parent.hovered
+                        focused: true
+                        radius: 24
+                    }
                     Keys.onRightPressed: function(event) {
                         event.accepted = settingsPage.wide
                         if (event.accepted) {
@@ -143,12 +143,6 @@ FocusScope {
             Column {
                 id: cards
                 x: 3; width: parent.width - 14; spacing: 8
-                transform: Translate { id: slideOffset }
-                ParallelAnimation {
-                    id: transition
-                    NumberAnimation { id: slide; target: slideOffset; property: "x"; to: 0; duration: 270; easing.type: Easing.OutCubic }
-                    NumberAnimation { target: cards; property: "opacity"; from: .2; to: 1; duration: 200 }
-                }
                 Label { height: 40; verticalAlignment: Text.AlignVCenter; text: query ? qsTr("Search results") : settingsPage.groups[category]; font.pixelSize: 22; font.weight: Font.DemiBold }
                 Label {
                     id: sectionBasicSettings

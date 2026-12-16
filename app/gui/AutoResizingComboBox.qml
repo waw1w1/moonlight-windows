@@ -21,19 +21,22 @@ ComboBox {
     }
 
     function recalculateWidth() {
+        // Hidden editors use separate choice buttons and need no popup sizing.
+        if (!visible) return
         textMetrics.font = font
         popupMetrics.font = popup.font
-        textWidth = 0
+        var widest = 0
         for (var i = 0; i < count; i++){
             textMetrics.text = textAt(i)
             popupMetrics.text = textAt(i)
-            textWidth = Math.max(textMetrics.width, textWidth)
-            textWidth = Math.max(popupMetrics.width, textWidth)
+            widest = Math.max(widest, textMetrics.width, popupMetrics.width)
         }
+        textWidth = widest
     }
 
     // We call this every time the options change (and init)
     // so we can adjust the combo box width here too
+    onVisibleChanged: if (visible) recalculateWidth()
     onActivated: recalculateWidth()
 
     popup.onAboutToShow: {

@@ -1,7 +1,6 @@
 import QtQuick 2.9
 import QtQuick.Controls 2.2
 import QtQuick.Window 2.2
-import SystemProperties 1.0
 
 Item {
     id: row
@@ -12,8 +11,10 @@ Item {
     property string summary
     property Item choices: null
     property Item owner
+    // Reuse the option text while typing, until the underlying choices change.
+    readonly property bool searching: !!owner && owner.query.length > 0
     readonly property string searchDetails: {
-        if (!owner || !owner.query) return ""
+        if (!searching) return ""
         var terms = [summary, detail, timing, sectionTitle]
         function collect(item) {
             if (typeof item.textAt === "function" && typeof item.count === "number") {
@@ -62,14 +63,11 @@ Item {
         id: reveal
         y: face.height; width: parent.width; clip: true
         height: row.expanded ? editor.implicitHeight + 14 : 0
-        Behavior on height { enabled: !SystemProperties.reducedMotion; NumberAnimation { duration: 260; easing.type: Easing.BezierSpline; easing.bezierCurve: [.26,.08,.24,1,1,1] } }
         Column {
             id: editor
             x: 14; width: parent.width - 28; spacing: 6
             enabled: row.expanded
             visible: reveal.height > 0
-            opacity: row.expanded ? 1 : 0
-            Behavior on opacity { enabled: !SystemProperties.reducedMotion; NumberAnimation { duration: 140 } }
             Repeater {
                 model: row.expanded && row.choices ? row.choices.count : 0
                 delegate: GlassButton {

@@ -1,6 +1,5 @@
 import QtQuick 2.9
 import QtQuick.Controls 2.2
-import QtQuick.Window 2.2
 import SystemProperties 1.0
 
 Switch {
@@ -10,15 +9,6 @@ Switch {
     property string timing: ""
     Accessible.description: [detail, timing].filter(Boolean).join(". ")
     leftPadding: 16; rightPadding: 80; topPadding: 12; bottomPadding: 12
-    function updateLens() {
-        var win = control.Window.window
-        if (!win || !win.showGlassFocus) return
-        if (control.visible && (control.hovered || control.visualFocus)) win.showGlassFocus(control)
-        else win.releaseGlassFocus(control)
-    }
-    onHoveredChanged: updateLens()
-    onVisualFocusChanged: updateLens()
-    onVisibleChanged: updateLens()
     implicitHeight: Math.max(52, caption.implicitHeight + topPadding + bottomPadding)
     hoverEnabled: true
     background: GlassSurface { focused: control.hovered || control.visualFocus }

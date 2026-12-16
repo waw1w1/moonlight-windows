@@ -25,30 +25,6 @@ ApplicationWindow {
         background: GlassSurface { radius: 24; tint: "#dcf5faff" }
     }
     property bool pollingActive: false
-    property Item glassFocusTarget: null
-    function showGlassFocus(item) { glassFocusTarget = item }
-    function releaseGlassFocus(item) { if (glassFocusTarget === item) glassFocusTarget = null }
-    Rectangle {
-        id: glassLens
-        parent: Overlay.overlay
-        z: -1
-        color: "#18ffffff"; border.color: "#eeffffff"; border.width: 2
-        radius: glassFocusTarget && glassFocusTarget.corner !== undefined ? glassFocusTarget.corner + 4 : 22
-        visible: glassFocusTarget !== null && glassFocusTarget.visible && width > 0
-        function follow() {
-            var item = glassFocusTarget
-            if (!item || !item.visible || !item.parent) return
-            var pos = item.mapToItem(parent, -4, -4)
-            x = pos.x; y = pos.y; width = item.width + 8; height = item.height + 8
-        }
-        Connections { target: window; function onAfterAnimating() { if (glassLens.visible) glassLens.follow() } }
-        Connections { target: window; function onGlassFocusTargetChanged() { glassLens.follow() } }
-        Behavior on x { enabled: !SystemProperties.reducedMotion; SpringAnimation { spring: 4.2; damping: .83 } }
-        Behavior on y { enabled: !SystemProperties.reducedMotion; SpringAnimation { spring: 4.2; damping: .83 } }
-        Behavior on width { enabled: !SystemProperties.reducedMotion; SpringAnimation { spring: 4.2; damping: .88 } }
-        Behavior on height { enabled: !SystemProperties.reducedMotion; SpringAnimation { spring: 4.2; damping: .88 } }
-    }
-
     // Set by SettingsView to force the back operation to pop all
     // pages except the initial view. This is required when doing
     // a retranslate() because AppView breaks for some reason.
@@ -137,7 +113,8 @@ ApplicationWindow {
             clearOnBack = false
         }
         else {
-            stackView.pop()
+            if (stackView.currentItem instanceof SettingsView) stackView.pop(StackView.Immediate)
+            else stackView.pop()
         }
     }
 
@@ -272,7 +249,8 @@ ApplicationWindow {
         }
         else {
             // Create a new item
-            stackView.push(url)
+            if (objectType === SettingsView) stackView.push(url, StackView.Immediate)
+            else stackView.push(url)
         }
     }
 

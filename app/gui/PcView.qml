@@ -6,7 +6,6 @@ import ComputerModel 1.0
 
 import ComputerManager 1.0
 import StreamingPreferences 1.0
-import SystemProperties 1.0
 import SdlGamepadKeyNavigation 1.0
 
 FocusScope {
@@ -230,16 +229,10 @@ FocusScope {
                     }
                     clip: true
                     visible: height > 0
-                    Behavior on height {
-                        enabled: !SystemProperties.reducedMotion
-                        NumberAnimation { duration: 350; easing.type: Easing.BezierSpline; easing.bezierCurve: [.26,.08,.24,1,1,1] }
-                    }
                     Column {
                     id: hostList
                     width: parent.width; spacing: 6
                     enabled: expanded
-                    opacity: expanded ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: SystemProperties.reducedMotion ? 0 : 180 } }
                     Repeater {
                         id: hosts
                         model: computerModel

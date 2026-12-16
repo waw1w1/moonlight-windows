@@ -78,7 +78,6 @@ CenteredGridView {
         height: appGrid.cellHeight - 10
         grid: appGrid
 
-        property alias appContextMenu: appContextMenuLoader.item
         property alias appNameText: appNameTextLoader.item
 
         // Dim the app if it's hidden
@@ -92,6 +91,7 @@ CenteredGridView {
             y: 10
             width: parent.width - 20
             height: parent.height - 20
+            asynchronous: true
             source: model.boxart
 
             onSourceSizeChanged: {
@@ -242,16 +242,16 @@ CenteredGridView {
             }
         }
 
-        onPressAndHold: {
-            // popup() ensures the menu appears under the mouse cursor
-            if (appContextMenu.popup) {
-                appContextMenu.popup()
-            }
-            else {
-                // Qt 5.9 doesn't have popup()
-                appContextMenu.open()
-            }
+        function openContextMenu(atCursor) {
+            // Build a menu only for a tile that actually needs it.
+            appContextMenuLoader.active = true
+            var menu = appContextMenuLoader.item
+            if (!menu) return
+            if (atCursor && menu.popup) menu.popup()
+            else menu.open()
         }
+
+        onPressAndHold: openContextMenu(true)
 
         MouseArea {
             anchors.fill: parent
@@ -268,7 +268,7 @@ CenteredGridView {
             if (model.running) {
                 // This will be keyboard/gamepad driven so use
                 // open() instead of popup()
-                appContextMenu.open()
+                openContextMenu(false)
             }
         }
 
@@ -279,13 +279,13 @@ CenteredGridView {
             if (model.running) {
                 // This will be keyboard/gamepad driven so use
                 // open() instead of popup()
-                appContextMenu.open()
+                openContextMenu(false)
             }
         }
 
         Keys.onMenuPressed: {
             // This will be keyboard/gamepad driven so use open() instead of popup()
-            appContextMenu.open()
+            openContextMenu(false)
         }
 
         function doQuitGame() {
@@ -297,7 +297,7 @@ CenteredGridView {
 
         Loader {
             id: appContextMenuLoader
-            asynchronous: true
+            active: false
             sourceComponent: NavigableMenu {
                 id: appContextMenu
                 initiator: appContextMenuLoader.parent

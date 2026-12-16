@@ -36,7 +36,6 @@ static_assert(PACER_MAX_OUTSTANDING_FRAMES == MAX_QUEUED_FRAMES + 2,
 Pacer::Pacer(IFFmpegRenderer* renderer, PVIDEO_STATS videoStats, bool preserveQueue) :
     m_RenderThread(nullptr),
     m_VsyncThread(nullptr),
-    m_DeferredFreeFrame(nullptr),
     m_PreserveQueue(preserveQueue),
     m_Stopping(false),
     m_VsyncPending(false),
@@ -81,16 +80,19 @@ Pacer::~Pacer()
         m_VsyncRenderer->cleanupRenderContext();
     }
 
+#ifdef HAVE_LOCAL_UPDATES
+    if (m_Updates) m_Updates->stop();
+#endif
     // Delete any remaining unconsumed frames
     while (!m_RenderQueue.isEmpty()) {
-        AVFrame* frame = m_RenderQueue.dequeue();
+        AVFrame* frame = m_RenderQueue.dequeue().av;
         av_frame_free(&frame);
     }
     while (!m_PacingQueue.isEmpty()) {
-        AVFrame* frame = m_PacingQueue.dequeue();
+        AVFrame* frame = m_PacingQueue.dequeue().av;
         av_frame_free(&frame);
     }
-    av_frame_free(&m_DeferredFreeFrame);
+    av_frame_free(&m_DeferredFreeFrame.av);
 }
 
 void Pacer::renderOnMainThread()
@@ -100,17 +102,15 @@ void Pacer::renderOnMainThread()
         return;
     }
 
-    m_FrameQueueLock.lock();
-
-    if (!m_RenderQueue.isEmpty()) {
-        AVFrame* frame = m_RenderQueue.dequeue();
-        m_FrameQueueLock.unlock();
-
-        renderFrame(frame);
+    Frame frame;
+    {
+        QMutexLocker locker(&m_FrameQueueLock);
+        if (!m_RenderQueue.isEmpty()) frame = m_RenderQueue.dequeue();
+        else if (!m_Redraw) return;
+        m_Redraw = false;
     }
-    else {
-        m_FrameQueueLock.unlock();
-    }
+    if (frame.av) renderFrame(frame);
+    else redraw();
 }
 
 int Pacer::vsyncThread(void *context)
@@ -181,14 +181,14 @@ int Pacer::renderThread(void* context)
         // Wait for the renderer to be ready for the next frame
         me->m_VsyncRenderer->waitToRender();
 
-        AVFrame* frame;
+        Frame frame;
         {
             // Acquire the frame queue lock to protect the queue and
             // the not empty condition
             QMutexLocker locker(&me->m_FrameQueueLock);
 
             // Wait for a frame to be ready to render
-            while (!me->m_Stopping && me->m_RenderQueue.isEmpty()) {
+            while (!me->m_Stopping && me->m_RenderQueue.isEmpty() && !me->m_Redraw) {
                 me->m_RenderQueueNotEmpty.wait(&me->m_FrameQueueLock);
             }
 
@@ -197,10 +197,12 @@ int Pacer::renderThread(void* context)
                 break;
             }
 
-            frame = me->m_RenderQueue.dequeue();
+            if (!me->m_RenderQueue.isEmpty()) frame = me->m_RenderQueue.dequeue();
+            me->m_Redraw = false;
         }
 
-        me->renderFrame(frame);
+        if (frame.av) me->renderFrame(frame);
+        else me->redraw();
     }
 
     // Stop any further overlay callbacks
@@ -213,18 +215,22 @@ int Pacer::renderThread(void* context)
     return 0;
 }
 
-void Pacer::enqueueFrameForRenderingAndUnlock(AVFrame *frame)
+void Pacer::enqueueFrameForRenderingAndUnlock(Frame frame)
 {
     dropFrameForEnqueue(m_RenderQueue);
     m_RenderQueue.enqueue(frame);
 
     m_FrameQueueLock.unlock();
+    wakeRenderer();
+}
 
+void Pacer::wakeRenderer()
+{
     if (m_RenderThread != nullptr) {
         m_RenderQueueNotEmpty.wakeOne();
     }
     else {
-        SDL_Event event;
+        SDL_Event event{};
 
         // For main thread rendering, we'll push an event to trigger a callback
         event.type = SDL_USEREVENT;
@@ -269,7 +275,7 @@ void Pacer::handleVsync(int timeUntilNextVsyncMillis)
 
     // Catch up if we're several frames ahead
     while (!m_PreserveQueue && m_PacingQueue.count() > frameDropTarget) {
-        AVFrame* frame = m_PacingQueue.dequeue();
+        AVFrame* frame = m_PacingQueue.dequeue().av;
 
         // Drop the lock while we call av_frame_free()
         m_FrameQueueLock.unlock();
@@ -377,15 +383,81 @@ void Pacer::signalVsync()
     m_VsyncSignalled.wakeOne();
 }
 
-void Pacer::renderFrame(AVFrame* frame)
+#ifdef HAVE_LOCAL_UPDATES
+void Pacer::enableLocalUpdates(unsigned width, unsigned height)
 {
+    auto& receiver = Session::get()->localUpdates();
+    if (m_VsyncRenderer->supportsLocalUpdates() &&
+        receiver.start(width, height, [this] { requestRedraw(); })) {
+        m_Width = int(width);
+        m_Height = int(height);
+        m_Updates = &receiver;
+    }
+}
+
+void Pacer::requestRedraw()
+{
+    {
+        QMutexLocker locker(&m_FrameQueueLock);
+        if (m_Redraw || m_Stopping || !m_Updates) return;
+        m_Redraw = true;
+    }
+    wakeRenderer();
+}
+
+static LocalUpdate::Color checkedColor(AVFrame* frame, LocalUpdate::Color output)
+{
+    using Color = LocalUpdate::Color;
+    if (LiGetCurrentHostDisplayHdrMode()) {
+        if (frame->color_trc == AVCOL_TRC_SMPTE2084 && frame->color_primaries == AVCOL_PRI_BT2020 &&
+            output == Color::Hdr) return Color::Hdr;
+    } else if (output == Color::Sdr && frame->color_trc != AVCOL_TRC_SMPTE2084 &&
+               frame->color_trc != AVCOL_TRC_ARIB_STD_B67 && frame->color_primaries != AVCOL_PRI_BT2020) {
+        return Color::Sdr;
+    }
+    return Color::Blocked;
+}
+#endif
+
+// Reuse the frame already retained for the GPU. Repaints do not consume a
+// decode surface, advance the video frame number, or count toward video FPS.
+void Pacer::redraw()
+{
+#ifdef HAVE_LOCAL_UPDATES
+    const Frame& last = m_DeferredFreeFrame;
+    if (!last.av || !m_Updates) return;
+    m_VsyncRenderer->acquireRenderLock();
+    auto picture = m_Updates->acquire(last.number);
+    auto output = m_VsyncRenderer->present(last.av, picture, true);
+    if (picture) {
+        auto expected = picture->hdr ? LocalUpdate::Color::Hdr : LocalUpdate::Color::Sdr;
+        m_Updates->presented(picture, checkedColor(last.av, output) == expected);
+    }
+    m_VsyncRenderer->releaseRenderLock();
+#endif
+}
+
+void Pacer::renderFrame(Frame next)
+{
+    auto* frame = next.av;
     // Count time spent in Pacer's queues
     uint64_t beforeRender = LiGetMicroseconds();
     m_VideoStats->totalPacerTimeUs += (beforeRender - (uint64_t)frame->pkt_dts);
 
     // Render it
     m_VsyncRenderer->acquireRenderLock();
-    m_VsyncRenderer->renderFrame(frame);
+#ifdef HAVE_LOCAL_UPDATES
+    if (m_Updates) {
+        auto output = m_VsyncRenderer->present(frame, {}, false);
+        auto color = frame->width == m_Width && frame->height == m_Height
+                   ? checkedColor(frame, output) : LocalUpdate::Color::Blocked;
+        m_Updates->videoPresented(next.number, next.inputUs, color);
+    }
+    else
+#endif
+    {
+        m_VsyncRenderer->renderFrame(frame);
+    }
     m_VsyncRenderer->releaseRenderLock();
     uint64_t afterRender = LiGetMicroseconds();
 #ifdef Q_OS_WIN
@@ -406,8 +478,8 @@ void Pacer::renderFrame(AVFrame* frame)
     // Wait until after next frame to free this one to ensure the GPU
     // doesn't stall or read garbage if the backing buffer gets returned
     // to the pool and the decoder tries to write a new frame into it
-    std::swap(frame, m_DeferredFreeFrame);
-    av_frame_free(&frame);
+    std::swap(next, m_DeferredFreeFrame);
+    av_frame_free(&next.av);
 
     // Smoothness and cap modes keep buffered frames in presentation order.
     // dropFrameForEnqueue still bounds decoder resources on a stalled display.
@@ -444,7 +516,7 @@ void Pacer::renderFrame(AVFrame* frame)
 
     // Catch up if we're several frames ahead
     while (m_RenderQueue.count() > frameDropTarget) {
-        AVFrame* frame = m_RenderQueue.dequeue();
+        AVFrame* frame = m_RenderQueue.dequeue().av;
 
         // Drop the lock while we call av_frame_free()
         frameQueueLocker.unlock();
@@ -454,11 +526,11 @@ void Pacer::renderFrame(AVFrame* frame)
     }
 }
 
-void Pacer::dropFrameForEnqueue(QQueue<AVFrame*>& queue)
+void Pacer::dropFrameForEnqueue(QQueue<Frame>& queue)
 {
     SDL_assert(queue.size() <= MAX_QUEUED_FRAMES);
     if (queue.size() == MAX_QUEUED_FRAMES) {
-        AVFrame* frame = queue.dequeue();
+        AVFrame* frame = queue.dequeue().av;
 
         // Drop the lock while we call av_frame_free()
         m_FrameQueueLock.unlock();
@@ -468,8 +540,12 @@ void Pacer::dropFrameForEnqueue(QQueue<AVFrame*>& queue)
     }
 }
 
-void Pacer::submitFrame(AVFrame* frame)
+void Pacer::submitFrame(AVFrame* av, uint32_t number, uint64_t inputUs)
 {
+    Frame frame{av, number, inputUs};
+#ifdef HAVE_LOCAL_UPDATES
+    if (m_Updates && number) m_Updates->submitted(number);
+#endif
     // Make sure initialize() has been called
     SDL_assert(m_MaxVideoFps != 0);
 

@@ -64,6 +64,12 @@ private:
 
     bool createSwapchain(int depth);
     bool createOverlay(pl_overlay* overlay, SDL_Surface* surface);
+#ifdef HAVE_LOCAL_UPDATES
+    bool supportsLocalUpdates() const override { return true; }
+    bool addLocalUpdates(std::vector<pl_overlay>& overlays);
+    std::array<pl_tex, 2> m_LocalTextures{};
+    std::array<std::vector<pl_overlay_part>, 2> m_LocalParts;
+#endif
     bool mapAvFrameToPlacebo(const AVFrame *frame, pl_frame* mappedFrame);
     void unmapAvFrameFromPlacebo(const AVFrame *frame, pl_frame* mappedFrame);
     bool populateQueues(int videoFormat);

@@ -248,6 +248,22 @@ HEADERS += \
     backend/systemproperties.h
 
 # Platform-specific renderers and decoders
+ffmpeg:!config_SL:if(win32|linux) {
+    DEFINES += HAVE_LOCAL_UPDATES
+    SOURCES += streaming/video/localupdate.cpp streaming/video/localreceiver.cpp
+    HEADERS += streaming/video/localupdate.h streaming/video/localreceiver.h
+    win32 {
+        # Only the inflater is needed. Build it for both MSVC architectures.
+        ZLIB_DIR = $$PWD/../libs/windows/zlib-1.3.2
+        !exists($$ZLIB_DIR/inflate.c): error("Run setup-deps.ps1 to fetch zlib.")
+        INCLUDEPATH += $$ZLIB_DIR
+        SOURCES += $$ZLIB_DIR/adler32.c $$ZLIB_DIR/crc32.c $$ZLIB_DIR/inffast.c \
+                   $$ZLIB_DIR/inflate.c $$ZLIB_DIR/inftrees.c $$ZLIB_DIR/zutil.c
+    } else {
+        LIBS += -lz
+    }
+}
+
 ffmpeg {
     message(FFmpeg decoder selected)
 

@@ -101,6 +101,10 @@ D3D11VARenderer::~D3D11VARenderer()
         texture.Reset();
     }
 
+#ifdef HAVE_LOCAL_UPDATES
+    for (auto& view : m_LocalViews) view.Reset();
+    m_LocalSampler.Reset();
+#endif
     m_OverlayPixelShader.Reset();
 
     m_OverlayBlendState.Reset();
@@ -775,7 +779,11 @@ void D3D11VARenderer::renderFrame(AVFrame* frame)
     m_RenderDeviceContext->OMSetRenderTargets(1, m_RenderTargetView.GetAddressOf(), nullptr);
 
     // Render our video frame with the aspect-ratio adjusted viewport
+#ifdef HAVE_LOCAL_UPDATES
+    const bool rendered = renderVideo(frame) && renderLocalUpdates(frame);
+#else
     renderVideo(frame);
+#endif
 
     // Render overlays on top of the video stream
     for (int i = 0; i < Overlay::OverlayMax; i++) {
@@ -820,11 +828,29 @@ void D3D11VARenderer::renderFrame(AVFrame* frame)
             }
         }
 
+#ifdef HAVE_LOCAL_UPDATES
+        m_ColorSpaceReady = SUCCEEDED(hr);
+        if (m_ColorSpaceReady && frame->color_trc == AVCOL_TRC_SMPTE2084) {
+            // Only advertise PQ when the actual display and 10-bit swapchain
+            // can present the host's packed HDR pixels without conversion.
+            ComPtr<IDXGIOutput> output;
+            ComPtr<IDXGIOutput6> advanced;
+            DXGI_OUTPUT_DESC1 desc{};
+            m_ColorSpaceReady = (m_DecoderParams.videoFormat & VIDEO_FORMAT_MASK_10BIT) &&
+                                SUCCEEDED(m_SwapChain->GetContainingOutput(&output)) &&
+                                SUCCEEDED(output.As(&advanced)) && SUCCEEDED(advanced->GetDesc1(&desc)) &&
+                                desc.ColorSpace == DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020;
+        }
+#endif
         m_SwapChainColorTrc = frame->color_trc;
     }
 
     // Present according to the decoder parameters
     hr = m_SwapChain->Present(0, flags);
+#ifdef HAVE_LOCAL_UPDATES
+    if (hr == S_OK && rendered && m_ColorSpaceReady)
+        m_LocalResult = frame->color_trc == AVCOL_TRC_SMPTE2084 ? LocalUpdate::Color::Hdr : LocalUpdate::Color::Sdr;
+#endif
 
     if (m_DecodeDevice == m_RenderDevice) {
         // Release the context lock
@@ -843,6 +869,76 @@ void D3D11VARenderer::renderFrame(AVFrame* frame)
         return;
     }
 }
+
+#ifdef HAVE_LOCAL_UPDATES
+bool D3D11VARenderer::renderLocalUpdates(AVFrame* frame)
+{
+    if (!m_LocalPicture) return true;
+    if (!m_LocalSampler) {
+        D3D11_SAMPLER_DESC desc{};
+        desc.Filter = D3D11_FILTER_MIN_MAG_MIP_POINT;
+        desc.AddressU = desc.AddressV = desc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
+        desc.MaxAnisotropy = 1;
+        desc.ComparisonFunc = D3D11_COMPARISON_ALWAYS;
+        if (FAILED(m_RenderDevice->CreateSamplerState(&desc, &m_LocalSampler))) return false;
+    }
+
+    SDL_Rect src{0, 0, frame->width, frame->height}, dst{0, 0, m_DisplayWidth, m_DisplayHeight};
+    StreamUtils::scaleSourceToDestinationSurface(&src, &dst);
+    SDL_FRect video;
+    StreamUtils::screenSpaceToNormalizedDeviceCoords(&dst, &video, m_DisplayWidth, m_DisplayHeight);
+    const float sx = video.w / src.w, sy = video.h / src.h;
+
+    ComPtr<ID3D11SamplerState> previous;
+    m_RenderDeviceContext->PSGetSamplers(0, 1, &previous);
+    m_RenderDeviceContext->PSSetSamplers(0, 1, m_LocalSampler.GetAddressOf());
+    m_RenderDeviceContext->PSSetShader(m_OverlayPixelShader.Get(), nullptr, 0);
+    m_RenderDeviceContext->OMSetBlendState(m_OverlayBlendState.Get(), nullptr, 0xffffffff);
+    const bool ok = drawLocalLayers([&](unsigned slot, const LocalUpdate::Atlas& atlas, bool upload) {
+        auto& view = m_LocalViews[slot];
+        if (upload) {
+            D3D11_TEXTURE2D_DESC desc{};
+            desc.Width = atlas.width;
+            desc.Height = atlas.height;
+            desc.MipLevels = desc.ArraySize = desc.SampleDesc.Count = 1;
+            desc.Format = m_LocalPicture->hdr ? DXGI_FORMAT_R10G10B10A2_UNORM : DXGI_FORMAT_R8G8B8A8_UNORM;
+            desc.Usage = D3D11_USAGE_IMMUTABLE;
+            desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+            D3D11_SUBRESOURCE_DATA data{atlas.pixels.data(), atlas.width * 4, 0};
+            ComPtr<ID3D11Texture2D> texture;
+            if (FAILED(m_RenderDevice->CreateTexture2D(&desc, &data, &texture)) ||
+                FAILED(m_RenderDevice->CreateShaderResourceView(texture.Get(), nullptr, &view))) return false;
+        }
+        std::vector<VERTEX> vertices;
+        vertices.reserve(atlas.blits.size() * 6);
+        for (const auto& blit : atlas.blits) {
+            const auto& s = blit.source;
+            const auto& d = blit.destination;
+            const float x0 = video.x + sx * d.x, x1 = video.x + sx * (d.x + d.w);
+            const float y0 = video.y + video.h - sy * d.y, y1 = video.y + video.h - sy * (d.y + d.h);
+            const float u0 = float(s.x) / atlas.width, u1 = float(s.x + s.w) / atlas.width;
+            const float v0 = float(s.y) / atlas.height, v1 = float(s.y + s.h) / atlas.height;
+            vertices.insert(vertices.end(), {{x0,y1,u0,v1}, {x0,y0,u0,v0}, {x1,y1,u1,v1},
+                                             {x1,y0,u1,v0}, {x1,y1,u1,v1}, {x0,y0,u0,v0}});
+        }
+        D3D11_BUFFER_DESC desc{};
+        desc.ByteWidth = UINT(vertices.size() * sizeof(VERTEX));
+        desc.Usage = D3D11_USAGE_IMMUTABLE;
+        desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+        D3D11_SUBRESOURCE_DATA data{vertices.data(), 0, 0};
+        ComPtr<ID3D11Buffer> buffer;
+        if (FAILED(m_RenderDevice->CreateBuffer(&desc, &data, &buffer))) return false;
+        UINT stride = sizeof(VERTEX), offset = 0;
+        m_RenderDeviceContext->IASetVertexBuffers(0, 1, buffer.GetAddressOf(), &stride, &offset);
+        m_RenderDeviceContext->PSSetShaderResources(0, 1, view.GetAddressOf());
+        m_RenderDeviceContext->Draw(UINT(vertices.size()), 0);
+        return true;
+    });
+    m_RenderDeviceContext->OMSetBlendState(m_VideoBlendState.Get(), nullptr, 0xffffffff);
+    m_RenderDeviceContext->PSSetSamplers(0, 1, previous.GetAddressOf());
+    return ok;
+}
+#endif
 
 void D3D11VARenderer::renderOverlay(Overlay::OverlayType type)
 {
@@ -1019,7 +1115,7 @@ void D3D11VARenderer::bindColorConversion(bool frameChanged, AVFrame* frame)
     }
 }
 
-void D3D11VARenderer::renderVideo(AVFrame* frame)
+bool D3D11VARenderer::renderVideo(AVFrame* frame)
 {
     // Insert a fence to force the render context to wait for the decode context to finish writing
     if (m_DecodeDevice != m_RenderDevice) {
@@ -1043,7 +1139,7 @@ void D3D11VARenderer::renderVideo(AVFrame* frame)
             SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                          "Unexpected texture index: %u",
                          srvIndex);
-            return;
+            return false;
         }
     }
     else {
@@ -1061,6 +1157,7 @@ void D3D11VARenderer::renderVideo(AVFrame* frame)
 
     // Bind our vertex buffer
     bindVideoVertexBuffer(frameChanged, frame);
+    if (!m_VideoVertexBuffer) return false;
 
     // Bind our CSC shader (and constant buffer, if required)
     bindColorConversion(frameChanged, frame);
@@ -1093,6 +1190,7 @@ void D3D11VARenderer::renderVideo(AVFrame* frame)
             m_R2DFenceValue++;
         }
     }
+    return true;
 }
 
 // This function must NOT use any DXGI or ID3D11DeviceContext methods
@@ -1238,6 +1336,7 @@ bool D3D11VARenderer::createOverlayVertexBuffer(Overlay::OverlayType type, int w
 bool D3D11VARenderer::notifyWindowChanged(PWINDOW_STATE_CHANGE_INFO stateInfo)
 {
     if (stateInfo->stateChangeFlags & WINDOW_STATE_CHANGE_DISPLAY) {
+        m_SwapChainColorTrc = AVCOL_TRC_UNSPECIFIED;
         int adapterIndex, outputIndex;
         if (!SDL_DXGIGetOutputInfo(stateInfo->displayIndex,
                                    &adapterIndex, &outputIndex)) {

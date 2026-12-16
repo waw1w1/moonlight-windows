@@ -48,7 +48,14 @@ private:
     bool createOverlayVertexBuffer(Overlay::OverlayType type, int width, int height, Microsoft::WRL::ComPtr<ID3D11Buffer>& newVertexBuffer);
     void bindColorConversion(bool frameChanged, AVFrame* frame);
     void bindVideoVertexBuffer(bool frameChanged, AVFrame* frame);
-    void renderVideo(AVFrame* frame);
+    bool renderVideo(AVFrame* frame);
+#ifdef HAVE_LOCAL_UPDATES
+    bool supportsLocalUpdates() const override { return true; }
+    bool renderLocalUpdates(AVFrame* frame);
+    bool m_ColorSpaceReady = false;
+    Microsoft::WRL::ComPtr<ID3D11SamplerState> m_LocalSampler;
+    std::array<Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>, 2> m_LocalViews;
+#endif
     bool checkDecoderSupport(IDXGIAdapter* adapter);
     bool createDeviceByAdapterIndex(int adapterIndex, bool* adapterNotFound = nullptr);
     bool setupSharedDevice(IDXGIAdapter1* adapter);

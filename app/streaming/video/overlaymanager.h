@@ -63,6 +63,7 @@ public:
 #ifdef Q_OS_WIN
     void publishSample(const StreamSample& sample);
     StreamSample latestSample() const;
+    bool takeRedraw() { return m_RedrawPending.exchange(false); }
     void setGraphicSurface(OverlayType type, SDL_Surface* surface, QPoint origin = {});
     QPoint islandOrigin() const { return QPoint(m_IslandX.loadRelaxed(), m_IslandY.loadRelaxed()); }
 
@@ -84,6 +85,7 @@ private:
     } m_Overlays[OverlayMax]{};
 #ifdef Q_OS_WIN
     mutable QMutex m_SampleLock;
+    std::atomic_bool m_RedrawPending{false};
     StreamSample m_Sample;
     QAtomicInt m_IslandX{0}, m_IslandY{0};
 #endif

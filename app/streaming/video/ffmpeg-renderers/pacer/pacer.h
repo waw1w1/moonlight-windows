@@ -36,7 +36,12 @@ public:
 
     ~Pacer();
 
-    void submitFrame(AVFrame* frame);
+    void submitFrame(AVFrame* frame, uint32_t number, uint64_t inputUs);
+#ifdef HAVE_LOCAL_UPDATES
+    void enableLocalUpdates(unsigned width, unsigned height);
+    bool usesLocalUpdates() const { return m_Updates != nullptr; }
+    void requestRedraw();
+#endif
 
     bool initialize(SDL_Window* window, int maxVideoFps, bool enablePacing);
 
@@ -51,14 +56,22 @@ private:
 
     void handleVsync(int timeUntilNextVsyncMillis);
 
-    void enqueueFrameForRenderingAndUnlock(AVFrame* frame);
+    struct Frame {
+        AVFrame* av = nullptr;
+        uint32_t number = 0;
+        uint64_t inputUs = 0;
+    };
+    void enqueueFrameForRenderingAndUnlock(Frame frame);
+    void wakeRenderer();
+    void redraw();
 
-    void renderFrame(AVFrame* frame);
 
-    void dropFrameForEnqueue(QQueue<AVFrame*>& queue);
+    void renderFrame(Frame frame);
 
-    QQueue<AVFrame*> m_RenderQueue;
-    QQueue<AVFrame*> m_PacingQueue;
+    void dropFrameForEnqueue(QQueue<Frame>& queue);
+
+    QQueue<Frame> m_RenderQueue;
+    QQueue<Frame> m_PacingQueue;
     QQueue<int> m_PacingQueueHistory;
     QQueue<int> m_RenderQueueHistory;
     QMutex m_FrameQueueLock;
@@ -67,7 +80,12 @@ private:
     QWaitCondition m_VsyncSignalled;
     SDL_Thread* m_RenderThread;
     SDL_Thread* m_VsyncThread;
-    AVFrame* m_DeferredFreeFrame;
+    Frame m_DeferredFreeFrame;
+    bool m_Redraw = false;
+#ifdef HAVE_LOCAL_UPDATES
+    LocalUpdate::Receiver* m_Updates = nullptr;
+    int m_Width = 0, m_Height = 0;
+#endif
     const bool m_PreserveQueue;
 #ifdef Q_OS_WIN
     bool m_NotifiedFirstFrame = false;

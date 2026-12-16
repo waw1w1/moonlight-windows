@@ -82,6 +82,9 @@ bool FFmpegVideoDecoder::isHdrSupported()
 void FFmpegVideoDecoder::setHdrMode(bool enabled)
 {
     m_FrontendRenderer->acquireRenderLock();
+#ifdef HAVE_LOCAL_UPDATES
+    if (m_Pacer && m_Pacer->usesLocalUpdates()) Session::get()->localUpdates().invalidate();
+#endif
     m_FrontendRenderer->setHdrMode(enabled);
     m_FrontendRenderer->releaseRenderLock();
 }
@@ -91,7 +94,16 @@ bool FFmpegVideoDecoder::notifyWindowChanged(PWINDOW_STATE_CHANGE_INFO info)
     bool ret;
 
     m_FrontendRenderer->acquireRenderLock();
+#ifdef HAVE_LOCAL_UPDATES
+    const bool displayChanged = info->stateChangeFlags & WINDOW_STATE_CHANGE_DISPLAY;
+#endif
     ret = m_FrontendRenderer->notifyWindowChanged(info);
+#ifdef HAVE_LOCAL_UPDATES
+    if (ret && m_Pacer && m_Pacer->usesLocalUpdates()) {
+        if (displayChanged) Session::get()->localUpdates().invalidate();
+        m_Pacer->requestRedraw();
+    }
+#endif
     m_FrontendRenderer->releaseRenderLock();
 
     return ret;
@@ -734,6 +746,9 @@ bool FFmpegVideoDecoder::completeInitialization(const AVCodec* decoder, enum AVP
             return false;
         }
 
+#ifdef HAVE_LOCAL_UPDATES
+        m_Pacer->enableLocalUpdates(params->width, params->height);
+#endif
 #ifdef Q_OS_WIN
         Overlay::StreamSample info;
         info.size = QSize(params->width, params->height);
@@ -2058,9 +2073,19 @@ void FFmpegVideoDecoder::decoderThreadProc()
                     // Capture a frame timestamp to measuring pacing delay
                     frame->pkt_dts = LiGetMicroseconds();
 
+                    uint32_t number = 0;
+                    uint64_t inputUs = 0;
                     if (!m_FrameInfoQueue.isEmpty()) {
                         // Data buffers in the DU are not valid here!
                         DECODE_UNIT du = m_FrameInfoQueue.dequeue();
+#ifdef HAVE_LOCAL_UPDATES
+                        // Packet timestamps follow decoded pictures across codec
+                        // reordering. Never attach a patch based on FIFO alone.
+                        if (m_Pacer->usesLocalUpdates() && frame->pts > 0 && frame->pts <= UINT32_MAX) {
+                            number = uint32_t(frame->pts);
+                            if (number == uint32_t(du.frameNumber)) inputUs = du.enqueueTimeUs;
+                        }
+#endif
 
                         // Count time in avcodec_send_packet() and avcodec_receive_frame()
                         // as time spent decoding. Also count time spent in the decode unit
@@ -2078,7 +2103,7 @@ void FFmpegVideoDecoder::decoderThreadProc()
                     m_ActiveWndVideoStats.decodedFrames++;
 
                     // Queue the frame for rendering (or render now if pacer is disabled)
-                    m_Pacer->submitFrame(frame);
+                    m_Pacer->submitFrame(frame, number, inputUs);
                 }
                 else if (err == AVERROR(EAGAIN)) {
                     VIDEO_FRAME_HANDLE handle;
@@ -2218,6 +2243,9 @@ int FFmpegVideoDecoder::submitDecodeUnit(PDECODE_UNIT du)
 
     m_Pkt->data = reinterpret_cast<uint8_t*>(m_DecodeBuffer.data());
     m_Pkt->size = offset;
+#ifdef HAVE_LOCAL_UPDATES
+    if (m_Pacer->usesLocalUpdates()) m_Pkt->pts = uint32_t(du->frameNumber);
+#endif
 
     if (du->frameType == FRAME_TYPE_IDR) {
         m_Pkt->flags = AV_PKT_FLAG_KEY;

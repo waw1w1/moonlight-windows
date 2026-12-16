@@ -28,6 +28,11 @@ private:
     bool initializeDevice(SDL_Window* window, bool enableVsync);
     bool isDecoderBlacklisted();
     bool initializeQuirksForAdapter(IDirect3D9Ex* d3d9ex, int adapterIndex);
+#ifdef HAVE_LOCAL_UPDATES
+    bool supportsLocalUpdates() const override { return true; }
+    bool renderLocalUpdates(const SDL_Rect& src, const SDL_Rect& dst);
+    std::array<Microsoft::WRL::ComPtr<IDirect3DTexture9>, 2> m_LocalTextures{};
+#endif
     void renderOverlay(Overlay::OverlayType type);
 
     int m_DecoderSelectionPass;

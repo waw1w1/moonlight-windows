@@ -27,6 +27,11 @@ public:
     virtual int getDecoderColorRange() override;
 
 private:
+#ifdef HAVE_LOCAL_UPDATES
+    bool supportsLocalUpdates() const override { return true; }
+    bool renderLocalUpdates(const SDL_Rect& src, const SDL_Rect& dst);
+    std::array<SDL_Texture*, 2> m_LocalTextures{};
+#endif
     void renderOverlay(Overlay::OverlayType type);
 
     static void ffNoopFree(void *opaque, uint8_t *data);

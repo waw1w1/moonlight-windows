@@ -31,6 +31,9 @@ SdlRenderer::SdlRenderer()
 
 SdlRenderer::~SdlRenderer()
 {
+#ifdef HAVE_LOCAL_UPDATES
+    for (auto* texture : m_LocalTextures) if (texture) SDL_DestroyTexture(texture);
+#endif
 #ifdef HAVE_CUDA
     if (m_CudaGLHelper != nullptr) {
         delete m_CudaGLHelper;
@@ -285,10 +288,47 @@ void SdlRenderer::ffNoopFree(void*, uint8_t*)
     // Nothing
 }
 
+#ifdef HAVE_LOCAL_UPDATES
+bool SdlRenderer::renderLocalUpdates(const SDL_Rect& src, const SDL_Rect& dst)
+{
+    if (!m_LocalPicture) return true;
+    if (m_LocalPicture->hdr) return false;
+    // Use the same viewport as the video. Round edges, not widths, so adjacent
+    // regions still meet when the stream is scaled to a non-integer size.
+    const auto x = [&](unsigned v) { return int((uint64_t(v) * dst.w + src.w / 2) / src.w); };
+    const auto y = [&](unsigned v) { return int((uint64_t(v) * dst.h + src.h / 2) / src.h); };
+    return drawLocalLayers([&](unsigned slot, const LocalUpdate::Atlas& atlas, bool upload) {
+        auto& texture = m_LocalTextures[slot];
+        if (upload) {
+            if (texture) SDL_DestroyTexture(texture);
+            texture = SDL_CreateTexture(m_Renderer, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STATIC,
+                                        atlas.width, atlas.height);
+            if (!texture || SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND) < 0 ||
+                SDL_UpdateTexture(texture, nullptr, atlas.pixels.data(), atlas.width * 4) < 0) return false;
+#if SDL_VERSION_ATLEAST(2, 0, 12)
+            SDL_SetTextureScaleMode(texture, SDL_ScaleModeNearest);
+#endif
+        }
+        for (const auto& blit : atlas.blits) {
+            const auto& s = blit.source;
+            const auto& d = blit.destination;
+            SDL_Rect from{int(s.x), int(s.y), int(s.w), int(s.h)};
+            SDL_Rect to{x(d.x), y(d.y), x(d.x + d.w) - x(d.x), y(d.y + d.h) - y(d.y)};
+            if (to.w && to.h && SDL_RenderCopy(m_Renderer, texture, &from, &to) < 0) return false;
+        }
+        return true;
+    });
+}
+#endif
+
 void SdlRenderer::renderFrame(AVFrame* frame)
 {
     int err;
     AVFrame* swFrame = nullptr;
+#ifdef HAVE_LOCAL_UPDATES
+    bool localOk = false;
+    if (m_Redrawing && m_Texture) goto DrawVideo;
+#endif
 
     if (frame->hw_frames_ctx != nullptr && frame->format != AV_PIX_FMT_CUDA) {
 #ifdef HAVE_CUDA
@@ -577,6 +617,9 @@ ReadbackRetry:
         }
     }
 
+#ifdef HAVE_LOCAL_UPDATES
+DrawVideo:
+#endif
     SDL_RenderClear(m_Renderer);
 
     // Calculate the video region size, scaling to fill the output size while
@@ -593,7 +636,11 @@ ReadbackRetry:
     SDL_RenderSetViewport(m_Renderer, &dst);
 
     // Draw the video content itself
+#ifdef HAVE_LOCAL_UPDATES
+    localOk = SDL_RenderCopy(m_Renderer, m_Texture, nullptr, nullptr) == 0 && renderLocalUpdates(src, dst);
+#else
     SDL_RenderCopy(m_Renderer, m_Texture, nullptr, nullptr);
+#endif
 
     // Reset the viewport to the full window for overlay rendering
     SDL_RenderSetViewport(m_Renderer, nullptr);
@@ -604,6 +651,9 @@ ReadbackRetry:
     }
 
     SDL_RenderPresent(m_Renderer);
+#ifdef HAVE_LOCAL_UPDATES
+    if (localOk) m_LocalResult = LocalUpdate::Color::Sdr;
+#endif
 
 Exit:
     if (swFrame != nullptr) {

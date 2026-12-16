@@ -27,6 +27,9 @@ public:
     virtual QSize getDecoderMaxResolution() override;
     virtual int submitDecodeUnit(PDECODE_UNIT du) override;
     virtual void renderFrameOnMainThread() override;
+#ifdef HAVE_LOCAL_UPDATES
+    void requestRedraw() override { if (m_Pacer) m_Pacer->requestRedraw(); }
+#endif
     virtual void setHdrMode(bool enabled) override;
     virtual bool notifyWindowChanged(PWINDOW_STATE_CHANGE_INFO info) override;
 

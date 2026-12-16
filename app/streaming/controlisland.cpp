@@ -245,6 +245,9 @@ void Session::refreshIslandSample()
     // never counts as another video frame.
     const auto window = MoonbeamLatestSample();
     auto sample = m_OverlayManager.latestSample();
+#ifdef HAVE_LOCAL_UPDATES
+    sample.localUpdates = m_LocalUpdates.rate();
+#endif
     if (window.durationMs) {
         sample.timeMs = window.endMs;
         const double scale = 1000. / window.durationMs;

@@ -810,6 +810,52 @@ int DXVA2Renderer::getDecoderCapabilities()
            CAPABILITY_REFERENCE_FRAME_INVALIDATION_AV1;
 }
 
+#ifdef HAVE_LOCAL_UPDATES
+bool DXVA2Renderer::renderLocalUpdates(const SDL_Rect& src, const SDL_Rect& dst)
+{
+    if (!m_LocalPicture) return true;
+    if (m_LocalPicture->hdr) return false;
+    const float sx = float(dst.w) / src.w, sy = float(dst.h) / src.h;
+    m_Device->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
+    m_Device->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_POINT);
+    m_Device->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+    const bool ok = drawLocalLayers([&](unsigned slot, const LocalUpdate::Atlas& atlas, bool upload) {
+        auto& texture = m_LocalTextures[slot];
+        if (upload) {
+            if (FAILED(m_Device->CreateTexture(atlas.width, atlas.height, 1, D3DUSAGE_DYNAMIC,
+                                               D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &texture, nullptr))) return false;
+            D3DLOCKED_RECT locked;
+            if (FAILED(texture->LockRect(0, &locked, nullptr, D3DLOCK_DISCARD))) return false;
+            const int result = SDL_ConvertPixels(atlas.width, atlas.height, SDL_PIXELFORMAT_ABGR8888,
+                                                 atlas.pixels.data(), atlas.width * 4, SDL_PIXELFORMAT_ARGB8888,
+                                                 locked.pBits, locked.Pitch);
+            if (FAILED(texture->UnlockRect(0)) || result < 0) return false;
+        }
+        if (FAILED(m_Device->SetTexture(0, texture.Get()))) return false;
+
+        std::vector<VERTEX> vertices;
+        vertices.reserve(atlas.blits.size() * 6);
+        for (const auto& blit : atlas.blits) {
+            const auto& s = blit.source;
+            const auto& d = blit.destination;
+            // Compensate for the half-pixel offset of pre-transformed D3D9 vertices.
+            const float x0 = dst.x - .5f + sx * d.x, x1 = dst.x - .5f + sx * (d.x + d.w);
+            const float y0 = dst.y - .5f + sy * d.y, y1 = dst.y - .5f + sy * (d.y + d.h);
+            const float u0 = float(s.x) / atlas.width, u1 = float(s.x + s.w) / atlas.width;
+            const float v0 = float(s.y) / atlas.height, v1 = float(s.y + s.h) / atlas.height;
+            vertices.insert(vertices.end(), {{x0,y0,0,1,u0,v0}, {x0,y1,0,1,u0,v1}, {x1,y1,0,1,u1,v1},
+                                             {x1,y1,0,1,u1,v1}, {x1,y0,0,1,u1,v0}, {x0,y0,0,1,u0,v0}});
+        }
+        return SUCCEEDED(m_Device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, UINT(vertices.size() / 3),
+                                                   vertices.data(), sizeof(VERTEX)));
+    });
+    m_Device->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+    m_Device->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
+    m_Device->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+    return ok;
+}
+#endif
+
 void DXVA2Renderer::renderFrame(AVFrame *frame)
 {
     IDirect3DSurface9* surface = reinterpret_cast<IDirect3DSurface9*>(frame->data[3]);
@@ -1007,6 +1053,10 @@ void DXVA2Renderer::renderFrame(AVFrame *frame)
         }
     }
 
+#ifdef HAVE_LOCAL_UPDATES
+    const bool localOk = renderLocalUpdates(src, dst);
+#endif
+
     // Render overlays on top of the video stream
     for (int i = 0; i < Overlay::OverlayMax; i++) {
         renderOverlay((Overlay::OverlayType)i);
@@ -1031,6 +1081,9 @@ void DXVA2Renderer::renderFrame(AVFrame *frame)
             SDL_Delay(1);
         }
     } while (hr == D3DERR_WASSTILLDRAWING);
+#ifdef HAVE_LOCAL_UPDATES
+    if (hr == S_OK && localOk) m_LocalResult = LocalUpdate::Color::Sdr;
+#endif
     if (FAILED(hr)) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                      "PresentEx() failed: %x",

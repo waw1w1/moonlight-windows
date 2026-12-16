@@ -28,4 +28,15 @@ foreach ($AssetName in $Assets) {
     Remove-Item $ArchivePath
 }
 
+# Local updates carry bounded zlib streams. Compile the pinned inflater into
+# Moonbeam so the portable package has no additional DLL dependency.
+$ZlibZip = Join-Path $env:TEMP "zlib132.zip"
+curl.exe -s -L -f -o "$ZlibZip" "https://github.com/madler/zlib/releases/download/v1.3.2/zlib132.zip"
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+if ((Get-FileHash $ZlibZip -Algorithm SHA256).Hash -ne "e8bf55f3017aa181690990cb58a994e77885da140609fc8f94abe9b65d2cae28") {
+    throw "Unexpected zlib checksum"
+}
+Expand-Archive -Path $ZlibZip -DestinationPath $TargetDir -Force
+Remove-Item $ZlibZip
+
 Write-Host "Dependencies successfully deployed" -ForegroundColor Green

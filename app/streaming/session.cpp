@@ -1738,6 +1738,9 @@ bool Session::startConnectionAsync()
             auto features = sunbeamFeatures(nvidia, [&](const char* key) {
                 return NvHTTP::getXmlString(info, QString::fromLatin1(key));
             });
+#ifdef HAVE_LOCAL_UPDATES
+            m_LocalUpdates.configure(features);
+#endif
             MoonbeamConfigure(&features);
 #endif
             bool super = !nvidia && NvHTTP::getXmlString(info, "SunshineSuperScreenVersion") == "1";
@@ -2174,6 +2177,9 @@ void Session::exec()
 #ifdef Q_OS_WIN
         enterCompactAfterFocusLoss();
         pollIsland();
+#ifdef HAVE_LOCAL_UPDATES
+        if (m_VideoDecoder && m_OverlayManager.takeRedraw()) m_VideoDecoder->requestRedraw();
+#endif
 #endif
 #if SDL_VERSION_ATLEAST(2, 0, 18) && !defined(STEAM_LINK)
         // SDL 2.0.18 has a proper wait event implementation that uses platform

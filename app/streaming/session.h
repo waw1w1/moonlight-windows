@@ -18,6 +18,9 @@ class WindowsPenInput;
 #include "settings/streamingpreferences.h"
 #include "input/input.h"
 #include "video/decoder.h"
+#ifdef HAVE_LOCAL_UPDATES
+#include "video/localreceiver.h"
+#endif
 #include "audio/renderers/renderer.h"
 #include "video/overlaymanager.h"
 
@@ -102,6 +105,12 @@ public:
 class Session : public QObject
 {
     Q_OBJECT
+#ifdef HAVE_LOCAL_UPDATES
+public:
+    LocalUpdate::Receiver& localUpdates() { return m_LocalUpdates; }
+private:
+    LocalUpdate::Receiver m_LocalUpdates;
+#endif
 
     friend class SdlInputHandler;
 #ifdef Q_OS_WIN

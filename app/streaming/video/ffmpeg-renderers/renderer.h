@@ -6,6 +6,9 @@
 
 #include "streaming/video/decoder.h"
 #include "streaming/video/overlaymanager.h"
+#ifdef HAVE_LOCAL_UPDATES
+#include "streaming/video/localreceiver.h"
+#endif
 
 extern "C" {
 #include <libavcodec/avcodec.h>
@@ -174,6 +177,22 @@ public:
     // Synchronized via the render lock
     // NOT synchronized with notifyOverlayUpdated()
     virtual void renderFrame(AVFrame* frame) = 0;
+
+#ifdef HAVE_LOCAL_UPDATES
+    virtual bool supportsLocalUpdates() const { return false; }
+
+    // The renderer borrows an immutable snapshot for this draw only. A skipped
+    // or failed swap must not advertise a reference to the host.
+    LocalUpdate::Color present(AVFrame* frame, const LocalUpdate::Picture& picture, bool redraw) {
+        m_LocalResult = LocalUpdate::Color::Blocked;
+        m_LocalPicture = picture.get();
+        m_Redrawing = redraw;
+        renderFrame(frame);
+        m_LocalPicture = nullptr;
+        m_Redrawing = false;
+        return m_LocalResult;
+    }
+#endif
 
     enum class InitFailureReason
     {
@@ -556,6 +575,32 @@ public:
 #endif
 
 protected:
+#ifdef HAVE_LOCAL_UPDATES
+    const LocalUpdate::Snapshot* m_LocalPicture = nullptr;
+    LocalUpdate::Color m_LocalResult = LocalUpdate::Color::Blocked;
+    bool m_Redrawing = false;
+
+    // Draw below the local controls. The staging worker has already validated
+    // and packed the regions. Reuse unchanged GPU textures across repaints.
+    template<typename Draw>
+    bool drawLocalLayers(const Draw& draw) {
+        if (!m_LocalPicture) return true;
+        try {
+            for (unsigned i = 0; i < m_LocalPicture->layers(); ++i) {
+                const auto& layer = m_LocalPicture->layer(i);
+                if (layer->regions.empty()) continue;
+                bool upload = m_LocalLayers[i].lock() != layer;
+                if (upload) m_LocalLayers[i].reset();
+                if (!draw(i, layer->atlas, upload)) return false;
+                m_LocalLayers[i] = layer;
+            }
+            return true;
+        } catch (const std::bad_alloc&) {
+            return false;
+        }
+    }
+    std::array<std::weak_ptr<const LocalUpdate::Image>, 2> m_LocalLayers;
+#endif
     InitFailureReason m_InitFailureReason = InitFailureReason::Unknown;
 
 private:

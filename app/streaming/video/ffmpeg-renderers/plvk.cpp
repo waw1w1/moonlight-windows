@@ -167,6 +167,9 @@ PlVkRenderer::~PlVkRenderer()
         pl_tex_destroy(m_Vulkan->gpu, &m_EmptyOverlay.tex);
 #endif
 
+#ifdef HAVE_LOCAL_UPDATES
+        for (auto& texture : m_LocalTextures) pl_tex_destroy(m_Vulkan->gpu, &texture);
+#endif
         for (int i = 0; i < (int)SDL_arraysize(m_Overlays); i++) {
             pl_tex_destroy(m_Vulkan->gpu, &m_Overlays[i].overlay.tex);
             pl_tex_destroy(m_Vulkan->gpu, &m_Overlays[i].stagingOverlay.tex);
@@ -1006,6 +1009,68 @@ void PlVkRenderer::cleanupRenderContext()
     }
 }
 
+#ifdef HAVE_LOCAL_UPDATES
+bool PlVkRenderer::addLocalUpdates(std::vector<pl_overlay>& overlays)
+{
+    if (!m_LocalPicture) return true;
+    const bool hdr = m_LocalPicture->hdr;
+    return drawLocalLayers([&](unsigned slot, const LocalUpdate::Atlas& atlas, bool upload) {
+        auto& texture = m_LocalTextures[slot];
+        auto& parts = m_LocalParts[slot];
+        if (upload) {
+            const int bits = hdr ? 16 : 8;
+            pl_tex_params params{};
+            params.w = atlas.width;
+            params.h = atlas.height;
+            params.sampleable = true;
+            params.format = pl_find_fmt(m_Vulkan->gpu, PL_FMT_UNORM, 4, bits, bits, PL_FMT_CAP_SAMPLEABLE);
+            if (!params.format) return false;
+
+            // Ordered RGBA16 avoids backend-specific 10:10:10:2 swizzles.
+            // Replicate high bits into the low six without changing PQ.
+            std::vector<uint16_t> expanded;
+            if (hdr) {
+                expanded.reserve(atlas.pixels.size() * 4);
+                for (uint32_t p : atlas.pixels) {
+                    for (unsigned shift : {0u, 10u, 20u}) {
+                        unsigned v = (p >> shift) & 1023;
+                        expanded.push_back(uint16_t((v << 6) | (v >> 4)));
+                    }
+                    expanded.push_back(p ? UINT16_MAX : 0);
+                }
+                params.initial_data = expanded.data();
+            }
+            else params.initial_data = atlas.pixels.data();
+
+            pl_tex_destroy(m_Vulkan->gpu, &texture);
+            texture = pl_tex_create(m_Vulkan->gpu, &params);
+            if (!texture) return false;
+            parts.clear();
+            parts.reserve(atlas.blits.size());
+            for (const auto& blit : atlas.blits) {
+                const auto& s = blit.source;
+                const auto& d = blit.destination;
+                pl_overlay_part part{};
+                part.src = {float(s.x), float(s.y), float(s.x + s.w), float(s.y + s.h)};
+                part.dst = {float(d.x), float(d.y), float(d.x + d.w), float(d.y + d.h)};
+                parts.push_back(part);
+            }
+        }
+        pl_overlay overlay{};
+        overlay.tex = texture;
+        overlay.mode = PL_OVERLAY_NORMAL;
+        overlay.coords = PL_OVERLAY_COORDS_SRC_CROP;
+        overlay.repr = pl_color_repr_rgb;
+        overlay.repr.alpha = PL_ALPHA_INDEPENDENT;
+        overlay.color = hdr ? pl_color_space_hdr10 : pl_color_space_srgb;
+        overlay.parts = parts.data();
+        overlay.num_parts = int(parts.size());
+        overlays.push_back(overlay);
+        return true;
+    });
+}
+#endif
+
 void PlVkRenderer::renderFrame(AVFrame *frame)
 {
     pl_frame mappedFrame, targetFrame;
@@ -1053,7 +1118,11 @@ void PlVkRenderer::renderFrame(AVFrame *frame)
     std::vector<pl_tex> texturesToDestroy;
     std::vector<pl_overlay> overlays;
     texturesToDestroy.reserve(Overlay::OverlayMax);
-    overlays.reserve(Overlay::OverlayMax);
+    overlays.reserve(Overlay::OverlayMax + 2);
+#ifdef HAVE_LOCAL_UPDATES
+    const bool localOk = addLocalUpdates(overlays);
+    if (!localOk) overlays.clear();
+#endif
 
     pl_frame_from_swapchain(&targetFrame, &m_SwapchainFrame);
 
@@ -1145,7 +1214,8 @@ void PlVkRenderer::renderFrame(AVFrame *frame)
     // Render the video image and overlays into the swapchain buffer
     targetFrame.num_overlays = (int)overlays.size();
     targetFrame.overlays = overlays.data();
-    if (!pl_render_image(m_Renderer, &mappedFrame, &targetFrame, &pl_render_fast_params)) {
+    const bool rendered = pl_render_image(m_Renderer, &mappedFrame, &targetFrame, &pl_render_fast_params);
+    if (!rendered) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                      "pl_render_image() failed");
         // NB: We must fallthrough to call pl_swapchain_submit_frame()
@@ -1189,6 +1259,17 @@ void PlVkRenderer::renderFrame(AVFrame *frame)
     // On Windows, we swap buffers here instead of waitToRender()
     // to avoid some performance problems on Nvidia GPUs.
     pl_swapchain_swap_buffers(m_Swapchain);
+#endif
+
+#ifdef HAVE_LOCAL_UPDATES
+    if (rendered && localOk) {
+        if (targetFrame.color.transfer == PL_COLOR_TRC_PQ) {
+            if (targetFrame.color.primaries == PL_COLOR_PRIM_BT_2020 && targetFrame.repr.bits.color_depth >= 10)
+                m_LocalResult = LocalUpdate::Color::Hdr;
+        } else {
+            m_LocalResult = LocalUpdate::Color::Sdr;
+        }
+    }
 #endif
 
 UnmapExit:

@@ -133,7 +133,10 @@ void OverlayManager::setGraphicSurface(OverlayType type, SDL_Surface* surface, Q
     island.enabled = surface != nullptr;
     auto* old = static_cast<SDL_Surface*>(SDL_AtomicSetPtr(reinterpret_cast<void**>(&island.surface), surface));
     SDL_FreeSurface(old);
-    if (m_Renderer) m_Renderer->notifyOverlayUpdated(type);
+    if (m_Renderer) {
+        m_Renderer->notifyOverlayUpdated(type);
+        m_RedrawPending = true;
+    }
 }
 #endif
 

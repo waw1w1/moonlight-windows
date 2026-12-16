@@ -9,6 +9,14 @@ tests/sunbeam/run.sh
 
 To reuse a local debug build, point `COMMON_C_LIBRARY` at its current `moonlight-common-c/libmoonlight-common-c.a`. Rebuild that target first after changes to common-c. If omitted, the script builds just that library in a temporary directory. It does not rebuild the application.
 
+## Optional renderer checks
+
+Set `APP_BUILD_DIR` to the app directory of an up-to-date Linux qmake debug build with FFmpeg and SDL2. The test links the existing application objects and uses a dummy SDL window. It checks that UI redraws work with no local update receiver and that a failed YUV upload cannot confirm a stale texture. The 4K horizontal and vertical strip case runs in the default decoder tests.
+
+```sh
+APP_BUILD_DIR=../build/app COMMON_C_LIBRARY=../build/moonlight-common-c/libmoonlight-common-c.a tests/sunbeam/run.sh
+```
+
 ## Optional cross-repository checks
 
 Use either or both local checkouts. The Android check needs a JDK with the compiler module and `kotlinc` on PATH. The Sunbeam check additionally needs C++20 and Boost headers. Tested with [Moonbeam Android 0c7c14d](https://github.com/waw1w1/moonbeam-android/tree/0c7c14de53b31d97939e835b3fdd94d8c4da15a8) and [Sunbeam 28fd67c](https://github.com/waw1w1/sunbeam/tree/28fd67cbbb72e170e0daf6c9b1e6cb245afa47f9).

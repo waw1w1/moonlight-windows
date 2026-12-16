@@ -99,8 +99,8 @@ bool FFmpegVideoDecoder::notifyWindowChanged(PWINDOW_STATE_CHANGE_INFO info)
 #endif
     ret = m_FrontendRenderer->notifyWindowChanged(info);
 #ifdef HAVE_LOCAL_UPDATES
-    if (ret && m_Pacer && m_Pacer->usesLocalUpdates()) {
-        if (displayChanged) Session::get()->localUpdates().invalidate();
+    if (ret && m_Pacer) {
+        if (displayChanged && m_Pacer->usesLocalUpdates()) Session::get()->localUpdates().invalidate();
         m_Pacer->requestRedraw();
     }
 #endif

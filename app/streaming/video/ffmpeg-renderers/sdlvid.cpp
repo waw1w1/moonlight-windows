@@ -327,7 +327,10 @@ void SdlRenderer::renderFrame(AVFrame* frame)
     AVFrame* swFrame = nullptr;
 #ifdef HAVE_LOCAL_UPDATES
     bool localOk = false;
-    if (m_Redrawing && m_Texture) goto DrawVideo;
+    if (m_Redrawing && m_Texture && m_TextureCurrent) goto DrawVideo;
+    // Any failed mapping, conversion or upload leaves the texture unusable
+    // for this frame. Retry the upload on a subsequent UI repaint.
+    m_TextureCurrent = false;
 #endif
 
     if (frame->hw_frames_ctx != nullptr && frame->format != AV_PIX_FMT_CUDA) {
@@ -510,13 +513,13 @@ ReadbackRetry:
 #endif
     }
     else if (frame->format == AV_PIX_FMT_YUV420P || frame->format == AV_PIX_FMT_YUVJ420P) {
-        SDL_UpdateYUVTexture(m_Texture, nullptr,
-                             frame->data[0],
-                             frame->linesize[0],
-                             frame->data[1],
-                             frame->linesize[1],
-                             frame->data[2],
-                             frame->linesize[2]);
+        if (SDL_UpdateYUVTexture(m_Texture, nullptr,
+                                 frame->data[0], frame->linesize[0],
+                                 frame->data[1], frame->linesize[1],
+                                 frame->data[2], frame->linesize[2]) < 0) {
+            SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "SDL_UpdateYUVTexture() failed: %s", SDL_GetError());
+            goto Exit;
+        }
     }
     else if (!m_NeedsYuvToRgbConversion) {
 #if SDL_VERSION_ATLEAST(2, 0, 15)
@@ -618,6 +621,7 @@ ReadbackRetry:
     }
 
 #ifdef HAVE_LOCAL_UPDATES
+    m_TextureCurrent = true;
 DrawVideo:
 #endif
     SDL_RenderClear(m_Renderer);

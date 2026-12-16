@@ -157,8 +157,21 @@ static void colors()
     for (size_t i = 0; i < pq.size(); ++i) invalid(Hdr, Bytes(pq.begin(), pq.begin() + i));
 }
 
+static void thinBitmaps()
+{
+    const Format f{4, 3, 3840, 2160, false};
+    Bytes body;
+    region(body, 0, 0, 3840, 1, 2);
+    for (unsigned i = 0; i < 3840; ++i) pixel(body, 0xff000000 | (i % 17));
+    region(body, 128, 1, 1, 2048, 2);
+    for (unsigned i = 0; i < 2048; ++i) pixel(body, 0xff000000 | (i % 23));
+    auto picture = decode(f, packet(f, 1, 90, body, 2, 0, 1));
+    checkAtlas(*picture->image, f);
+}
+
 int main()
 {
+    thinBitmaps();
     legacy();
     fragments();
     patterns();

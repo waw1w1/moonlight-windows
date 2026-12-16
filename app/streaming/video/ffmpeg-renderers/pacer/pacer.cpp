@@ -399,7 +399,7 @@ void Pacer::requestRedraw()
 {
     {
         QMutexLocker locker(&m_FrameQueueLock);
-        if (m_Redraw || m_Stopping || !m_Updates) return;
+        if (m_Redraw || m_Stopping) return;
         m_Redraw = true;
     }
     wakeRenderer();
@@ -425,9 +425,10 @@ void Pacer::redraw()
 {
 #ifdef HAVE_LOCAL_UPDATES
     const Frame& last = m_DeferredFreeFrame;
-    if (!last.av || !m_Updates) return;
+    if (!last.av) return;
     m_VsyncRenderer->acquireRenderLock();
-    auto picture = m_Updates->acquire(last.number);
+    // The host may stop sending video even without a patch channel.
+    auto picture = m_Updates ? m_Updates->acquire(last.number) : LocalUpdate::Picture{};
     auto output = m_VsyncRenderer->present(last.av, picture, true);
     if (picture) {
         auto expected = picture->hdr ? LocalUpdate::Color::Hdr : LocalUpdate::Color::Sdr;

@@ -189,20 +189,34 @@ void Atlas::build(const std::vector<Region>& regions)
     struct Item {
         const Region* region;
         Rect slot;
+        unsigned offsetX, offsetY;
     };
     std::vector<Item> items;
     items.reserve(regions.size());
     uint64_t area = 0;
+    const auto add = [&](const Region& region, unsigned x, unsigned y, unsigned w, unsigned h) {
+        items.push_back({&region, {0, 0, w, h}, x, y});
+        area += uint64_t(w) * h;
+        width = std::max(width, w);
+    };
     for (const auto& r : regions) {
+        // Pack long bitmaps in pieces so a horizontal and a vertical strip
+        // cannot force an almost empty screen-sized texture. Keep the original
+        // regions intact for future references.
+        if (r.pixels && !r.pattern()) {
+            constexpr unsigned side = 256;
+            for (unsigned y = 0; y < r.h; y += side)
+                for (unsigned x = 0; x < r.w; x += side)
+                    add(r, x, y, std::min(side, r.w - x), std::min(side, r.h - y));
+            continue;
+        }
         // Expand only whole periods, enough for at most 8x8 draws per
         // pattern. Solid fills always stretch from a single texel.
         const auto extent = [](unsigned size, unsigned period) {
             return period ? ((size + 8 * period - 1) / (8 * period)) * period : 1u;
         };
         const unsigned w = extent(r.w, r.sourceW), h = extent(r.h, r.sourceH);
-        items.push_back({&r, {0, 0, w, h}});
-        area += uint64_t(w) * h;
-        width = std::max(width, w);
+        add(r, 0, 0, w, h);
     }
     // Tallest first keeps short regions from wasting the next row.
     std::sort(items.begin(), items.end(), [](const Item& a, const Item& b) { return a.slot.h > b.slot.h; });
@@ -228,6 +242,14 @@ void Atlas::build(const std::vector<Region>& regions)
         if (!r.pixels) {
             pixels[slot.y * width + slot.x] = r.fill;
             blits.push_back({slot, {r.x, r.y, r.w, r.h}});
+            continue;
+        }
+        if (!r.pattern()) {
+            for (unsigned j = 0; j < slot.h; ++j) {
+                const auto* source = r.pixels->data() + (item.offsetY + j) * r.sourceW + item.offsetX;
+                std::copy_n(source, slot.w, pixels.data() + (slot.y + j) * width + slot.x);
+            }
+            blits.push_back({slot, {r.x + item.offsetX, r.y + item.offsetY, slot.w, slot.h}});
             continue;
         }
         for (unsigned j = 0; j < slot.h; ++j) {

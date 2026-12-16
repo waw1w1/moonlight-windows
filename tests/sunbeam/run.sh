@@ -69,3 +69,8 @@ if [[ -n ${ANDROID_DIR:-} ]]; then
     diff -u "$build/android.trace" "$build/windows.trace"
     echo "Android OK: $(wc -l < "$build/android.trace") local updates, 256 microphone blocks"
 fi
+
+if [[ -n ${APP_BUILD_DIR:-} ]]; then
+    make -s -C "$APP_BUILD_DIR" -f Makefile.Debug -f "$root/$suite/render.mk" \
+        SUITE="$root/$suite" TEMP_BUILD="$build" check-render
+fi

@@ -39,6 +39,9 @@ private:
     int m_VideoFormat;
     SDL_Renderer* m_Renderer;
     SDL_Texture* m_Texture;
+#ifdef HAVE_LOCAL_UPDATES
+    bool m_TextureCurrent = false;
+#endif
     SDL_Texture* m_OverlayTextures[Overlay::OverlayMax];
     SDL_Rect m_OverlayRects[Overlay::OverlayMax];
 

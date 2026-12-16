@@ -8,29 +8,52 @@
     <a href="https://github.com/waw1w1/sunbeam"><img src="https://img.shields.io/badge/Host-Sunbeam-ED8911" alt="Host Sunbeam"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-F5B625" alt="GPLv3"></a>
   </p>
-  <p><a href="https://github.com/waw1w1/moonlight-windows/releases">客户端发布页</a> · <a href="https://github.com/waw1w1/sunbeam/releases">下载 Sunbeam</a> · <a href="#快速开始">快速开始</a> · <a href="https://github.com/waw1w1/moonlight-windows/issues">反馈问题</a></p>
+  <p>
+    <a href="https://github.com/waw1w1/moonlight-windows/releases/latest"><strong>下载 Moonbeam</strong></a> ·
+    <a href="https://github.com/waw1w1/sunbeam/releases">下载 Sunbeam</a> ·
+    <a href="#快速开始">快速开始</a> ·
+    <a href="#主机兼容性">主机兼容性</a> ·
+    <a href="https://github.com/waw1w1/moonlight-windows/issues">反馈问题</a>
+  </p>
 </div>
 
-Moonbeam 基于 [Moonlight Qt](https://github.com/moonlight-stream/moonlight-qt)，沿用 [Moonbeam Android](https://github.com/waw1w1/moonbeam-android) 的连接首页、清水玻璃界面和串流控制岛。
+Moonbeam 是基于 [Moonlight Qt](https://github.com/moonlight-stream/moonlight-qt) 独立维护的 Windows 串流客户端。游戏在主机上运行，你可以用另一台笔记本或 Windows 平板接着玩。习惯了 [Moonbeam Android](https://github.com/waw1w1/moonbeam-android) 的用户，也能在这里找到超级屏和串流控制岛。
+
+## 下载
+
+**Windows 10 或更新版本的 64 位系统，推荐直接下载[通用安装包](https://github.com/waw1w1/moonlight-windows/releases/latest/download/MoonbeamSetup.exe)。** 安装首页可以选择目录，安装器会自动识别处理器。
+
+| 使用场景 | 下载 |
+| --- | --- |
+| Intel 或 AMD 电脑，解压运行 | [Windows x64](https://github.com/waw1w1/moonlight-windows/releases/latest/download/Moonbeam-Windows-x64.zip) |
+| 骁龙等 ARM 电脑，解压运行 | [Windows ARM64](https://github.com/waw1w1/moonlight-windows/releases/latest/download/Moonbeam-Windows-arm64.zip) |
+| Linux x86_64 | [AppImage](https://github.com/waw1w1/moonlight-windows/releases/latest/download/Moonbeam-Linux-x86_64.AppImage) |
+| Steam Link 硬件 | [Steam Link](https://github.com/waw1w1/moonlight-windows/releases/latest/download/Moonbeam-SteamLink.zip) |
+
+Windows 免安装版请先完整解压，再运行 `Moonbeam.exe`。如果希望设置随文件夹一起移动，把 `portable.dat.inactive` 改名为 `portable.dat`，然后从这个可写目录启动程序。请保管好包含配对信息的文件夹。
 
 ## 快速开始
 
-1. 在运行游戏的 Windows 主机上安装 [Sunbeam](https://github.com/waw1w1/sunbeam/releases)。使用超级屏时，安装主机配套的虚拟显示器驱动。在主机上打开[管理页面](https://localhost:47990)，创建账号。
-2. 在用于观看和操作的 Windows 设备上安装客户端。通用安装器按系统选择 x64 或 ARM64。旧版用户请退出客户端，在同一账户下覆盖安装，以保留配对和设置。
-3. 将两台电脑接入同一局域网，展开主机列表选择电脑，也可以手动输入主机 IP。
-4. 在主机管理页面的 **PIN** 页输入客户端显示的配对码。回到客户端选择 **连接桌面**。
+1. **准备主机。** 在运行游戏的电脑上安装 [Sunbeam](https://github.com/waw1w1/sunbeam/releases)。想用超级屏，请一并安装虚拟显示器驱动。在主机上打开 [Sunbeam 管理页面](https://localhost:47990) 并创建账号。
+2. **找到电脑。** 在另一台设备上打开 Moonbeam。首次配对时，两台设备接入同一局域网。如果列表里没有主机，选择手动添加，输入主机的局域网 IP。
+3. **配对并连接。** 选择主机，在 Sunbeam 的 **PIN** 页输入 Moonbeam 显示的配对码。回到 Moonbeam，选择 **连接桌面**。
+4. **串流中调整设置。** 点击悬浮按钮，或按 **Ctrl + Alt + Shift + M** 打开控制岛。可以调整画面、切换输入方式，或在「状态」页查看延迟。
 
-在主机行打开 **更多（⋯）**，可退出当前应用或解除配对。首次按下显示确认，再按一次执行；四秒后确认失效。
+> 升级安装版时，先退出 Moonbeam，再用同一 Windows 账户覆盖安装，以保留设置和配对记录。
 
 ## 主要功能
 
 ### 🖥️ 超级屏
 
-在主机菜单打开超级屏，选择跟随主机、跟随客户端或自定义桌面尺寸。每台主机单独保存。串流时可在控制岛的画面页立即应用桌面设置。更改视频分辨率、目标帧率或编码格式后，选择 **应用并重连**。
+主机是宽屏，平板却是 4:3？在主机菜单中打开超级屏并选择跟随客户端，主机就能为这次串流创建适合平板的桌面，文字和图标也能保持原来的比例。
+
+你也可以跟随主机显示器，或为每台主机单独指定尺寸。串流时可在控制岛的画面页立即应用桌面设置。更改视频分辨率、目标帧率或编码格式后，选择 **应用并重连**。
+
+### 🎞️ 画质与流畅度
 
 「帧节奏」可选最低延迟、均衡、限制帧率或最流畅画面。当目标帧率与客户端屏幕刷新率匹配时，限制帧率模式会保留请求的桌面刷新率，将视频目标调低 1 FPS。
 
-视频支持硬件解码 H.264、HEVC 和 AV1，以及 HDR 和 4:4:4 色度采样。实际可选组合取决于主机编码器和客户端解码器。音频支持立体声、5.1 和 7.1 声道。在声音设置打开 **允许系统音效**，WASAPI 就可以使用此输出设备的系统增强效果；关闭时客户端请求原始音频。控制岛中修改音效需要重连。
+视频支持硬件解码 H.264、HEVC 和 AV1，以及 HDR 和 4:4:4 色度采样。实际可选组合取决于主机编码器和客户端解码器。音频支持立体声、5.1 和 7.1 声道。在声音设置打开 **允许系统音效**，WASAPI 就可以使用此输出设备的系统增强效果。关闭时客户端请求原始音频。控制岛中修改音效需要重连。
 
 帧率列表按当前屏幕支持的刷新率显示。打开 **解锁更多帧率选项** 后，低刷新率屏幕也可以选 90 或 120 FPS。关闭时会回到不高于当前值的可选档位。串流中修改此项，在画面页重连后生效。
 

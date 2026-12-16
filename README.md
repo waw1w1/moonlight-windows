@@ -8,25 +8,48 @@
     <a href="https://github.com/waw1w1/sunbeam"><img src="https://img.shields.io/badge/Host-Sunbeam-ED8911" alt="Host Sunbeam"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-F5B625" alt="GPLv3"></a>
   </p>
-  <p><a href="https://github.com/waw1w1/moonlight-windows/releases">Client releases</a> · <a href="https://github.com/waw1w1/sunbeam/releases">Download Sunbeam</a> · <a href="#quick-start">Quick start</a> · <a href="https://github.com/waw1w1/moonlight-windows/issues">Report an issue</a></p>
+  <p>
+    <a href="https://github.com/waw1w1/moonlight-windows/releases/latest"><strong>Download Moonbeam</strong></a> ·
+    <a href="https://github.com/waw1w1/sunbeam/releases">Download Sunbeam</a> ·
+    <a href="#quick-start">Quick start</a> ·
+    <a href="#host-compatibility">Host compatibility</a> ·
+    <a href="https://github.com/waw1w1/moonlight-windows/issues">Report an issue</a>
+  </p>
 </div>
 
-Moonbeam is a Windows streaming client based on [Moonlight Qt](https://github.com/moonlight-stream/moonlight-qt). Its desktop connection screen, glass controls and in-stream overlay follow [Moonbeam Android](https://github.com/waw1w1/moonbeam-android).
+Moonbeam is an independently maintained Windows client based on [Moonlight Qt](https://github.com/moonlight-stream/moonlight-qt). Run a game on your desktop PC and play it on a laptop or Windows tablet. If you use [Moonbeam Android](https://github.com/waw1w1/moonbeam-android), you’ll recognize Super Screen and the in-stream controls.
+
+## Downloads
+
+**For 64-bit Windows 10 or later, [download the universal installer](https://github.com/waw1w1/moonlight-windows/releases/latest/download/MoonbeamSetup.exe).** Choose the installation folder on the first screen. The installer detects your processor automatically.
+
+| Device | Download |
+| --- | --- |
+| Intel or AMD Windows PC | [Windows x64 ZIP](https://github.com/waw1w1/moonlight-windows/releases/latest/download/Moonbeam-Windows-x64.zip) |
+| Snapdragon or other Arm Windows PC | [Windows ARM64 ZIP](https://github.com/waw1w1/moonlight-windows/releases/latest/download/Moonbeam-Windows-arm64.zip) |
+| Linux x86_64 | [AppImage](https://github.com/waw1w1/moonlight-windows/releases/latest/download/Moonbeam-Linux-x86_64.AppImage) |
+| Steam Link hardware | [Steam Link ZIP](https://github.com/waw1w1/moonlight-windows/releases/latest/download/Moonbeam-SteamLink.zip) |
+
+For a Windows ZIP, extract the entire archive and run `Moonbeam.exe`. To keep settings with the app, rename `portable.dat.inactive` to `portable.dat` and launch from that writable folder. Keep the folder private because it contains pairing data.
 
 ## Quick start
 
-1. Install [Sunbeam](https://github.com/waw1w1/sunbeam/releases) on the Windows PC that runs your games. Include the virtual display driver to use Super Screen. Open the [host dashboard](https://localhost:47990) on that PC and create an account.
-2. Install the client on the Windows PC or tablet you will play on. The universal installer selects x64 or ARM64. To upgrade, close the client and install over the existing version under the same Windows account to keep your settings and pairings.
-3. Connect both devices to the same LAN. Select the PC in the host list, or add its local IP address manually.
-4. Enter the pairing code on the **PIN** page of the host dashboard. Select **Connect to desktop** in Moonbeam.
+1. **Set up the host.** Install [Sunbeam](https://github.com/waw1w1/sunbeam/releases) on the PC that runs your games. Include the virtual display driver for Super Screen. On that PC, open the [Sunbeam dashboard](https://localhost:47990) and create an account.
+2. **Find your PC.** Open Moonbeam on the second device. Connect both devices to the same local network for pairing. If your PC doesn’t appear, add its local IP address manually.
+3. **Pair and connect.** Select the PC and enter the code shown by Moonbeam on Sunbeam’s **PIN** page. Return to Moonbeam and select **Connect to desktop**.
+4. **Adjust a live stream.** Tap the floating button or press **Ctrl + Alt + Shift + M** to change picture settings, switch input modes or check latency on the Status page.
 
-Open **More (⋯)** on the host row to quit its current application or unpair it. Press again within four seconds to confirm either action.
+> Upgrading an installed copy? Close Moonbeam and install over the existing version under the same Windows account to keep your settings and pairings.
 
 ## Features
 
 ### 🖥️ Super Screen
 
-Open Super Screen in the host menu. Match the host display, match the client or enter a custom size. Each host has its own settings. Use the Picture page in the stream overlay to apply a desktop change immediately. Choose **Apply and reconnect** to negotiate a new video size, target frame rate or codec.
+Streaming from a widescreen monitor to a 4:3 tablet? Open Super Screen in the host menu and match the client display. Sunbeam creates a desktop that fills the tablet without stretching text or icons.
+
+You can also match the host display or save a custom size for each PC. Use the Picture tab during a stream to apply a desktop change immediately. Choose **Apply and reconnect** for changes to video resolution, target frame rate or codec.
+
+### 🎞️ Picture quality and frame pacing
 
 Select Lowest latency, Balanced, Cap FPS or Smoothest video under Frame pacing. When the requested rate matches the client display, Cap FPS negotiates video one frame per second below it and keeps the requested desktop refresh rate.
 

@@ -9,3 +9,24 @@ config.tests/*/.qmake.stash
 config.tests/*/Makefile
 /MEMORY.md
 /.build/
+
+# Legacy output of scripts/generate-ico.sh
+/app/moonlight.ico
+/app/moonlight_wix.png
+
+# Local qmake, compiler and test output
+.qmake.stash
+.qmake.cache
+*.pro.user.*
+*.o
+*.obj
+*.pdb
+*.ilk
+*.log
+*.gcda
+*.gcno
+*.profraw
+__pycache__/
+.pytest_cache/
+TestResults/
+Testing/Temporary/
